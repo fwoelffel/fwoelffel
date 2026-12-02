@@ -1,0 +1,246 @@
+---
+import Foil from '../../components/card/Foil.astro';
+import Frame from '../../components/card/Frame.astro';
+import Links from '../../components/card/Links.astro';
+import Portrait from '../../components/card/Portrait.astro';
+import { identity } from '../../config';
+import { madeUp, type FrontProps } from '../types';
+import heist from './index';
+import './theme.css';
+
+type Props = FrontProps;
+const { number, eager } = Astro.props;
+
+const stars = Array.from(
+  { length: heist.maxWanted },
+  (_, i) => i < heist.wanted,
+);
+---
+
+<Frame>
+  <div class='inner'>
+    <div class='hud'>
+      <p class='cash'>
+        <span aria-hidden='true'>${String(heist.cash).padStart(8, '0')}</span>
+        <span class='sr-only'>
+          Butin : {heist.cash} dollars {madeUp}
+        </span>
+      </p>
+      <p
+        class='wanted'
+        role='img'
+        aria-label={`Avis de recherche : ${heist.wanted} étoiles sur ${heist.maxWanted} ${madeUp}`}>
+        {stars.map((on) => (
+          <b class:list={{ on }} />
+        ))}
+      </p>
+    </div>
+    <div class='scene'>
+      <i class='sun' aria-hidden='true'></i>
+      <i class='city' aria-hidden='true'></i>
+      <Portrait sizes='8rem' eager={eager} />
+      <div class='title'>
+        <h1>{identity.fullName}</h1>
+        <p>{identity.role}</p>
+      </div>
+      <Foil sweep />
+    </div>
+    <p class='mission'>
+      Retrouve <em>{identity.firstName}</em> à <em>{heist.city}</em>,{' '}
+      {heist.goal}
+    </p>
+    <ul class='bars' aria-label={`Jauges ${madeUp}`}>
+      {heist.bars.map((b) => (
+        <li>
+          {b.label}
+          <b
+            role='img'
+            aria-label={`${b.value} sur 100`}
+            style={`--v: ${b.value / 100}; --c: ${b.color}`}
+          />
+        </li>
+      ))}
+    </ul>
+    <Links class='actions' />
+    <div class='foot' aria-hidden='true'>
+      <span>
+        {heist.chapter} · {number}
+      </span>
+      <span>{identity.host}</span>
+    </div>
+  </div>
+</Frame>
+
+<style>
+  .inner {
+    height: 100%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4em;
+    padding: 0.45em 0.5em 0.35em;
+    border-radius: 0.75em;
+    background: linear-gradient(180deg, #1a1426, var(--heist-ink));
+  }
+
+  p,
+  h1 {
+    margin: 0;
+  }
+
+  /* On-screen HUD: cash counter on the left, wanted stars on the right. */
+  .hud {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5em;
+  }
+
+  .cash {
+    font: italic 700 1.35em/1 var(--display);
+    letter-spacing: 0.06em;
+    color: var(--heist-cash);
+    -webkit-text-stroke: 0.04em var(--heist-ink);
+    paint-order: stroke fill;
+    text-shadow: 0.06em 0.08em 0 #000;
+  }
+
+  .wanted {
+    display: flex;
+    gap: 0.12em;
+  }
+
+  .wanted b {
+    width: 1.05em;
+    aspect-ratio: 1;
+    clip-path: var(--heist-star);
+    background: rgb(255 255 255 / 0.22);
+  }
+
+  .wanted b.on {
+    background: linear-gradient(180deg, #fff 40%, var(--heist-gold));
+  }
+
+  /* Sunset over the city. It takes whatever height is left, so the card
+     fits whatever the link rows cost at small sizes. */
+  .scene {
+    position: relative;
+    flex: 1 1 0;
+    min-height: 5em;
+    container-type: size;
+    overflow: hidden;
+    border: 0.16em solid #000;
+    border-radius: 0.3em;
+    background: var(--heist-sky);
+  }
+
+  .sun {
+    position: absolute;
+    left: 50%;
+    bottom: 14%;
+    width: min(11em, 90cqh);
+    aspect-ratio: 1;
+    translate: -50% 0;
+    border-radius: 50%;
+    background: linear-gradient(180deg, var(--heist-gold), var(--heist-pink));
+    mask: var(--heist-sun-mask);
+  }
+
+  .city {
+    position: absolute;
+    inset: auto 0 0;
+    height: 46%;
+    clip-path: var(--heist-skyline);
+    background: linear-gradient(180deg, #2a1240, var(--heist-ink));
+  }
+
+  .portrait {
+    --portrait-w: min(7.4em, 58cqh);
+    height: 78%;
+    rotate: -3deg;
+  }
+
+  /* Big slanted title over the bottom of the scene. */
+  .title {
+    position: absolute;
+    inset: auto 0 0;
+    z-index: 1;
+    padding: 0.3em 0.5em 0.35em;
+    background: linear-gradient(180deg, transparent, rgb(13 11 18 / 0.85) 45%);
+  }
+
+  h1 {
+    font: italic 700 1.7em/0.95 var(--display);
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    -webkit-text-stroke: 0.06em #000;
+    paint-order: stroke fill;
+    text-shadow: 0.05em 0.07em 0 #000;
+  }
+
+  .title p {
+    font: 600 0.78em/1.2 var(--display);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--heist-gold);
+  }
+
+  /* Mission subtitle: names in colour, like in-game dialogue. */
+  .mission {
+    padding: 0.3em 0.55em;
+    border-radius: 0.2em;
+    background: rgb(0 0 0 / 0.6);
+    font-size: 0.72em;
+    line-height: 1.3;
+    text-align: center;
+  }
+
+  .mission em {
+    font-style: normal;
+    font-weight: 700;
+    color: var(--heist-gold);
+  }
+
+  .bars {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.25em 0.8em;
+    font: 700 0.78em/1 var(--display);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .bars li {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+  }
+
+  /* --c fill over --v (0 to 1) of the bar, on a dimmed track. */
+  .bars b {
+    flex: 1;
+    height: 0.6em;
+    border: 0.12em solid #000;
+    background: linear-gradient(
+      90deg,
+      var(--c) calc(var(--v) * 100%),
+      color-mix(in srgb, var(--c) 25%, #000) 0
+    );
+  }
+
+  .actions :global(b) {
+    font-style: italic;
+  }
+
+  .foot {
+    display: flex;
+    justify-content: space-between;
+    font: 700 0.55em var(--display);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    opacity: 0.85;
+  }
+</style>
