@@ -1,0 +1,69 @@
+---
+import CardBack from '../../components/card/Back.astro';
+import { identity } from '../../config';
+import './theme.css';
+---
+
+<CardBack>
+  <div class='emblem'>
+    <i class='sun' aria-hidden='true'></i>
+    <i class='city' aria-hidden='true'></i>
+    <b>{identity.initials}</b>
+  </div>
+  <p class='stars' aria-hidden='true'>
+    {Array.from({ length: 5 }, () => (
+      <i />
+    ))}
+  </p>
+</CardBack>
+
+<style>
+  /* Cover emblem: the initials over a banded sun setting behind the
+     skyline, a row of wanted stars under it. */
+  .emblem {
+    position: relative;
+    width: 12em;
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+  }
+
+  .sun {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: linear-gradient(180deg, var(--heist-gold), var(--heist-pink));
+    mask: var(--heist-sun-mask);
+  }
+
+  .city {
+    position: absolute;
+    inset: auto -1em 0;
+    height: 48%;
+    clip-path: var(--heist-skyline);
+    background: var(--heist-ink);
+  }
+
+  b {
+    position: relative;
+    font: italic 700 6.2em/1 var(--display);
+    letter-spacing: 0.02em;
+    color: #fff;
+    -webkit-text-stroke: 0.05em #000;
+    paint-order: stroke fill;
+    text-shadow: 0.05em 0.07em 0 #000;
+  }
+
+  .stars {
+    display: flex;
+    gap: 0.25em;
+    margin: -0.6em 0 0;
+  }
+
+  .stars i {
+    width: 1.3em;
+    aspect-ratio: 1;
+    clip-path: var(--heist-star);
+    background: linear-gradient(180deg, #fff 40%, var(--heist-gold));
+  }
+</style>
