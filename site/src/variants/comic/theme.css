@@ -52,6 +52,9 @@
       #ff5c68 10deg 20deg
     );
   --back-gap: 1.6em;
+  /* Fine print on a paper band: the red rays are too busy behind it. */
+  --back-fine-ink: var(--comic-ink);
+  --back-fine-bg: var(--comic-paper);
   --back-radius: 0.3em;
 
   --portrait-backdrop: var(--comic-yellow);

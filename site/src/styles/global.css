@@ -23,12 +23,16 @@
 :root {
   --s1: #e9ecff;
   --s2: #c3c9ea;
-  --ink: #3a4170;
-  --line: rgb(58 65 112 / 0.35);
+  --ink: #2a2f55;
+  --line: rgb(42 47 85 / 0.35);
   --stars: 0;
-  --focus: #3a4170;
+  --focus: #2a2f55;
   --display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
   --body: 'Bricolage Grotesque', system-ui, sans-serif;
+  /* Smallest card text that carries meaning: 0.62 of the card unit, never
+     under 11px (on a small phone the card unit drops to ~13px). The em
+     resolves where it is used, so set it as a font-size. */
+  --fine: max(0.62em, 0.6875rem);
 }
 
 @media (prefers-color-scheme: dark) {

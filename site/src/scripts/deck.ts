@@ -23,6 +23,24 @@ const isTextField = (el: Element) =>
     'textarea,select,input:not([type=radio],[type=checkbox],[type=button],[type=submit])',
   );
 
+/**
+ * The card a URL hash names, forgiving case, accents and a typo'd ending
+ * (#Creatures, #creat): -1 when none. Same rule as Deck.astro's script.
+ */
+export function findCard(ids: string[], hash: string): number {
+  let h = hash.slice(1);
+  try {
+    h = decodeURIComponent(h);
+  } catch {}
+  h = h
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+  const exact = ids.indexOf(h);
+  if (exact >= 0 || h.length < 3) return exact;
+  return ids.findIndex((id) => h.startsWith(id) || id.startsWith(h));
+}
+
 /** Run a CSS animation class once, then drop it. Cancelled if removed. */
 function play(el: HTMLElement, className: string, done?: () => void): void {
   el.classList.add(className);
@@ -35,10 +53,13 @@ function play(el: HTMLElement, className: string, done?: () => void): void {
   );
 }
 
+/** ms without any input, on a later load, before the hint comes back once. */
+const HINT_AGAIN_AFTER = 8000;
+
 export function mountDeck(): void {
   const deck = document.querySelector<HTMLElement>('[data-deck]')!;
   const slots = [...deck.querySelectorAll<HTMLElement>('[data-slot]')];
-  const ids = slots.map((slot) => slot.dataset.slot);
+  const ids = slots.map((slot) => slot.dataset.slot!);
   const cards = slots.map((slot) =>
     slot.querySelector<HTMLElement>('[data-card]')!,
   );
@@ -46,6 +67,9 @@ export function mountDeck(): void {
     ...deck.querySelectorAll<HTMLInputElement>('input[type="radio"]'),
   ];
   const dots = [...deck.querySelectorAll<HTMLElement>('[data-dot]')];
+  const now = deck.querySelector<HTMLElement>('[data-now]');
+  const labels = radios.map((radio) => radio.labels![0].textContent!.trim());
+  let naming = 0;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const tilt = createTilt(reducedMotion);
   let active = slots.findIndex((slot) => !slot.hidden);
@@ -95,6 +119,18 @@ export function mountDeck(): void {
     radios.forEach((radio, i) => (radio.checked = i === next));
     dots.forEach((dot, i) => dot.classList.toggle('is-active', i === next));
     if (hadFocus) radios[next].focus();
+    // Name the new card for a moment (touch screens show only dots), and
+    // for screen readers (aria-live).
+    if (now) {
+      now.textContent = labels[next];
+      deck.classList.remove('is-hinting');
+      deck.classList.add('is-naming');
+      clearTimeout(naming);
+      naming = window.setTimeout(
+        () => deck.classList.remove('is-naming'),
+        1600,
+      );
+    }
     // The address names the card chosen, so it can be shared (#id).
     history.replaceState(null, '', `#${ids[next]}`);
     try {
@@ -115,6 +151,32 @@ export function mountDeck(): void {
     play(to, 'is-entering');
   }
 
+  // A how-to-play hint shows on the tab's first load, until the second
+  // interaction. On a later load it comes back once, if nothing has been
+  // touched for a few seconds.
+  let comeback = 0;
+  try {
+    if (!sessionStorage.hinted) {
+      sessionStorage.hinted = '1';
+      deck.classList.add('is-hinting');
+    } else if (sessionStorage.hinted === '1') {
+      comeback = window.setTimeout(() => {
+        sessionStorage.hinted = '2';
+        deck.classList.add('is-hinting');
+      }, HINT_AGAIN_AFTER);
+    }
+  } catch {}
+  let nudges = 0;
+  const quiet = () => {
+    clearTimeout(comeback);
+    if (++nudges < 2) return;
+    deck.classList.remove('is-hinting');
+    document.removeEventListener('pointerdown', quiet);
+    document.removeEventListener('keydown', quiet);
+  };
+  document.addEventListener('pointerdown', quiet);
+  document.addEventListener('keydown', quiet);
+
   // ---- Inputs ---------------------------------------------------------------
 
   deck.addEventListener('change', (e) => {
@@ -133,7 +195,7 @@ export function mountDeck(): void {
   });
 
   window.addEventListener('hashchange', () => {
-    const index = ids.indexOf(location.hash.slice(1));
+    const index = findCard(ids, location.hash);
     if (index >= 0) show(index, index > active ? 1 : -1);
   });
 
@@ -155,6 +217,7 @@ export function mountDeck(): void {
     reducedMotion,
     (x, y) => tilt.input(x, y, false), // brighter foil only for direct touch
     touches.touching,
+    (target) => cards[active].contains(target) && !target.closest('a'),
   );
 
   // ---- Go -------------------------------------------------------------------

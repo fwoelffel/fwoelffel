@@ -1,10 +1,11 @@
 ---
+import FlipCue from '../../components/card/FlipCue.astro';
 import Foil from '../../components/card/Foil.astro';
 import Frame from '../../components/card/Frame.astro';
 import Links from '../../components/card/Links.astro';
 import Portrait from '../../components/card/Portrait.astro';
 import { identity } from '../../config';
-import { madeUp, type FrontProps } from '../types';
+import { madeUp, madeUpNote, type FrontProps } from '../types';
 import arcane from './index';
 import './theme.css';
 
@@ -22,7 +23,10 @@ const glyphs: Record<(typeof arcane.cost)[number], string> = {
 <Frame>
   <div class='inner'>
     <div class='plate'>
-      <h1>{identity.fullName}</h1>
+      <div class='title'>
+        <h1>{identity.fullName}</h1>
+        <p class='role'>{identity.role}</p>
+      </div>
       <p class='cost'>
         <span class='sr-only'>Coût (inventé) : {arcane.costLabel}</span>
         {arcane.cost.map((c) => (
@@ -39,9 +43,7 @@ const glyphs: Record<(typeof arcane.cost)[number], string> = {
       <Portrait class='photo' sizes='20rem' eager={eager} />
     </div>
     <p class='plate type'>
-      <span>
-        {arcane.type} — {identity.role}
-      </span>
+      <span>{identity.tagline}</span>
       <i class='mark' aria-hidden='true'>
         {identity.initials}
       </i>
@@ -53,9 +55,11 @@ const glyphs: Record<(typeof arcane.cost)[number], string> = {
     </div>
     <div class='foot'>
       <span aria-hidden='true'>
-        {number} · {arcane.language}
+        <FlipCue />
+        {number}
+        <span class='lang'>· {arcane.language}</span>
       </span>
-      <span aria-hidden='true'>{identity.host}</span>
+      <span aria-hidden='true'>{madeUpNote}</span>
       <p class='pt'>
         <span aria-hidden='true'>
           {arcane.power}/{arcane.toughness}
@@ -114,6 +118,14 @@ const glyphs: Record<(typeof arcane.cost)[number], string> = {
     letter-spacing: 0.02em;
   }
 
+  /* The role, right under the name, inside the title plate. */
+  .role {
+    margin: 0;
+    font: 600 max(0.72em, 0.6875rem)/1.2 var(--display);
+    letter-spacing: 0.04em;
+    opacity: 0.85;
+  }
+
   .cost {
     display: flex;
     gap: 0.15em;
@@ -165,13 +177,15 @@ const glyphs: Record<(typeof arcane.cost)[number], string> = {
     --portrait-h: 100%;
   }
 
+  /* Frame the face with its forehead: the square photo is cropped to a
+     landscape box. */
   .art :global(img) {
-    object-position: 50% 30%;
+    object-position: 50% 28%;
   }
 
   .type {
     min-height: 1.8em;
-    font: 600 0.95em var(--display);
+    font: 600 max(0.95em, 0.6875rem) var(--display);
     letter-spacing: 0.03em;
   }
 
@@ -218,17 +232,17 @@ const glyphs: Record<(typeof arcane.cost)[number], string> = {
   }
 
   .keywords {
-    font: 700 1em/1.1 var(--display);
+    font: 700 max(1em, 0.6875rem)/1.1 var(--display);
     letter-spacing: 0.03em;
   }
 
   /* The links read as activated abilities: "[icon] GitHub : Mon code." */
   .abilities :global(b) {
-    font-size: 1.05em;
+    font-size: max(1.05em, 0.75rem);
   }
 
   .abilities :global(small) {
-    font-size: 0.85em;
+    font-size: max(0.85em, 0.6875rem);
     font-style: italic;
   }
 
@@ -239,7 +253,7 @@ const glyphs: Record<(typeof arcane.cost)[number], string> = {
   .flavor {
     padding-top: 0.35em;
     border-top: 1px solid rgb(90 55 20 / 0.35);
-    font-size: 0.8em;
+    font-size: max(0.8em, 0.6875rem);
     font-style: italic;
     line-height: 1.25;
   }
@@ -257,6 +271,8 @@ const glyphs: Record<(typeof arcane.cost)[number], string> = {
   }
 
   .foot > span {
+    font-size: max(1em, 0.6875rem);
+    white-space: nowrap;
     opacity: 0.8;
   }
 
@@ -299,6 +315,18 @@ const glyphs: Record<(typeof arcane.cost)[number], string> = {
 
     .flavor {
       padding-top: 0.2em;
+    }
+
+    .lang {
+      display: none;
+    }
+  }
+
+  /* Small cards (short landscape, or a narrow window): cut the flavour
+     quote rather than shrink the text. */
+  @media (orientation: landscape) and (max-height: 520px), (max-width: 360px) {
+    .flavor {
+      display: none;
     }
   }
 </style>

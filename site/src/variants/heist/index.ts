@@ -1,26 +1,27 @@
 import { defineVariant } from '../types';
 
 /**
- * Braquage: an open-world crime game card (on-screen HUD with a cash
- * counter and wanted stars, a sunset city scene, a mission subtitle, health
- * and armour bars). Every shape is our own. The cash, the wanted level and
- * the bars are made up, and the card says so to assistive tech.
+ * Mission: an open-world city game card (on-screen HUD with an in-game
+ * clock and objective markers, a sunset city scene, a mission subtitle,
+ * energy and focus bars). Every shape is our own. The clock, the objectives
+ * and the bars are made up, and the card says so to assistive tech.
  */
 export default defineVariant({
   id: 'heist',
-  label: 'Braquage',
+  label: 'Mission',
   order: 6,
-  /** Cash counter, in dollars: a nod to coding since 2013. */
-  cash: 2013,
-  wanted: 5,
-  maxWanted: 6,
-  /** The mission subtitle reads "Retrouve <first name> à <city>, <goal>". */
+  /** In-game clock, at sunset: a nod to coding since 2013. */
+  clock: { h: 20, m: 13 },
+  /** Objective markers: done out of total. */
+  objectives: { done: 2, total: 3 },
+  /** The mission subtitle reads "Retrouvez <first name> à <city>, <goal>"
+   * (vous, like the rest of the site). */
   city: 'Strasbourg',
-  goal: 'il livre du TypeScript en production.',
+  goal: 'où il livre du TypeScript en production.',
   /** Out of 100. */
   bars: [
-    { label: 'Santé', value: 100, color: 'var(--heist-health)' },
-    { label: 'Armure', value: 75, color: 'var(--heist-armour)' },
+    { label: 'Énergie', value: 100, color: 'var(--heist-energy)' },
+    { label: 'Focus', value: 75, color: 'var(--heist-focus)' },
   ],
   chapter: 'Chapitre 13',
 });

@@ -10,8 +10,8 @@ import './theme.css';
     <i class='city' aria-hidden='true'></i>
     <b>{identity.initials}</b>
   </div>
-  <p class='stars' aria-hidden='true'>
-    {Array.from({ length: 5 }, () => (
+  <p class='markers' aria-hidden='true'>
+    {Array.from({ length: 3 }, () => (
       <i />
     ))}
   </p>
@@ -19,7 +19,7 @@ import './theme.css';
 
 <style>
   /* Cover emblem: the initials over a banded sun setting behind the
-     skyline, a row of wanted stars under it. */
+     skyline, a row of objective markers under it. */
   .emblem {
     position: relative;
     width: 12em;
@@ -54,16 +54,16 @@ import './theme.css';
     text-shadow: 0.05em 0.07em 0 #000;
   }
 
-  .stars {
+  .markers {
     display: flex;
     gap: 0.25em;
     margin: -0.6em 0 0;
   }
 
-  .stars i {
-    width: 1.3em;
+  .markers i {
+    width: 1.1em;
     aspect-ratio: 1;
-    clip-path: var(--heist-star);
+    clip-path: var(--heist-marker);
     background: linear-gradient(180deg, #fff 40%, var(--heist-gold));
   }
 </style>

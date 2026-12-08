@@ -1,10 +1,11 @@
 ---
+import FlipCue from '../../components/card/FlipCue.astro';
 import Foil from '../../components/card/Foil.astro';
 import Frame from '../../components/card/Frame.astro';
 import Links from '../../components/card/Links.astro';
 import Portrait from '../../components/card/Portrait.astro';
 import { identity } from '../../config';
-import { madeUp, type FrontProps } from '../types';
+import { madeUp, madeUpNote, type FrontProps } from '../types';
 import hero from './index';
 import './theme.css';
 
@@ -30,7 +31,10 @@ const stats = [
     <div class='art'>
       <Portrait class='photo' sizes='15rem' eager={eager} />
     </div>
-    <h1 class='banner'>{identity.fullName}</h1>
+    <header class='banner'>
+      <h1>{identity.fullName}</h1>
+      <p class='role'>{identity.role}</p>
+    </header>
     <div class='text'>
       <p class='keyword'>
         <b>{hero.keyword.name}</b> : {hero.keyword.text}
@@ -51,11 +55,9 @@ const stats = [
           </b>
         ))}
       </p>
-      <p class='role'>
-        {identity.role}
-        <small aria-hidden='true'>
-          {number} · {identity.host}
-        </small>
+      <p class='edition' aria-hidden='true'>
+        <FlipCue />
+        {number} · {madeUpNote}
       </p>
     </div>
   </div>
@@ -107,12 +109,24 @@ const stats = [
   /* Name ribbon: notched, gold edge, then wood, tucked under the window. */
   .banner {
     margin: -0.8em -0.1em 0;
-    padding: 0.25em 1.3em 0.35em;
+    padding: 0.3em 1.6em 0.4em;
     text-align: center;
-    font: 700 1.25em/1.1 var(--display);
-    letter-spacing: 0.03em;
     color: #fff3d0;
     text-shadow: 0 0.06em 0.1em rgb(0 0 0 / 0.7);
+  }
+
+  .banner h1 {
+    margin: 0;
+    font: 700 1.45em/1.05 var(--display);
+    letter-spacing: 0.03em;
+  }
+
+  /* The role rides the ribbon, right under the name. */
+  .role {
+    font: 600 max(0.8em, 0.6875rem)/1.2 var(--display);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--hero-gold-line);
   }
 
   .banner::before,
@@ -141,7 +155,7 @@ const stats = [
 
   .keyword {
     text-align: center;
-    font-size: 0.85em;
+    font-size: max(0.85em, 0.6875rem);
     line-height: 1.2;
   }
 
@@ -152,7 +166,7 @@ const stats = [
 
   /* The links read as card text: "[icon] GitHub : Mon code." */
   .abilities :global(small) {
-    font-size: 0.85em;
+    font-size: max(0.85em, 0.6875rem);
   }
 
   .foot {
@@ -173,7 +187,7 @@ const stats = [
     gap: 0.15em;
     padding: 0.12em 0.4em 0.12em 0.3em;
     border-radius: 1em;
-    font: 700 1.05em/1 var(--display);
+    font: 700 max(1.05em, 0.6875rem)/1 var(--display);
     color: #fff;
     box-shadow:
       0 0 0 0.08em var(--hero-gold-line),
@@ -195,27 +209,20 @@ const stats = [
   }
 
   .attack {
-    background: linear-gradient(#c88418, #8a4f06);
+    background: linear-gradient(#a66a0e, #6b3a04);
   }
 
   .health {
     background: linear-gradient(#d8453c, #8e1a1f);
   }
 
-  .role {
+  .edition {
     flex: 1;
-    display: flex;
-    flex-direction: column;
     text-align: right;
-    font: 600 0.6em/1.25 var(--display);
+    font: 600 max(0.6em, 0.6875rem)/1.25 var(--display);
     letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--hero-gold-line);
-  }
-
-  .role small {
-    font-size: 0.9em;
-    opacity: 0.8;
   }
 
   /* Text above the foil so the hotspot never washes it out. */

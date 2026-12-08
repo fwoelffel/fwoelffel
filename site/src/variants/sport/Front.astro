@@ -1,10 +1,11 @@
 ---
+import FlipCue from '../../components/card/FlipCue.astro';
 import Foil from '../../components/card/Foil.astro';
 import Frame from '../../components/card/Frame.astro';
 import Links from '../../components/card/Links.astro';
 import Portrait from '../../components/card/Portrait.astro';
 import { identity } from '../../config';
-import { madeUp, type FrontProps } from '../types';
+import { madeUp, madeUpNote, type FrontProps } from '../types';
 import sport from './index';
 import './theme.css';
 
@@ -24,21 +25,25 @@ const { number, eager } = Astro.props;
     </div>
     <h1 class='name'>{identity.fullName}</h1>
     <p class='role'>{identity.role}</p>
+    <p class='facts'>{identity.tagline}</p>
     <ul class='stats' aria-label={`Statistiques ${madeUp}`}>
       {sport.stats.map((s) => (
         <li>
-          <b>{s.value}</b>
+          <b aria-hidden='true'>{s.value}</b>
           <span aria-hidden='true'>{s.label}</span>
-          <span class='sr-only'>{s.name}</span>
+          <span class='sr-only'>
+            {s.name} : {s.value}
+          </span>
         </li>
       ))}
     </ul>
     <Links />
     <div class='foot' aria-hidden='true'>
       <span>
-        {sport.edition} · {number}
+        <FlipCue />
+        {number}
       </span>
-      <span>{identity.host}</span>
+      <span>{madeUpNote}</span>
     </div>
     <Foil sweep />
   </div>
@@ -81,16 +86,19 @@ const { number, eager } = Astro.props;
     line-height: 1;
   }
 
+  /* Solid gold, struck: a light top edge and a dark bottom edge. */
   .rate b {
     font-size: 3.1em;
-    background: var(--sport-gold);
-    background-clip: text;
-    color: transparent;
+    color: var(--sport-gold-line);
+    text-shadow:
+      0 -0.02em 0 #fff3c2,
+      0 0.04em 0 rgb(15 26 92 / 0.6);
   }
 
   .rate span {
-    font-size: 1.2em;
-    letter-spacing: 0.08em;
+    font-size: max(0.85em, 0.6875rem);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     margin: 0.1em 0 0.6em;
     color: var(--sport-cream);
   }
@@ -122,10 +130,19 @@ const { number, eager } = Astro.props;
   .role {
     margin: 0.3em 0 0.5em;
     text-align: center;
-    font-size: 0.72em;
+    font-size: max(0.72em, 0.6875rem);
     letter-spacing: 0.22em;
     text-transform: uppercase;
     color: var(--sport-cream);
+  }
+
+  /* Stack and city, under the role. */
+  .facts {
+    margin: -0.2em 0 0.5em;
+    text-align: center;
+    font: 600 max(0.72em, 0.6875rem) var(--display);
+    letter-spacing: 0.06em;
+    color: #dfe3ff;
   }
 
   .stats {
@@ -143,9 +160,9 @@ const { number, eager } = Astro.props;
     align-items: baseline;
     justify-content: center;
     gap: 0.35em;
-    font: 600 0.95em var(--display);
+    font: 600 max(0.95em, 0.6875rem) var(--display);
     letter-spacing: 0.06em;
-    color: #dce3ff;
+    color: #eef1ff;
   }
 
   .stats b {
@@ -158,11 +175,13 @@ const { number, eager } = Astro.props;
     margin-top: auto;
     display: flex;
     justify-content: space-between;
-    font-size: 0.62em;
+    font-size: max(0.62em, 0.6875rem);
     letter-spacing: 0.1em;
     text-transform: uppercase;
     opacity: 0.75;
     padding-top: 0.5em;
+    gap: 0.5em;
+    white-space: nowrap;
   }
 
   /* Text sits above the foil so the hotspot never washes it out. */
@@ -179,15 +198,21 @@ const { number, eager } = Astro.props;
   @media (orientation: landscape) and (max-height: 520px) {
     /* The 44px link floor eats into a small card: tighten the spacing. */
     .top {
-      max-height: 8.8em;
+      min-height: 5.5em;
+      max-height: 7.8em;
     }
 
     .portrait {
       --portrait-w: min(7.8em, 88cqh);
     }
 
+    .facts {
+      display: none;
+    }
+
     .role {
       margin: 0.2em 0 0.35em;
+      letter-spacing: 0.08em;
     }
 
     .stats {
@@ -201,6 +226,7 @@ const { number, eager } = Astro.props;
 
     .foot {
       padding-top: 0.3em;
+      letter-spacing: 0.04em;
     }
   }
 </style>

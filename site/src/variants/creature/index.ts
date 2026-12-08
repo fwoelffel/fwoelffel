@@ -14,16 +14,16 @@ export default defineVariant({
   hp: 120,
   /** The creature's original element, drawn by `Emblem.astro`. */
   element: 'Code',
-  habitat: 'terminal',
+  habitat: 'Strasbourg',
   talent: {
     name: 'File d’attente',
     text: 'aucune tâche qu’on lui confie n’est jamais perdue.',
   },
-  weakness: { label: 'Réunions', value: '×2' },
-  resistance: { label: 'Bugs', value: '−30' },
-  /** Retreat cost, in coffee cups. */
-  retreat: 2,
+  fears: 'Réunions',
+  loves: 'Tests verts',
+  /** Fuel, in coffee cups. */
+  fuel: 2,
   flavor:
-    'Éclose dans la recherche en imagerie médicale, elle a migré vers la fintech puis l’industrie. Se nourrit de café et de pull requests.',
+    'Éclose dans la recherche en imagerie médicale, cette créature a migré vers la fintech puis l’industrie. Se nourrit de café et de pull requests.',
   credit: 'Illus. avatar GitHub',
 });

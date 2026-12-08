@@ -17,6 +17,8 @@ export const identity = {
   fullName: `${firstName} ${lastName}`,
   initials: 'FW',
   role: 'Ingénieur logiciel senior',
+  /** One line of facts, printed on the back of every card. */
+  tagline: 'TypeScript · Node.js · Strasbourg',
   description:
     'Frédéric Woelffel, ingénieur logiciel senior (TypeScript, Node.js) à Strasbourg. Retrouvez-moi sur GitHub et LinkedIn.',
   url,

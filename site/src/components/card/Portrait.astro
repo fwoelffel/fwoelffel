@@ -1,7 +1,7 @@
 ---
 /**
- * The live GitHub avatar over the initials. If the photo fails to load, the
- * <img> removes itself and the initials show instead. Themed by:
+ * The live GitHub avatar, with the initials as fallback: if the photo fails
+ * to load, the <img> removes itself and the initials show instead. Themed by:
  *  --portrait-w, --portrait-h   photo box (h defaults to w: square)
  *  --portrait-radius            its corners (default 50%: a disc)
  *  --portrait-backdrop          background drawn behind the photo
@@ -34,7 +34,9 @@ const {
   <span aria-hidden='true'>{identity.initials}</span>
   <img
     src={githubAvatar(320)}
-    srcset={`${githubAvatar(160)} 160w, ${githubAvatar(320)} 320w`}
+    srcset={[160, 320, 640, 960]
+      .map((w) => `${githubAvatar(w)} ${w}w`)
+      .join(', ')}
     sizes={sizes}
     width='320'
     height='320'
@@ -62,6 +64,12 @@ const {
     border-radius: var(--portrait-radius, 50%);
     background: var(--portrait-backdrop);
     box-shadow: var(--portrait-glow);
+  }
+
+  /* The initials are the fallback: once the photo is there they stay
+     hidden, even where the photo box is smaller than they are. */
+  .portrait:has(img) span {
+    visibility: hidden;
   }
 
   span {

@@ -1,19 +1,20 @@
 ---
+import FlipCue from '../../components/card/FlipCue.astro';
 import Foil from '../../components/card/Foil.astro';
 import Frame from '../../components/card/Frame.astro';
 import Links from '../../components/card/Links.astro';
 import Portrait from '../../components/card/Portrait.astro';
 import { identity } from '../../config';
-import { madeUp, type FrontProps } from '../types';
+import { madeUp, madeUpNote, type FrontProps } from '../types';
 import duel from './index';
 import './theme.css';
 
 type Props = FrontProps;
 const { number, eager } = Astro.props;
 const stats = [
-  ['Niv', duel.level],
-  ['Atq', duel.attack],
-  ['Déf', duel.defence],
+  ['Rang', duel.level],
+  ['Impact', duel.attack],
+  ['Garde', duel.defence],
 ] as const;
 ---
 
@@ -28,18 +29,21 @@ const stats = [
         <circle cx='12' cy='12' r='11'></circle>
         <path d='M8.6 8 4.8 12l3.8 4M15.4 8l3.8 4-3.8 4M13.3 6.4l-2.6 11.2'></path>
       </svg>
-      <h1>{identity.fullName}</h1>
+      <div class='title'>
+        <h1>{identity.fullName}</h1>
+        <p class='role'>{identity.role}</p>
+      </div>
     </div>
     <div class='art'>
       <Portrait class='photo' sizes='16rem' eager={eager} />
     </div>
     <div class='text'>
-      <p class='role'>{identity.role}</p>
+      <p class='facts'>{identity.tagline}</p>
       <p class='effect'>{duel.effect}</p>
       <Links class='effects' inline />
       <p class='stats'>
         <span class='sr-only'>
-          {`Niveau ${duel.level}, attaque ${duel.attack}, défense ${duel.defence} ${madeUp}`}
+          {`Rang ${duel.level}, impact ${duel.attack}, garde ${duel.defence} ${madeUp}`}
         </span>
         {stats.map(([name, value]) => (
           <b aria-hidden='true'>
@@ -50,8 +54,11 @@ const stats = [
       </p>
     </div>
     <div class='foot' aria-hidden='true'>
-      <span>{number}</span>
-      <span>{identity.host}</span>
+      <span>
+        <FlipCue />
+        {number}
+      </span>
+      <span>{madeUpNote}</span>
     </div>
   </div>
   <Foil sweep />
@@ -89,8 +96,12 @@ const stats = [
     box-shadow: inset 0 -0.15em 0.3em rgb(40 60 80 / 0.3);
   }
 
-  h1 {
+  .title {
     flex: 1;
+    min-width: 0;
+  }
+
+  h1 {
     font: 700 1.35em/1 var(--display);
     letter-spacing: 0.03em;
     text-transform: uppercase;
@@ -140,16 +151,25 @@ const stats = [
     font-family: var(--duel-serif);
   }
 
+  /* The role, right under the name, in the name bar. */
   .role {
-    font-size: 0.72em;
+    margin: 0.1em 0 0;
+    font: 600 max(0.72em, 0.6875rem)/1.15 var(--display);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  /* The card's type line: the stack and the city. */
+  .facts {
+    font-size: max(0.72em, 0.6875rem);
     font-weight: 700;
     font-variant: small-caps;
     letter-spacing: 0.04em;
   }
 
   .effect {
-    font-size: 0.62em;
-    line-height: 1.25;
+    font-size: var(--fine);
+    line-height: 1.3;
   }
 
   /* The links read as effects: "GitHub : Mon code." */
@@ -159,20 +179,21 @@ const stats = [
   }
 
   .effects :global(b) {
-    font: 700 0.95em var(--duel-serif);
+    font: 700 max(0.95em, 0.75rem) var(--duel-serif);
     font-variant: small-caps;
   }
 
   .effects :global(small) {
-    font-size: 0.75em;
+    font-size: max(0.75em, 0.6875rem);
     font-style: italic;
   }
 
   /* Level, attack and defence as three slate badges. */
   .stats {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
-    gap: 0.3em;
+    gap: 0.1em 0.3em;
     padding-top: 0.2em;
     border-top: 1px solid rgb(40 60 80 / 0.4);
   }
@@ -185,12 +206,12 @@ const stats = [
     border-radius: 0.2em;
     background: var(--duel-slate);
     color: var(--duel-pale);
-    font: 700 0.78em var(--duel-serif);
+    font: 700 max(0.78em, 0.6875rem) var(--duel-serif);
     letter-spacing: 0.04em;
   }
 
   .stats small {
-    font: 600 0.75em var(--display);
+    font: 600 max(0.75em, 0.6875rem) var(--display);
     letter-spacing: 0.1em;
     text-transform: uppercase;
   }
@@ -199,7 +220,7 @@ const stats = [
     display: flex;
     justify-content: space-between;
     padding-inline: 0.3em;
-    font: 600 0.55em var(--display);
+    font: 600 max(0.55em, 0.6875rem) var(--display);
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--duel-pale);
@@ -213,8 +234,9 @@ const stats = [
     z-index: 1;
   }
 
-  /* Short landscape phones: the 44px links take most of a small card. */
-  @media (orientation: landscape) and (max-height: 520px) {
+  /* Small phones and short landscape: the 44px links and the 11px text
+     floor take most of a small card, so the effect gives way. */
+  @media (max-width: 360px), (orientation: landscape) and (max-height: 520px) {
     .inner,
     .text {
       gap: 0.15em;

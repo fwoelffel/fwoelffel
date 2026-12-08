@@ -1,10 +1,11 @@
 ---
+import FlipCue from '../../components/card/FlipCue.astro';
 import Foil from '../../components/card/Foil.astro';
 import Frame from '../../components/card/Frame.astro';
 import Links from '../../components/card/Links.astro';
 import Portrait from '../../components/card/Portrait.astro';
 import { identity } from '../../config';
-import { madeUp, type FrontProps } from '../types';
+import { madeUp, madeUpNote, type FrontProps } from '../types';
 import comic from './index';
 import './theme.css';
 
@@ -16,6 +17,7 @@ const { number, eager } = Astro.props;
   <div class='inner'>
     <div class='caption'>
       <h1>{identity.fullName}</h1>
+      <p class='role'>{identity.role}</p>
       <p>alias : {comic.alias}</p>
     </div>
     <div class='panel'>
@@ -42,13 +44,13 @@ const { number, eager } = Astro.props;
     </ul>
     <p class='file'>
       <span>
-        <b>Métier :</b> {identity.role}
-      </span>
-      <span>
         <b>Affiliation :</b> {comic.affiliation}
       </span>
       <span>
-        <b>Origine :</b> {comic.origin} · <b>QG :</b> {comic.base}
+        <b>Origine :</b> {comic.origin}{' '}
+        <span class='nowrap'>
+          · <b>QG :</b> {comic.base}
+        </span>
       </span>
       <span>
         <b>
@@ -60,9 +62,10 @@ const { number, eager } = Astro.props;
     <Links class='actions' />
     <div class='foot' aria-hidden='true'>
       <span>
+        <FlipCue />
         {comic.issue} · {number}
       </span>
-      <span>{identity.host}</span>
+      <span>{madeUpNote}</span>
     </div>
   </div>
 </Frame>
@@ -104,10 +107,14 @@ const { number, eager } = Astro.props;
   }
 
   .caption p {
-    font: 600 0.8em/1.2 var(--display);
+    font: 600 max(0.8em, 0.6875rem)/1.2 var(--display);
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: #a4161a;
+  }
+
+  .caption .role {
+    color: var(--comic-ink);
   }
 
   /* The panel takes whatever height is left, so the card fits whatever
@@ -165,7 +172,7 @@ const { number, eager } = Astro.props;
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 0.25em 0.8em;
-    font: 700 0.8em/1 var(--display);
+    font: 700 max(0.8em, 0.6875rem)/1 var(--display);
     letter-spacing: 0.06em;
     text-transform: uppercase;
   }
@@ -197,8 +204,12 @@ const { number, eager } = Astro.props;
     padding: 0.2em 0.5em;
     border: 0.12em solid var(--comic-ink);
     background: #fff;
-    font-size: 0.62em;
+    font-size: var(--fine);
     line-height: 1.3;
+  }
+
+  .nowrap {
+    white-space: nowrap;
   }
 
   .file b {
@@ -211,10 +222,6 @@ const { number, eager } = Astro.props;
     box-shadow: 0.18em 0.18em 0 var(--comic-ink);
   }
 
-  .actions :global(b)::after {
-    content: ' !' / '';
-  }
-
   .actions :global(small) {
     font-style: italic;
     opacity: 1;
@@ -223,8 +230,17 @@ const { number, eager } = Astro.props;
   .foot {
     display: flex;
     justify-content: space-between;
-    font: 700 0.55em var(--display);
+    font: 700 max(0.55em, 0.6875rem) var(--display);
     letter-spacing: 0.12em;
     text-transform: uppercase;
+  }
+
+  /* Short landscape phones: the 11px text floor and the 44px links fill
+     the card, so the powers and the file give way to the links. */
+  @media (orientation: landscape) and (max-height: 520px) {
+    .powers,
+    .file {
+      display: none;
+    }
   }
 </style>

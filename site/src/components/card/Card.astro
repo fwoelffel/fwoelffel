@@ -8,6 +8,10 @@
  *  - `.is-flipped` on `[data-card]`, `inert`/`aria-hidden` on `[data-face]`;
  *  - `.is-intro`: the card plays its intro (turn over + foil sweep), on
  *    the card shown on arrival only.
+ * The flip button is for keyboards and assistive tech: hidden until it
+ * holds focus, it comes after the faces (the links first in tab order),
+ * it sits outside them so it never turns with them, and
+ * its click reaches the deck's flip handler like a tap on the card.
  */
 interface Props {
   /** Variant id, exposed as `data-variant` for the variant's theme. */
@@ -33,6 +37,9 @@ const { variant, label, intro = false } = Astro.props;
       <slot name='back' />
     </div>
   </div>
+  <button class='flip' type='button' data-flip>
+    Voir le verso
+  </button>
 </div>
 
 <style>
@@ -46,7 +53,7 @@ const { variant, label, intro = false } = Astro.props;
       13rem,
       min(
         88vw,
-        360px,
+        var(--card-max, 360px),
         calc(
           (
               100dvh - 2.5rem - var(--card-reserve, 0px) -
@@ -62,7 +69,7 @@ const { variant, label, intro = false } = Astro.props;
     --py: 50%;
     --bx: 50%;
     --by: 50%;
-    --ho: 0.38;
+    --ho: 0.14; /* at rest; tilt.ts raises it as the card moves */
     position: relative;
     width: var(--w);
     aspect-ratio: 5 / 7;
@@ -76,6 +83,50 @@ const { variant, label, intro = false } = Astro.props;
     user-select: none;
     -webkit-user-select: none;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Visually hidden until focused; then a small tab on the card's top
+     edge. Without JavaScript nothing flips, so it stays out. */
+  .flip {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    z-index: 2;
+    translate: -50% -50%;
+    /* In front of the faces, even while the card tilts. */
+    transform: translateZ(3em);
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+    border: 0;
+    border-radius: 999px;
+    font: 600 0.85rem/1.2 var(--display);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--s2);
+    background: var(--ink);
+    cursor: pointer;
+  }
+
+  .flip:not(:focus-visible) {
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  :global([data-deck]:not([data-js])) .flip {
+    display: none;
+  }
+
+  /* Large screens with a mouse or trackpad: a bigger card, so it holds
+     the stage instead of floating small in it. */
+  @media (hover: hover) and (pointer: fine) and (min-width: 1000px) and (min-height: 860px) {
+    .card {
+      --card-max: 420px;
+    }
   }
 
   /* Page zoomed in (src/scripts/touch.ts): a drag pans it, no tilt. */
@@ -120,7 +171,9 @@ const { variant, label, intro = false } = Astro.props;
     visibility: visible;
   }
 
-  /* Intro: the card starts on its back and turns over at 0.5s + 0.14s. */
+  /* Intro: the card starts on its back and turns over almost at once, so
+     the name and links show within a second; it passes 90deg at about
+     0.15s + 0.1s. */
   @media (prefers-reduced-motion: no-preference) {
     .flipper {
       transition: transform 0.95s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -131,15 +184,15 @@ const { variant, label, intro = false } = Astro.props;
     }
 
     .card.is-intro .flipper {
-      animation: card-intro 1.1s 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+      animation: card-intro 0.75s 0.15s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
     }
 
     .card.is-intro .front {
-      animation: card-face-swap 0.64s step-end;
+      animation: card-face-swap 0.25s step-end;
     }
 
     .card.is-intro .back {
-      animation: card-face-swap-back 0.64s step-end;
+      animation: card-face-swap-back 0.25s step-end;
     }
   }
 

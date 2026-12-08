@@ -101,13 +101,13 @@ const { class: className, inline, ...rest } = Astro.props;
   }
 
   b {
-    font: 700 1.15em var(--display);
+    font: 700 max(1.15em, 0.75rem) var(--display);
     letter-spacing: 0.04em;
     text-transform: uppercase;
   }
 
   small {
-    font-size: 0.7em;
+    font-size: max(0.7em, 0.6875rem);
     opacity: 0.8;
   }
 

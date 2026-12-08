@@ -1,36 +1,39 @@
 ---
+import FlipCue from '../../components/card/FlipCue.astro';
 import Foil from '../../components/card/Foil.astro';
 import Frame from '../../components/card/Frame.astro';
 import Links from '../../components/card/Links.astro';
 import Portrait from '../../components/card/Portrait.astro';
 import { identity } from '../../config';
-import { madeUp, type FrontProps } from '../types';
+import { madeUp, madeUpNote, type FrontProps } from '../types';
 import heist from './index';
 import './theme.css';
 
 type Props = FrontProps;
 const { number, eager } = Astro.props;
 
-const stars = Array.from(
-  { length: heist.maxWanted },
-  (_, i) => i < heist.wanted,
+const { h, m } = heist.clock;
+const clock = `${h}:${String(m).padStart(2, '0')}`;
+const markers = Array.from(
+  { length: heist.objectives.total },
+  (_, i) => i < heist.objectives.done,
 );
 ---
 
 <Frame>
   <div class='inner'>
     <div class='hud'>
-      <p class='cash'>
-        <span aria-hidden='true'>${String(heist.cash).padStart(8, '0')}</span>
+      <p class='clock'>
+        <span aria-hidden='true'>{clock}</span>
         <span class='sr-only'>
-          Butin : {heist.cash} dollars {madeUp}
+          Heure en jeu : {h} h {m} {madeUp}
         </span>
       </p>
       <p
-        class='wanted'
+        class='objectives'
         role='img'
-        aria-label={`Avis de recherche : ${heist.wanted} étoiles sur ${heist.maxWanted} ${madeUp}`}>
-        {stars.map((on) => (
+        aria-label={`Objectifs : ${heist.objectives.done} sur ${heist.objectives.total} ${madeUp}`}>
+        {markers.map((on) => (
           <b class:list={{ on }} />
         ))}
       </p>
@@ -46,7 +49,7 @@ const stars = Array.from(
       <Foil sweep />
     </div>
     <p class='mission'>
-      Retrouve <em>{identity.firstName}</em> à <em>{heist.city}</em>,{' '}
+      Retrouvez <em>{identity.firstName}</em> à <em>{heist.city}</em>,{' '}
       {heist.goal}
     </p>
     <ul class='bars' aria-label={`Jauges ${madeUp}`}>
@@ -64,9 +67,10 @@ const stars = Array.from(
     <Links class='actions' />
     <div class='foot' aria-hidden='true'>
       <span>
+        <FlipCue />
         {heist.chapter} · {number}
       </span>
-      <span>{identity.host}</span>
+      <span>{madeUpNote}</span>
     </div>
   </div>
 </Frame>
@@ -88,7 +92,8 @@ const stars = Array.from(
     margin: 0;
   }
 
-  /* On-screen HUD: cash counter on the left, wanted stars on the right. */
+  /* On-screen HUD: the in-game clock on the left, the objective markers
+     on the right. */
   .hud {
     display: flex;
     align-items: center;
@@ -96,29 +101,30 @@ const stars = Array.from(
     gap: 0.5em;
   }
 
-  .cash {
+  .clock {
     font: italic 700 1.35em/1 var(--display);
+    font-variant-numeric: tabular-nums;
     letter-spacing: 0.06em;
-    color: var(--heist-cash);
+    color: var(--heist-clock);
     -webkit-text-stroke: 0.04em var(--heist-ink);
     paint-order: stroke fill;
     text-shadow: 0.06em 0.08em 0 #000;
   }
 
-  .wanted {
+  .objectives {
     display: flex;
-    gap: 0.12em;
+    gap: 0.3em;
   }
 
-  .wanted b {
-    width: 1.05em;
+  .objectives b {
+    width: 0.95em;
     aspect-ratio: 1;
-    clip-path: var(--heist-star);
+    clip-path: var(--heist-marker);
     background: rgb(255 255 255 / 0.22);
   }
 
-  .wanted b.on {
-    background: linear-gradient(180deg, #fff 40%, var(--heist-gold));
+  .objectives b.on {
+    background: linear-gradient(180deg, #fff 30%, var(--heist-gold));
   }
 
   /* Sunset over the city. It takes whatever height is left, so the card
@@ -179,7 +185,7 @@ const stars = Array.from(
   }
 
   .title p {
-    font: 600 0.78em/1.2 var(--display);
+    font: 600 max(0.78em, 0.6875rem)/1.2 var(--display);
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--heist-gold);
@@ -190,7 +196,7 @@ const stars = Array.from(
     padding: 0.3em 0.55em;
     border-radius: 0.2em;
     background: rgb(0 0 0 / 0.6);
-    font-size: 0.72em;
+    font-size: max(0.72em, 0.6875rem);
     line-height: 1.3;
     text-align: center;
   }
@@ -208,7 +214,7 @@ const stars = Array.from(
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 0.25em 0.8em;
-    font: 700 0.78em/1 var(--display);
+    font: 700 max(0.78em, 0.6875rem)/1 var(--display);
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }
@@ -238,7 +244,7 @@ const stars = Array.from(
   .foot {
     display: flex;
     justify-content: space-between;
-    font: 700 0.55em var(--display);
+    font: 700 max(0.55em, 0.6875rem) var(--display);
     letter-spacing: 0.12em;
     text-transform: uppercase;
     opacity: 0.85;
