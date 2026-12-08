@@ -12,6 +12,9 @@
 
 const TAP_SLOP = 10; // px a finger may move and still count as a tap
 const SWIPE_MIN = 50; // px of horizontal travel
+// On the card a quick drag is usually play with the tilt: a swipe that
+// starts there must travel further.
+const SWIPE_MIN_ON_CARD = 90;
 const SWIPE_RATIO = 1.5; // horizontal travel / vertical travel
 const SWIPE_MAX_MS = 700;
 const CLICK_GRACE = 600; // ms after a drag during which a click is ignored
@@ -25,6 +28,13 @@ interface TouchOptions {
 }
 
 const isZoomed = () => visualViewport!.scale > 1.01;
+
+/** Fast, long and mostly horizontal: is this one-finger travel a swipe?
+ * `onCard`: it started on the card, where it must travel further. */
+export const isSwipe = (dx: number, dy: number, ms: number, onCard = false) =>
+  Math.abs(dx) >= (onCard ? SWIPE_MIN_ON_CARD : SWIPE_MIN) &&
+  Math.abs(dx) > SWIPE_RATIO * Math.abs(dy) &&
+  ms < SWIPE_MAX_MS;
 
 export function trackTouches(options: TouchOptions): { touching(): boolean } {
   let id: number | null = null;
@@ -77,13 +87,7 @@ export function trackTouches(options: TouchOptions): { touching(): boolean } {
     ignoreClicksUntil = performance.now() + CLICK_GRACE;
     const dx = e.clientX - x0;
     const dy = e.clientY - y0;
-    if (
-      !multi &&
-      !isZoomed() &&
-      Math.abs(dx) >= SWIPE_MIN &&
-      Math.abs(dx) > SWIPE_RATIO * Math.abs(dy) &&
-      e.timeStamp - t0 < SWIPE_MAX_MS
-    )
+    if (!multi && !isZoomed() && isSwipe(dx, dy, e.timeStamp - t0, drag))
       options.onSwipe(dx < 0 ? 1 : -1);
   });
 

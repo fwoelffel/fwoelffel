@@ -1,17 +1,18 @@
 ---
+import FlipCue from '../../components/card/FlipCue.astro';
 import Foil from '../../components/card/Foil.astro';
 import Frame from '../../components/card/Frame.astro';
 import Links from '../../components/card/Links.astro';
 import Portrait from '../../components/card/Portrait.astro';
 import { identity } from '../../config';
-import { madeUp, type FrontProps } from '../types';
+import { madeUp, madeUpNote, type FrontProps } from '../types';
 import Emblem from './Emblem.astro';
 import creature from './index';
 import './theme.css';
 
 type Props = FrontProps;
 const { number, eager } = Astro.props;
-const { weakness, resistance, retreat, talent } = creature;
+const { fears, loves, fuel, talent } = creature;
 ---
 
 <Frame>
@@ -22,19 +23,20 @@ const { weakness, resistance, retreat, talent } = creature;
           {creature.stage} · Niv. {creature.level}
         </span>
         <h1 class='name'>{identity.fullName}</h1>
+        <p class='role'>{identity.role}</p>
       </div>
       <p class='hp' aria-hidden='true'>
-        <small>PV</small>
+        <small>Vie</small>
         {creature.hp}
       </p>
       <Emblem class='element' />
     </div>
     <div class='art'>
-      <Portrait sizes='9rem' eager={eager} />
+      <Portrait sizes='14rem' eager={eager} />
       <Foil sweep />
     </div>
     <p class='species'>
-      {identity.role} · Type {creature.element} · Habitat : {creature.habitat}
+      Type {creature.element} · Habitat : {creature.habitat}
     </p>
     <p class='talent'>
       <b>Talent</b>
@@ -43,21 +45,17 @@ const { weakness, resistance, retreat, talent } = creature;
     <Links class='attacks' />
     <ul class='traits' aria-label={`Caractéristiques ${madeUp}`}>
       <li>
-        <span>Faiblesse</span>
-        <b>
-          {weakness.label} {weakness.value}
-        </b>
+        <span>Craint</span>
+        <b>{fears}</b>
       </li>
       <li>
-        <span>Résistance</span>
-        <b>
-          {resistance.label} {resistance.value}
-        </b>
+        <span>Adore</span>
+        <b>{loves}</b>
       </li>
       <li>
-        <span>Retraite</span>
-        <b class='cups' role='img' aria-label={`${retreat} cafés`}>
-          {Array.from({ length: retreat }, () => (
+        <span>Carburant</span>
+        <b class='cups' role='img' aria-label={`${fuel} cafés`}>
+          {Array.from({ length: fuel }, () => (
             <i />
           ))}
         </b>
@@ -66,8 +64,11 @@ const { weakness, resistance, retreat, talent } = creature;
     <p class='flavor'>{creature.flavor}</p>
     <div class='foot' aria-hidden='true'>
       <span>{creature.credit}</span>
-      <span>{number}</span>
-      <span>{identity.host}</span>
+      <span>
+        <FlipCue />
+        {number}
+      </span>
+      <span>{madeUpNote}</span>
     </div>
   </div>
 </Frame>
@@ -105,7 +106,7 @@ const { weakness, resistance, retreat, talent } = creature;
     display: inline-block;
     padding: 0.1em 0.5em;
     border-radius: 999px;
-    font: 700 0.62em/1.2 var(--display);
+    font: 700 var(--fine)/1.2 var(--display);
     letter-spacing: 0.12em;
     text-transform: uppercase;
     background: var(--creature-ink);
@@ -118,14 +119,22 @@ const { weakness, resistance, retreat, talent } = creature;
     letter-spacing: 0.01em;
   }
 
+  .role {
+    margin: 0.15em 0 0;
+    font: 600 max(0.72em, 0.6875rem)/1.15 var(--display);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--creature-ink);
+  }
+
   .hp {
     margin: 0;
     font: 700 1.5em/1 var(--display);
-    color: #c2185b;
+    color: var(--creature-accent-ink);
   }
 
   .hp small {
-    font-size: 0.45em;
+    font-size: max(0.45em, 0.6875rem);
     margin-right: 0.1em;
     letter-spacing: 0.08em;
   }
@@ -151,7 +160,7 @@ const { weakness, resistance, retreat, talent } = creature;
   }
 
   .portrait {
-    --portrait-w: min(8.6em, 82cqh);
+    --portrait-w: min(12em, 92cqh);
     height: 100%;
   }
 
@@ -160,7 +169,7 @@ const { weakness, resistance, retreat, talent } = creature;
     padding: 0.15em 0.6em;
     border-radius: 999px;
     text-align: center;
-    font-size: 0.58em;
+    font-size: var(--fine);
     font-style: italic;
     background: linear-gradient(90deg, #d9dfea, #f8f9ff, #d9dfea);
     box-shadow: 0 0 0 0.08em var(--creature-line);
@@ -168,15 +177,15 @@ const { weakness, resistance, retreat, talent } = creature;
 
   .talent {
     margin: 0;
-    font-size: 0.66em;
-    line-height: 1.25;
+    font-size: max(0.66em, 0.6875rem);
+    line-height: 1.3;
   }
 
   .talent b {
     margin-right: 0.35em;
     padding: 0 0.45em;
     border-radius: 0.25em;
-    font: 700 0.95em var(--display);
+    font: 700 1em var(--display);
     letter-spacing: 0.1em;
     text-transform: uppercase;
     background: #c2185b;
@@ -185,7 +194,7 @@ const { weakness, resistance, retreat, talent } = creature;
 
   .talent strong {
     font: 700 1.15em var(--display);
-    color: #c2185b;
+    color: var(--creature-accent-ink);
   }
 
   /* Each link is an attack: two hexagonal cost tokens (the element, then
@@ -227,14 +236,14 @@ const { weakness, resistance, retreat, talent } = creature;
   }
 
   .attacks :global(small) {
-    font-size: 0.68em;
+    font-size: max(0.68em, 0.6875rem);
     opacity: 1;
-    color: var(--creature-soft);
+    color: var(--creature-ink);
   }
 
   .attacks :global(em) {
     font-size: 1.35em;
-    color: #c2185b;
+    color: var(--creature-accent-ink);
   }
 
   .traits {
@@ -255,14 +264,14 @@ const { weakness, resistance, retreat, talent } = creature;
   }
 
   .traits span {
-    font: 600 0.55em var(--display);
+    font: 600 var(--fine) var(--display);
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--creature-soft);
   }
 
   .traits b {
-    font: 700 0.85em var(--display);
+    font: 700 max(0.85em, 0.6875rem) var(--display);
   }
 
   .cups {
@@ -294,31 +303,42 @@ const { weakness, resistance, retreat, talent } = creature;
 
   .flavor {
     margin: 0;
-    padding: 0.3em 0.5em;
+    padding: 0.45em 0.65em;
     border: 1px solid var(--creature-line);
     border-radius: 0.3em;
-    font-size: 0.58em;
+    font-size: var(--fine);
     font-style: italic;
-    line-height: 1.3;
-    color: var(--creature-soft);
+    line-height: 1.35;
+    text-wrap: pretty;
+    color: var(--creature-ink);
   }
 
   .foot {
     display: flex;
     justify-content: space-between;
-    font: 600 0.55em var(--display);
+    font: 600 max(0.55em, 0.6875rem) var(--display);
     letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--creature-soft);
   }
 
-  /* Short landscape phones: the 44px links take most of a small card. */
-  @media (orientation: landscape) and (max-height: 520px) {
+  /* Small phones and short landscape: the 44px links and the 11px text
+     floor take most of a small card, so the talent gives way. */
+  @media (max-width: 360px), (orientation: landscape) and (max-height: 520px) {
     .inner {
       gap: 0.25em;
     }
 
     .talent {
+      display: none;
+    }
+  }
+
+  /* Short landscape phones: the 11px text floor and the 44px links fill
+     the card, so the traits and the flavour text give way. */
+  @media (orientation: landscape) and (max-height: 520px) {
+    .traits,
+    .flavor {
       display: none;
     }
   }

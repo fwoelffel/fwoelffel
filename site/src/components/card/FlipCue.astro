@@ -1,0 +1,21 @@
+---
+/**
+ * A small "turn me over" mark, put before the collector number in each
+ * front's footer, so the front says it flips. Decorative: the flip button
+ * and the hint carry it for assistive tech. Takes the footer's colour.
+ */
+import Icon from './Icon.astro';
+---
+
+<span class='flip-cue' aria-hidden='true'>
+  <Icon name='flip' />
+</span>
+
+<style>
+  .flip-cue {
+    display: inline-flex;
+    margin-right: 0.3em;
+    font-size: 1.15em;
+    vertical-align: -0.15em;
+  }
+</style>

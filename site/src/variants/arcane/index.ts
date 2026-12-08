@@ -14,7 +14,6 @@ export default defineVariant({
   cost: ['gear', 'code', 'bean'],
   /** The same cost, spelled out for screen readers. */
   costLabel: 'un engrenage, une balise et un grain de café',
-  type: 'Arcaniste',
   keywords: 'Event Storming, Architecture hexagonale',
   flavor: 'Il ne lance pas de sorts : il les compile.',
   power: 4,

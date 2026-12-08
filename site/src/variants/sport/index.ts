@@ -9,8 +9,7 @@ export default defineVariant({
   label: 'Sport',
   order: 0,
   rating: 92,
-  rank: 'SNR',
-  edition: '★ Holo',
+  rank: 'Dev',
   stats: [
     { value: 94, label: 'TS', name: 'TypeScript' },
     { value: 93, label: 'NODE', name: 'Node.js' },

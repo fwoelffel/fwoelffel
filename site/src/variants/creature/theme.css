@@ -4,6 +4,8 @@
   --creature-ink: #0f2d33;
   --creature-soft: rgb(15 45 51 / 0.75);
   --creature-line: rgb(15 45 51 / 0.2);
+  /* Magenta accent dark enough for small text on the mint field. */
+  --creature-accent-ink: #9c0f4a;
   --creature-element: #12a58b;
   --creature-element-edge: #0b6b5e;
   --creature-token: linear-gradient(
@@ -77,7 +79,7 @@
     transparent 0.16em
   );
   --foil-texture-size: 1.3em 1.7em;
-  --foil-strength: 0.85;
+  --foil-strength: 0.65;
   --glare-color: rgb(255 255 255 / 0.8);
   --sweep-color: rgb(255 240 255 / 0.6);
 

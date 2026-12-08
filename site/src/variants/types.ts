@@ -26,7 +26,10 @@ export interface FrontProps {
 }
 
 /** Appended to the accessible label of every made-up stat. */
-export const madeUp = '(pour le fun, totalement inventées)';
+export const madeUp = '(stats fictives)';
+
+/** The visible note printed in each front's footer, and on the back. */
+export const madeUpNote = 'Stats fictives';
 
 /** A registered variant: its metadata plus the two faces it renders. */
 export interface Variant extends VariantMeta {

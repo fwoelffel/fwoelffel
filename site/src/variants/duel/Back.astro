@@ -2,27 +2,38 @@
 import CardBack from '../../components/card/Back.astro';
 import { identity } from '../../config';
 import './theme.css';
+
+// Twelve traces from the seal to the ring, alternately long and short,
+// each ending in a pad: a circuit board cut into a steel disc.
+const traces = Array.from({ length: 12 }, (_, i) => ({
+  angle: i * 30,
+  end: i % 2 ? 34 : 41,
+}));
 ---
 
 <CardBack>
-  <div class='vortex'>
+  <div class='seal'>
     <svg viewBox='-50 -50 100 100' aria-hidden='true'>
-      <circle r='48'></circle>
-      {Array.from({ length: 10 }, (_, i) => (
-        <path
-          d='M0 0C10-14 30-16 46-4C30-10 14-8 0 0Z'
-          transform={`rotate(${i * 36})`}
-        />
+      <circle class='disc' r='48'></circle>
+      <circle class='ring' r='44'></circle>
+      {traces.map(({ angle, end }) => (
+        <g transform={`rotate(${angle})`}>
+          <path d={`M0 -19V-${end}`} />
+          <circle class='pad' cy={-end} r='2.2'></circle>
+        </g>
       ))}
+      <polygon
+        class='hex'
+        points='0,-22 19,-11 19,11 0,22 -19,11 -19,-11'></polygon>
     </svg>
     <b>{identity.initials}</b>
   </div>
 </CardBack>
 
 <style>
-  /* A vortex: ten curved blades turning around a steel seal holding the
-     initials, inside a steel ring. */
-  .vortex {
+  /* A steel seal: the initials in a disc, circuit traces running out from
+     a hexagon to a rivet ring. */
+  .seal {
     position: relative;
     width: 14em;
     aspect-ratio: 1;
@@ -34,18 +45,37 @@ import './theme.css';
     position: absolute;
     inset: 0;
     border-radius: 50%;
-    box-shadow: 0 0 2em rgb(140 158 171 / 0.35);
+    box-shadow: 0 0.4em 1.6em rgb(0 0 0 / 0.45);
   }
 
-  circle {
+  .disc {
     fill: #141b22;
     stroke: var(--duel-steel-line);
     stroke-width: 1.2;
   }
 
+  .ring {
+    fill: none;
+    stroke: var(--duel-steel-line);
+    stroke-width: 0.6;
+    stroke-dasharray: 1.5 3;
+    opacity: 0.7;
+  }
+
   path {
+    stroke: var(--duel-steel-line);
+    stroke-width: 1.4;
+    opacity: 0.85;
+  }
+
+  .pad {
     fill: var(--duel-steel-line);
-    opacity: 0.8;
+  }
+
+  .hex {
+    fill: none;
+    stroke: var(--duel-pale);
+    stroke-width: 1.2;
   }
 
   b {
@@ -58,7 +88,7 @@ import './theme.css';
     font: 700 2.4em var(--display);
     background: var(--duel-steel);
     border: 0.06em solid var(--duel-pale);
-    box-shadow: 0 0 0.5em rgb(0 0 0 / 0.6);
+    box-shadow: 0 0.1em 0.4em rgb(0 0 0 / 0.6);
     color: var(--duel-ink);
   }
 </style>

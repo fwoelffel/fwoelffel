@@ -22,7 +22,7 @@ const many = variants.length > 1;
 <div class:list={['deck', { many }]} data-deck>
   <IconSprite />
   <div class='stack'>
-    {variants.map(({ id, Front, Back }, i) => (
+    {variants.map(({ id, label, Front, Back }, i) => (
       <div
         class='slot'
         data-slot={id}
@@ -31,7 +31,7 @@ const many = variants.length > 1;
         aria-hidden={i > 0 ? 'true' : undefined}>
         <Card
           variant={id}
-          label={`Carte de ${identity.fullName}`}
+          label={`Carte de ${identity.fullName}, style ${label}`}
           intro={i === 0}>
           <Front
             slot='front'
@@ -47,11 +47,15 @@ const many = variants.length > 1;
     <>
       <fieldset class='switcher'>
         <legend class='sr-only'>Style de carte</legend>
+        <span class='caption' aria-hidden='true'>
+          Style :
+        </span>
         {variants.map(({ id, label }, i) => (
-          <label>
+          <label class:list={{ later: i >= Math.ceil(variants.length / 2) }}>
             <input
               type='radio'
               name='card-style'
+              id={`style-${id}`}
               value={id}
               checked={i === 0}
             />
@@ -61,11 +65,26 @@ const many = variants.length > 1;
       </fieldset>
       <ol class='dots' aria-hidden='true'>
         {variants.map(({ id }, i) => (
-          <li data-dot={id} class:list={{ 'is-active': i === 0 }} />
+          <li data-dot={id} class:list={{ 'is-active': i === 0 }}>
+            <label for={`style-${id}`} />
+          </li>
         ))}
       </ol>
+      <p class='now' aria-live='polite' data-now></p>
     </>
   )}
+  <p class='hint' aria-hidden='true'>
+    <span class='touch'>
+      {many
+        ? 'Balayez : autre style · Touchez : retourner'
+        : 'Touchez la carte pour la retourner'}
+    </span>
+    <span class='pointer'>
+      {many
+        ? 'Cliquez sur la carte pour la retourner · ← → : autre style'
+        : 'Cliquez sur la carte pour la retourner'}
+    </span>
+  </p>
   <script is:inline>
     {
       const deck = document.currentScript.parentElement;
@@ -74,7 +93,21 @@ const many = variants.length > 1;
       // A reload always deals another card, even with a hash.
       const reload =
         performance.getEntriesByType('navigation')[0]?.type === 'reload';
-      let i = reload ? -1 : ids.indexOf(location.hash.slice(1));
+      // The hash names a card, forgiving case, accents and a typo'd ending
+      // (same rule as findCard in src/scripts/deck.ts).
+      let h = location.hash.slice(1);
+      try {
+        h = decodeURIComponent(h);
+      } catch {}
+      h = h
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase();
+      let i = reload ? -1 : ids.indexOf(h);
+      if (i < 0 && !reload && h.length >= 3)
+        i = ids.findIndex((id) => h.startsWith(id) || id.startsWith(h));
+      if (i >= 0 && location.hash !== '#' + ids[i])
+        history.replaceState(null, '', '#' + ids[i]);
       if (i < 0) {
         if (location.hash)
           history.replaceState(null, '', location.pathname + location.search);
@@ -117,6 +150,7 @@ const many = variants.length > 1;
 
 <style>
   .deck {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -176,25 +210,56 @@ const many = variants.length > 1;
     padding: 0;
   }
 
-  /* The style selector: a small segmented control. */
+  /* The style selector: a « Style : » caption and a row of small pill
+     options, on a hairline track so it reads as one control (not as site
+     navigation). It takes the card's width (width 0 + min-width 100%
+     follows the stack), or just enough for one row when the window has
+     room, and wraps to a second row only in a narrow window. */
   .many[data-js] .switcher {
     display: flex;
-    gap: 0.15rem;
-    padding: 0.2rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.2rem 0.1rem;
+    width: 0;
+    min-width: max(100%, min(34rem, 100vw - 2rem));
+    padding: 0.15rem;
     border: 1px solid var(--line);
-    border-radius: 999px;
+    border-radius: 1.4rem;
   }
 
-  /* Touch screens: dots show the position instead. */
+  .switcher .caption {
+    padding-inline: 0.5rem 0.2rem;
+    opacity: 0.8;
+  }
+
+  /* Touch screens: dots show the position instead. Each one is a label
+     of its radio, so a tap on a dot switches too: 44px wide, and its hit
+     area reaches 44px tall below the row (not up into the card), so the
+     row keeps its small height. */
   .many[data-js] .dots {
     display: flex;
-    gap: 0.5rem;
     height: 0.5rem;
     align-items: center;
     list-style: none;
   }
 
   .dots li {
+    width: 2.75rem;
+    height: 100%;
+  }
+
+  .dots label {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 100%;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .dots label::before {
+    content: '';
     width: 0.45rem;
     height: 0.45rem;
     border-radius: 50%;
@@ -204,7 +269,13 @@ const many = variants.length > 1;
       scale 0.3s;
   }
 
-  .dots li.is-active {
+  .dots label::after {
+    content: '';
+    position: absolute;
+    inset: -0.3rem 0 -2.2rem;
+  }
+
+  .dots li.is-active label::before {
     background: var(--ink);
     scale: 1.3;
   }
@@ -213,11 +284,29 @@ const many = variants.length > 1;
   @media (hover: hover) and (pointer: fine) {
     .deck.many[data-js] {
       gap: 0.75rem;
-      --card-reserve: 3rem;
+      --card-reserve: 3.5rem;
     }
 
     .many[data-js] .dots {
       display: none;
+    }
+  }
+
+  /* Narrow mouse/trackpad window: the selector takes two balanced rows
+     (the first half, then the rest after a full-width break). */
+  @media (hover: hover) and (pointer: fine) and (max-width: 36rem) {
+    .deck.many[data-js] {
+      --card-reserve: 5.7rem;
+    }
+
+    .many[data-js] .switcher::after {
+      content: '';
+      flex-basis: 100%;
+      order: 1;
+    }
+
+    .switcher .later {
+      order: 2;
     }
   }
 
@@ -242,6 +331,94 @@ const many = variants.length > 1;
     }
   }
 
+  /* How to play, once per tab: it shows under the card after the intro,
+     in the page's bottom margin (no room reserved, so the card keeps its
+     size), and fades away on its own after about 12 s, or at the second
+     interaction: the first one is often a tilt that teaches nothing
+     (src/scripts/deck.ts drops .is-hinting). */
+  .hint {
+    display: none;
+  }
+
+  .deck[data-js].is-hinting .hint {
+    display: block;
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    margin: 0;
+    translate: -50% 0.4rem;
+    white-space: nowrap;
+    pointer-events: none;
+    font: 600 0.75rem/1 var(--display);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink);
+    animation: deck-hint 12s 1.6s both;
+  }
+
+  @keyframes deck-hint {
+    from,
+    to {
+      opacity: 0;
+    }
+    4%,
+    92% {
+      opacity: 0.85;
+    }
+  }
+
+  .hint .pointer {
+    display: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .hint .touch {
+      display: none;
+    }
+
+    .hint .pointer {
+      display: inline;
+    }
+  }
+
+  /* The name of the card just dealt, for a moment after each switch, where
+     the hint goes (src/scripts/deck.ts sets .is-naming). On mouse or
+     trackpad the selector already shows it: there it is for screen
+     readers only (aria-live). */
+  .now {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    margin: 0;
+    translate: -50% 0.4rem;
+    white-space: nowrap;
+    pointer-events: none;
+    font: 600 0.75rem/1 var(--display);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink);
+    opacity: 0;
+  }
+
+  .deck.is-naming .now {
+    opacity: 0.85;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .now {
+      transition: opacity 0.4s;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .now {
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+
   .switcher label {
     position: relative;
     display: block;
@@ -259,10 +436,10 @@ const many = variants.length > 1;
 
   .switcher span {
     display: block;
-    padding: 0.3rem 0.85rem;
+    padding: 0.55rem 0.7rem;
     border-radius: 999px;
-    font: 600 0.85rem / 1.2 var(--display);
-    letter-spacing: 0.1em;
+    font: 600 0.8rem / 1.2 var(--display);
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--ink);
     transition:

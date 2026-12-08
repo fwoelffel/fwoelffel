@@ -20,7 +20,7 @@ interface Tilt {
 }
 
 const IDLE_AFTER = 2500; // ms without input before the idle drift resumes
-const DRIFT_FOR = 12000; // ms of idle drift before the card settles and stops
+const DRIFT_FOR = 4000; // ms of idle drift before the card settles and stops (with the settle, under the 5 s of WCAG 2.2.2)
 const TILT_X = 22; // max rotateY, degrees
 const TILT_Y = 18; // max rotateX, degrees
 
@@ -59,7 +59,11 @@ export function createTilt(reducedMotion: MediaQueryList): Tilt {
     style.setProperty('--py', `${(y * 100).toFixed(1)}%`);
     style.setProperty('--bx', `${(clamp(x, 0, 1) * 100).toFixed(1)}%`);
     style.setProperty('--by', `${(clamp(y, 0, 1) * 100).toFixed(1)}%`);
-    style.setProperty('--ho', hot ? '0.55' : '0.38');
+    // The foil fades in with the tilt: faint on a card at rest, so the
+    // portrait and text stay clean, full strength once it moves.
+    const lean = Math.min(1, Math.hypot(x - 0.5, y - 0.5) / 0.35);
+    const ho = (hot ? 0.55 : 0.38) * (0.35 + 0.65 * lean);
+    style.setProperty('--ho', ho.toFixed(3));
   }
 
   function tick(now: number): void {

@@ -2,7 +2,7 @@ import { defineVariant } from '../types';
 
 /**
  * Duel: a monster-duel card (name bar with an attribute medallion, square
- * art window, role line, effect box, level/attack/defence badges). Every
+ * art window, role line, effect box, rank/impact/guard badges). Every
  * glyph is our own. The stats are made up, and the card says so to
  * assistive tech.
  */

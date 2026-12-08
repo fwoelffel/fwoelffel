@@ -2,24 +2,44 @@
 /**
  * The back face shared by every variant: a Frame holding a centred panel
  * with the variant's emblem (default slot) above the site host, under the
- * foil. The `host` slot replaces the host line's content (e.g. to frame it
+ * foil. A line of facts sits at the top; the note that the stats are made
+ * up and the how-to-flip hint sit at the bottom. The `host` slot replaces the host line's content (e.g. to frame it
  * with marks). Themed by:
  *  --back-bg       panel background
  *  --back-ink      host line colour
+ *  --back-fine-ink colour of the fine print at the edges (default --back-ink)
+ *  --back-fine-bg  band behind that fine print, for busy or bright
+ *                  backgrounds (default none)
  *  --back-gap      space between the emblem and the host line (default 1em)
  *  --back-radius   panel corners (default 0.6em)
  */
 import { identity } from '../../config';
+import { madeUpNote } from '../../variants/types';
 import Foil from './Foil.astro';
 import Frame from './Frame.astro';
 ---
 
 <Frame>
   <div class='inner'>
+    <p class='about'>
+      {identity.tagline.split(' · ').map((part, i) => (
+        <>
+          {i > 0 && ' '}
+          <span>{i > 0 ? `· ${part}` : part}</span>
+        </>
+      ))}
+    </p>
     <slot />
-    <p>
+    <p class='host'>
       <slot name='host'>{identity.host}</slot>
     </p>
+    <div class='legend'>
+      <p>{madeUpNote}</p>
+      <p class='hint' aria-hidden='true'>
+        <span class='touch'>Touchez pour retourner</span>
+        <span class='pointer'>Cliquez pour retourner</span>
+      </p>
+    </div>
     <Foil />
   </div>
 </Frame>
@@ -38,14 +58,76 @@ import Frame from './Frame.astro';
     background: var(--back-bg);
   }
 
-  p {
+  .host {
     display: flex;
     align-items: center;
     gap: 0.6em;
     margin: 0;
-    font: 600 1em var(--display);
+    font: 600 max(1em, 0.75rem) var(--display);
     letter-spacing: 0.3em;
     text-transform: uppercase;
     color: var(--back-ink);
+  }
+
+  /* Fine print at the top and bottom edges, above the foil. */
+  .about,
+  .legend {
+    position: absolute;
+    inset-inline: 0;
+    width: fit-content;
+    max-width: calc(100% - 2em);
+    margin: 0 auto;
+    z-index: 1;
+    text-align: center;
+    padding: 0.25em 0.5em;
+    border-radius: 0.3em;
+    background: var(--back-fine-bg, none);
+    font: 600 var(--fine) / 1.3 var(--display);
+    letter-spacing: 0.1em;
+    color: var(--back-fine-ink, var(--back-ink));
+  }
+
+  .about {
+    top: 1.1em;
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
+
+  /* It wraps between facts only, the separator starting the next line. */
+  .about span {
+    white-space: nowrap;
+  }
+
+  .legend {
+    bottom: 1.1em;
+  }
+
+  .legend p {
+    margin: 0;
+    font-style: italic;
+    letter-spacing: 0.02em;
+    opacity: 0.85;
+  }
+
+  .legend .hint {
+    margin-top: 0.3em;
+    font-style: normal;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    opacity: 0.75;
+  }
+
+  .pointer {
+    display: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .touch {
+      display: none;
+    }
+
+    .pointer {
+      display: inline;
+    }
   }
 </style>

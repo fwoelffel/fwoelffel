@@ -1,9 +1,9 @@
 /* Sport palette, shared by its front and back, and the tokens of the shared
-   card parts (Frame, Portrait, Links). The foil keeps its default look. */
+   card parts (Frame, Portrait, Links, Foil). */
 [data-variant='sport'] {
   --sport-gold: linear-gradient(#fff3c2, #e9b93f);
   --sport-gold-line: #f6d77a;
-  --sport-cream: #ffe9a6;
+  --sport-cream: #fff6d6;
   --sport-navy: #1b2766;
 
   --frame-bg: linear-gradient(
@@ -36,6 +36,10 @@
   --back-radius: 0.7em;
 
   --link-focus: var(--sport-cream);
+
+  /* Default rainbow, toned down: color-dodge over the bright blue field
+     would otherwise wash out the portrait and the stats. */
+  --foil-strength: 0.6;
   --link-badge-bg: var(--sport-gold);
   --link-badge-color: var(--sport-navy);
 }

@@ -1,8 +1,10 @@
 /**
  * Device tilt sensor on phones and tablets: holding the phone at an angle
- * moves the foil. On iOS, motion access is requested on the first touch.
+ * moves the foil. On iOS, motion access is requested on the first touch
+ * that plays with the card (a tap or a drag on it, not a link or a swipe).
  */
 import { clamp } from './tilt';
+import { isSwipe } from './touch';
 
 /** iOS 13+ gates motion sensors behind a permission prompt. */
 type PermissionedOrientation = typeof DeviceOrientationEvent & {
@@ -14,6 +16,8 @@ export function watchDeviceTilt(
   onTilt: (x: number, y: number) => void,
   /** Ignore the sensor while this returns true (a finger is on the screen). */
   paused: () => boolean,
+  /** Whether a touch starting on this element plays with the card. */
+  onCard: (target: Element) => boolean,
 ): void {
   const coarse = window.matchMedia('(pointer: coarse)').matches;
   const Orientation = window.DeviceOrientationEvent as
@@ -46,15 +50,31 @@ export function watchDeviceTilt(
 
   // Android: events flow right away. iOS: they flow too if the visitor
   // already allowed motion access for this site. Otherwise iOS only grants
-  // access from a user gesture, so ask on the visitor's first touch
-  // anywhere on the page. No button needed; until then (or if refused)
-  // touch drag and the idle drift drive the foil.
-  if (Orientation.requestPermission)
-    document.addEventListener(
-      'touchend',
-      () => {
-        Orientation.requestPermission!().catch(() => {});
-      },
-      { once: true, passive: true },
-    );
+  // access from a user gesture, so ask at the end of the first touch that
+  // plays with the card: a visitor going for a link or swiping to another
+  // style is never interrupted. Until then (or if refused) touch drag and
+  // the idle drift drive the foil.
+  if (!Orientation.requestPermission) return;
+  let start: { x: number; y: number; t: number } | null = null;
+  document.addEventListener(
+    'touchstart',
+    (e) => {
+      const touch = e.touches[0];
+      start =
+        e.touches.length === 1 && onCard(e.target as Element)
+          ? { x: touch.clientX, y: touch.clientY, t: e.timeStamp }
+          : null;
+    },
+    { passive: true },
+  );
+  document.addEventListener('touchend', function ask(e) {
+    const end = e.changedTouches[0];
+    if (!start || !end) return;
+    const { x, y, t } = start;
+    start = null;
+    if (isSwipe(end.clientX - x, end.clientY - y, e.timeStamp - t, true))
+      return;
+    document.removeEventListener('touchend', ask);
+    Orientation.requestPermission!().catch(() => {});
+  });
 }

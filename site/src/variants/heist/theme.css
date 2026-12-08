@@ -1,4 +1,4 @@
-/* Braquage palette, shared by its front and back, and the tokens of the
+/* Mission palette, shared by its front and back, and the tokens of the
    shared card parts (Frame, Back, Portrait, Links, Foil). */
 [data-variant='heist'] {
   --heist-ink: #0d0b12;
@@ -7,9 +7,9 @@
   --heist-pink: #ff4f8b;
   --heist-orange: #ff9a3c;
   --heist-gold: #ffd25a;
-  --heist-cash: #7be07b;
-  --heist-health: #ef4a4a;
-  --heist-armour: #4aa8ff;
+  --heist-clock: #7ff0e0;
+  --heist-energy: #ff6b6b;
+  --heist-focus: #4aa8ff;
   --heist-sky: linear-gradient(
     180deg,
     var(--heist-night) 0,
@@ -17,19 +17,8 @@
     var(--heist-pink) 68%,
     var(--heist-orange) 100%
   );
-  /* A five-point star, for the wanted level. */
-  --heist-star: polygon(
-    50% 0,
-    61% 35%,
-    98% 35%,
-    68% 57%,
-    79% 91%,
-    50% 70%,
-    21% 91%,
-    32% 57%,
-    2% 35%,
-    39% 35%
-  );
+  /* A diamond, for the objective markers. */
+  --heist-marker: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
   /* Skyline silhouette, drawn across the bottom of a box. */
   --heist-skyline: polygon(
     0 100%,
@@ -91,7 +80,11 @@
   --frame-ink: #fff;
 
   --back-bg: var(--heist-sky);
-  --back-ink: #fff;
+  /* The host sits on the pink band of the sky: night ink reads there. The
+     fine print at the edges gets a dark band, over night and orange. */
+  --back-ink: var(--heist-ink);
+  --back-fine-ink: #fff;
+  --back-fine-bg: rgb(13 11 18 / 0.62);
   --back-gap: 1.4em;
   --back-radius: 0.75em;
 
