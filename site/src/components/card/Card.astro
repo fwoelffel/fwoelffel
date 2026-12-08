@@ -46,7 +46,8 @@ const { variant, label, intro = false } = Astro.props;
   .card {
     /* Fits the visible viewport on any phone, portrait or landscape
        (100dvh excludes Safari's toolbars), minus whatever sits under the
-       card (--card-reserve, set by the deck). rem floor: text keeps growing
+       card (--card-reserve, set by the deck) and above it (--card-chrome,
+       set by the page, e.g. the sheet's top edge). rem floor: text keeps growing
        with browser zoom / font size (WCAG 1.4.4); the page scrolls if the
        card no longer fits. */
     --w: max(
@@ -56,8 +57,9 @@ const { variant, label, intro = false } = Astro.props;
         var(--card-max, 360px),
         calc(
           (
-              100dvh - 2.5rem - var(--card-reserve, 0px) -
-                env(safe-area-inset-top) - env(safe-area-inset-bottom)
+              100dvh - 2.5rem - var(--card-chrome, 0px) -
+                var(--card-reserve, 0px) - env(safe-area-inset-top) -
+                env(safe-area-inset-bottom)
             ) *
             0.714
         )

@@ -1,0 +1,399 @@
+---
+/**
+ * The home page's datasheet: name, role, stack, city and profile links on
+ * one screen, with the holographic cards one click away as "appendix A".
+ * Rendered by `/` and, inert behind the cards' sheet, by `/cartes`.
+ */
+import '../styles/landing.css';
+import { identity, links } from '../config';
+
+interface Props {
+  /** `main` on the home page; a plain `div` behind the cards' sheet. */
+  as?: 'main' | 'div';
+}
+
+const { as: Tag = 'main' } = Astro.props;
+
+// Counted without loading the variants (their components stay off this page).
+const cardCount = Object.keys(
+  import.meta.glob('../variants/*/index.ts'),
+).length;
+const ref = `${identity.initials}-${new Date().getFullYear()}`;
+---
+
+<Tag class='sheet'>
+  <header class='bar'>
+    <span>{identity.host}</span>
+    <span class='ref'>Réf. {ref}</span>
+  </header>
+
+  <div class='title'>
+    <div class='measure'>
+      <h1>
+        <span class='first'>{identity.firstName}</span>
+        <span class='last'>{identity.lastName}</span>
+      </h1>
+      <p class='dim'>
+        <span>{identity.role}</span>
+      </p>
+    </div>
+  </div>
+
+  <div class='table'>
+    <dl class='cell specs'>
+      <div>
+        <dt class='k'>Stack</dt>
+        <dd>{identity.stack.join(' · ')}</dd>
+      </div>
+      <div>
+        <dt class='k'>Lieu</dt>
+        <dd>
+          {identity.city}, {identity.country}
+        </dd>
+      </div>
+    </dl>
+    {links.map((link) => (
+      <a class='cell link' href={link.href} target='_blank' rel='me'>
+        <span class='k'>{link.caption}</span>
+        <span class='name'>{link.label}</span>
+        <span class='sr-only'> (nouvel onglet)</span>
+      </a>
+    ))}
+    <a class='cell annex' href='/cartes'>
+      <span class='mini' aria-hidden='true'></span>
+      <span>
+        <span class='k'>Annexe A</span>
+        <span class='name'>
+          {cardCount} cartes holo<span aria-hidden='true'>&nbsp;→</span>
+        </span>
+      </span>
+    </a>
+  </div>
+</Tag>
+
+<style>
+  .sheet {
+    --m: clamp(0.75rem, 2.2vw, 2rem);
+    --pad: clamp(1rem, 1.8vw, 1.625rem);
+    --rule: 1.5px solid var(--ink);
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    min-height: calc(100dvh - 2 * var(--m));
+    margin: max(var(--m), env(safe-area-inset-top))
+      max(var(--m), env(safe-area-inset-right))
+      max(var(--m), env(safe-area-inset-bottom))
+      max(var(--m), env(safe-area-inset-left));
+    border: var(--rule);
+    background: var(--sheet);
+    /* Pushed back under the cards' sheet on /cartes (page transitions). */
+    view-transition-name: landing;
+  }
+
+  .k {
+    display: block;
+    font: 400 0.8125rem/1.2 var(--mono);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--mute);
+  }
+
+  /* Title block: the strip along the top of the sheet. */
+  .bar {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    border-bottom: var(--rule);
+    font: 400 0.875rem/1.2 var(--mono);
+  }
+
+  .bar > span {
+    display: flex;
+    white-space: nowrap;
+    align-items: center;
+    min-height: 3.5rem;
+    padding: 0 var(--pad);
+    border-right: var(--rule);
+  }
+
+  .bar .ref {
+    border-right: 0;
+  }
+
+  /* The name, measured by a dimension line carrying the role. */
+  .title {
+    display: flex;
+    align-items: center;
+    padding: clamp(1.25rem, 4dvh, 2.5rem) var(--pad);
+  }
+
+  .measure {
+    width: fit-content;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(3rem, min((100vw - 5rem) / 4.1, 23dvh), 15rem);
+    line-height: 0.86;
+    letter-spacing: -0.045em;
+  }
+
+  h1 span {
+    display: block;
+  }
+
+  .first {
+    font-weight: 300;
+  }
+
+  .last {
+    font-weight: 800;
+  }
+
+  .dim {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: clamp(1rem, 3dvh, 1.75rem) 0 0;
+    padding: 0.15rem 0;
+    border-inline: var(--rule);
+    font-size: clamp(1.0625rem, 1.5vw, 1.375rem);
+    font-weight: 400;
+    white-space: nowrap;
+  }
+
+  .dim::before,
+  .dim::after {
+    content: '';
+    flex: 1;
+    min-width: 1rem;
+    border-top: 1px solid var(--mute);
+  }
+
+  /* Specification table along the bottom. */
+  .table {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-top: var(--rule);
+  }
+
+  .cell {
+    margin: 0;
+    padding: var(--pad);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .specs {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: 0.9rem 1.5rem;
+    border-bottom: var(--rule);
+  }
+
+  .specs dd {
+    margin: 0.35rem 0 0;
+    font-size: clamp(1.125rem, 1.6vw, 1.5rem);
+    line-height: 1.3;
+  }
+
+  .link {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 5.5rem;
+    border-bottom: var(--rule);
+    transition: background-color 0.15s;
+  }
+
+  .link + .link {
+    border-left: var(--rule);
+  }
+
+  .link .name {
+    font-size: clamp(1.375rem, 2.8vw, 2.5rem);
+    white-space: nowrap;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  .link .name::after {
+    content: ' ↗';
+    font-weight: 400;
+    color: var(--accent);
+  }
+
+  .link:hover {
+    background: var(--hover);
+  }
+
+  .cell:focus-visible {
+    outline-offset: -5px;
+  }
+
+  /* Appendix A: the way to the cards. */
+  .annex {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: clamp(1rem, 2vw, 1.5rem);
+    background: var(--inv);
+    color: var(--inv-ink);
+  }
+
+  .annex .k {
+    color: var(--inv-mute);
+  }
+
+  .annex .name {
+    display: block;
+    text-wrap: balance;
+    margin-top: 0.35rem;
+    font-size: clamp(1.125rem, 1.5vw, 1.375rem);
+    font-weight: 800;
+  }
+
+  .mini {
+    flex: none;
+    position: relative;
+    overflow: hidden;
+    height: clamp(4.5rem, min(15dvh, 9vw), 8.75rem);
+    aspect-ratio: 5 / 7;
+    border-radius: 0.5rem;
+    background: linear-gradient(
+      135deg,
+      #1d2b64,
+      #5b3fd1 35%,
+      #26c6da 60%,
+      #f6d365 85%,
+      #fda085
+    );
+    box-shadow: 0 1rem 1.75rem -0.75rem rgb(0 0 0 / 0.5);
+    rotate: -6deg;
+    transition:
+      rotate 0.3s,
+      translate 0.3s;
+  }
+
+  .mini::after {
+    content: '';
+    position: absolute;
+    inset: -50%;
+    background: repeating-linear-gradient(
+      115deg,
+      transparent 0 0.6rem,
+      rgb(255 255 255 / 0.28) 0.6rem 0.8rem
+    );
+    transition: translate 0.6s;
+  }
+
+  .annex:hover .mini {
+    rotate: 0deg;
+    translate: 0 -0.25rem;
+  }
+
+  .annex:hover .mini::after {
+    translate: 1.5rem 0;
+  }
+
+  @media (max-width: 30rem) {
+    .bar {
+      font-size: 0.75rem;
+    }
+  }
+
+  /* Short screens (small phones, landscape): tighter rhythm so the whole
+     sheet fits without scrolling. */
+  @media (max-height: 44rem) {
+    .bar > span {
+      min-height: 2.75rem;
+    }
+
+    .title {
+      padding-block: 0.75rem;
+    }
+
+    .dim {
+      margin-top: 0.75rem;
+    }
+
+    .specs {
+      gap: 0.5rem 1.5rem;
+    }
+
+    .cell {
+      padding-block: 0.875rem;
+    }
+
+    .link {
+      min-height: 4.25rem;
+    }
+
+    .mini {
+      height: clamp(4rem, 13dvh, 8.75rem);
+    }
+  }
+
+  @media (max-height: 30rem) {
+    h1 {
+      font-size: clamp(2.5rem, min((100vw - 5rem) / 4.1, 17dvh), 15rem);
+    }
+
+    .annex {
+      gap: 0.875rem;
+    }
+
+    .mini {
+      height: 3.75rem;
+    }
+
+    .title {
+      padding-block: 0.625rem;
+    }
+
+    .dim {
+      margin-top: 0.5rem;
+    }
+  }
+
+  /* Wide, or short landscape: the table runs in one row. */
+  @media (min-width: 56rem), (orientation: landscape) and (min-width: 40rem) {
+    .table {
+      grid-template-columns: minmax(0, 1.4fr) 1fr 1fr minmax(14rem, 1.1fr);
+      min-height: clamp(6.5rem, 26dvh, 15.5rem);
+    }
+
+    .specs,
+    .annex {
+      grid-column: auto;
+    }
+
+    .specs {
+      grid-template-columns: 1fr;
+      align-content: start;
+      border-bottom: 0;
+      border-right: var(--rule);
+    }
+
+    .link {
+      border-bottom: 0;
+    }
+
+    .link + .link {
+      border-left: 0;
+    }
+
+    .link {
+      border-right: var(--rule);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .link,
+    .mini,
+    .mini::after {
+      transition: none;
+    }
+  }
+</style>

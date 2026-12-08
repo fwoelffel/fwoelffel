@@ -1,7 +1,12 @@
 ---
+/**
+ * Home page: the datasheet (src/components/Landing.astro), in plain HTML and
+ * CSS. Its only script sends old card links (/#id) on to /cartes#id.
+ */
 import Base from '../layouts/Base.astro';
-import Deck from '../components/Deck.astro';
+import Landing from '../components/Landing.astro';
 import { identity, links } from '../config';
+import { landingTheme } from '../styles/theme-colors';
 
 const person = {
   '@context': 'https://schema.org',
@@ -11,43 +16,25 @@ const person = {
   familyName: identity.lastName,
   jobTitle: identity.role,
   url: identity.url,
+  homeLocation: { '@type': 'Place', name: identity.city },
+  knowsAbout: identity.stack,
   sameAs: links.map((l) => l.href),
 };
 ---
 
 <Base
   title={`${identity.fullName} · ${identity.role}`}
-  description={identity.description}>
+  description={identity.description}
+  themeColor={landingTheme}>
+  <script is:inline slot='head'>
+    // Card links shared before the cards moved (/#creature) still land on
+    // the right card.
+    if (location.hash.length > 1) location.replace('/cartes' + location.hash);
+  </script>
   <script
     type='application/ld+json'
     slot='head'
     set:html={JSON.stringify(person)}
   />
-  <main>
-    <Deck />
-  </main>
+  <Landing />
 </Base>
-
-<style>
-  main {
-    position: relative;
-    min-height: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: max(1rem, env(safe-area-inset-top))
-      max(1rem, env(safe-area-inset-right))
-      max(1rem, env(safe-area-inset-bottom))
-      max(1rem, env(safe-area-inset-left));
-    /* Horizontal swipes anywhere around the card switch cards (the deck
-       listens to them), so the page only pans vertically. Pinch-zoom and
-       its two-finger panning stay available. */
-    touch-action: pan-y pinch-zoom;
-  }
-
-  /* Zoomed in (set by src/scripts/touch.ts): one finger pans freely. */
-  :global(.is-zoomed) main {
-    touch-action: auto;
-  }
-</style>

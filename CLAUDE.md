@@ -1,6 +1,9 @@
 # Conventions
 
-Personal homepage of Frédéric Woelffel, served at https://fwoelffel.me. Its job is to own the domain and point visitors to his profiles (GitHub, LinkedIn, more later). The experience is an interactive holographic trading card, available in several styles (variants) the visitor can switch between. Each visit starts on a random card.
+Personal homepage of Frédéric Woelffel, served at https://fwoelffel.me. Its job is to own the domain and point visitors (recruiters and tech leads first, see `PRODUCT.md`) to his profiles (GitHub, LinkedIn, more later). Two pages:
+
+- `/` (`src/pages/index.astro`): the landing, a one-screen engineer's datasheet (`src/components/Landing.astro`: name, role, stack, city, profile links) in plain HTML and CSS, styled by `src/styles/landing.css`. Its "Annexe A" cell opens the cards. Its only script forwards old card links (`/#id`) to `/cartes#id`.
+- `/cartes` (`src/pages/cartes.astro`): the interactive holographic trading card, available in several styles (variants) the visitor can switch between, shown in a sheet laid over the datasheet (drawn inert and dimmed behind it). The URL is the state: a shared `/cartes` or `/cartes#id` link opens straight onto the sheet, with or without JavaScript. Each visit starts on a random card. The sheet is styled by `src/styles/deck.css`, scoped to `.deck-world` (the 404 page uses it too).
 
 ## Repository layout
 
@@ -9,13 +12,26 @@ This repository is named after the GitHub username, so it is also the **GitHub p
 - `README.md` (root): profile content only, written for profile visitors. It is intentionally empty for now (an empty file hides the profile README). Never put development docs, badges or setup instructions there, and never add `.github/README.md` (it would take over the repository page).
 - `site/`: the website (Astro project, its own `README.md` with dev instructions). All site commands run from `site/`.
 - `.github/`: CI and Dependabot, both pointed at `site/`.
-- Root stays minimal: profile README, `LICENSE`, `CLAUDE.md`, `.gitignore`, `.github/`, `site/`.
+- Root stays minimal: profile README, `LICENSE`, `CLAUDE.md`, `PRODUCT.md` (audience and product principles), `.gitignore`, `.github/`, `site/`.
 - Paths starting with `src/` or `public/` are relative to `site/`; other paths are relative to the repository root.
 
-## Product rules
+## Landing rules
+
+- The whole sheet fits one screen without scrolling on every viewport listed under Card rules (it sizes from `100dvh`; tighter rhythm under 44rem and 30rem of height). Links are whole table cells, well over 44 px.
+- Content comes only from `src/config.ts`; never add claims (bio, employer, metrics) that are not there. The card count is read from the variant folders without loading them.
+- One palette per scheme (light and dark, `prefers-color-scheme`), one accent colour. Light and bold weights of Bricolage Grotesque, system monospace for labels.
+- No JavaScript beyond the hash forward; hover effects are CSS only and switch off with `prefers-reduced-motion`.
+
+## Sheet rules
+
+- Opening (`/` → `/cartes`) and closing are real page navigations, animated by cross-document view transitions (`src/styles/global.css`): the sheet slides up while the datasheet steps back, and the reverse on close. Browsers without them just change page. Reduced motion: no animation.
+- Closing (`src/scripts/sheet.ts`): the back arrow at the sheet's top left (a « ← » link named « Retour à l’accueil » for assistive tech), Escape, a click on the dimmed datasheet, or on touch screens a drag down from the sheet's top band (never from the card, and not in short landscape where the band overlaps it). It goes back in history when the visitor came from `/`, so the browser's back button and ours agree; otherwise it loads `/`.
+- The sheet reserves its own room above the card through `--card-chrome` (read by `Card.astro`), so the card-fit rule below holds inside it.
+
+## Card rules
 
 - The card must work as well on a phone as on a desktop: touch drag tilts it, a tap/click flips it, the tilt sensor drives the foil where available.
-- No buttons or controls around the card: the card is the whole UI. The holo/tilt effect is on by default, never behind an opt-in button (on iOS, motion access is requested on the first touch that plays with the card: a tap or drag on it, never a link tap or a swipe). One exception: the style selector under the card on mouse/trackpad devices (see Variants). A one-time hint under the card says how to play (on the tab's first load, and once more on a later load after 8 s without input; fades out on its own, gone at the second interaction); it is text, not a control.
+- No buttons or controls around the card: the card is the whole UI, apart from the sheet's top band (back arrow, annex label). The holo/tilt effect is on by default, never behind an opt-in button (on iOS, motion access is requested on the first touch that plays with the card: a tap or drag on it, never a link tap or a swipe). One exception: the style selector under the card on mouse/trackpad devices (see Variants). A one-time hint under the card says how to play (on the tab's first load, and once more on a later load after 8 s without input; fades out on its own, gone at the second interaction); it is text, not a control.
 - The whole card, footer included, plus the selector or dots under it, must be visible without scrolling on phones (size it from `100dvh`; the deck reserves its room through `--card-reserve`).
 - Keep it light. Static output only, no UI framework, no client-side dependency. JavaScript stays a few kB; prefer CSS for anything CSS can do.
 - Animate only transforms, opacity and CSS custom properties. No `filter: blur()` or layout-triggering properties in per-frame updates. Pause work when the tab is hidden.
@@ -27,7 +43,6 @@ This repository is named after the GitHub username, so it is also the **GitHub p
 - Honour `prefers-reduced-motion` (no tilt loop, no flip/intro animation) and `prefers-color-scheme` (light and dark backgrounds).
 - The page works without JavaScript: the front of the first card (`order` 0) and its links are plain HTML; the other variants and the switcher stay hidden.
 - Accessibility: real links and buttons (a visually hidden button, shown on focus, flips the card from the keyboard; its label names the face it shows: « Voir le verso » / « Voir le recto »), visible focus, only the visible face of the active card is focusable (`inert` + `aria-hidden` on the other face and on inactive cards), touch targets at least 44 px.
-- Site copy is in French.
 - The card stats are made up for fun; keep them labelled as such for assistive tech.
 
 ## Variants
@@ -54,6 +69,8 @@ Add a folder `src/variants/<id>/`; no other file changes. The registry (`src/var
 - Check it on every viewport listed above, in light and dark, with reduced motion, and flipped.
 
 ## Code rules
+
+- Site copy is in French.
 
 - This project's Baseline target is Baseline 2024: use web platform features that are Baseline 2024 or older without fallbacks; anything newer needs a progressive-enhancement fallback.
 - Shared personal data and links live in `src/config.ts` only; components read from it. Variant-specific content lives in that variant's `index.ts`.

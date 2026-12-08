@@ -1,4 +1,6 @@
-/* Fonts self-hosted from @fontsource, woff2 only (Baseline 2024). */
+/* Shared by every page. Fonts self-hosted from @fontsource, woff2 only
+   (Baseline 2024). Page-specific looks live in deck.css (the cards) and
+   landing.css (the home page). */
 @font-face {
   font-family: 'Barlow Condensed';
   font-display: swap;
@@ -21,29 +23,7 @@
 }
 
 :root {
-  --s1: #e9ecff;
-  --s2: #c3c9ea;
-  --ink: #2a2f55;
-  --line: rgb(42 47 85 / 0.35);
-  --stars: 0;
-  --focus: #2a2f55;
-  --display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
   --body: 'Bricolage Grotesque', system-ui, sans-serif;
-  /* Smallest card text that carries meaning: 0.62 of the card unit, never
-     under 11px (on a small phone the card unit drops to ~13px). The em
-     resolves where it is used, so set it as a font-size. */
-  --fine: max(0.62em, 0.6875rem);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --s1: #1b2150;
-    --s2: #06070f;
-    --ink: #c9d0ff;
-    --line: rgb(255 255 255 / 0.28);
-    --stars: 0.55;
-    --focus: #ffb300;
-  }
 }
 
 *,
@@ -61,42 +41,7 @@ body {
   margin: 0;
   overflow-x: hidden;
   font: 400 1rem/1.4 var(--body);
-  color: var(--ink);
-  background: radial-gradient(ellipse at 50% 40%, var(--s1), var(--s2)) fixed
-    var(--s2);
   -webkit-font-smoothing: antialiased;
-}
-
-/* Starfield, dark theme only. */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  opacity: var(--stars);
-  background-image:
-    radial-gradient(1px 1px at 20px 30px, #fff, transparent),
-    radial-gradient(1px 1px at 90px 120px, #fff, transparent),
-    radial-gradient(1.5px 1.5px at 150px 60px, #fff, transparent),
-    radial-gradient(1px 1px at 60px 170px, #fff, transparent);
-  background-size: 180px 200px;
-}
-
-.glow {
-  position: fixed;
-  left: 50%;
-  top: 48%;
-  width: 90vmin;
-  height: 90vmin;
-  translate: -50% -50%;
-  pointer-events: none;
-  /* A wide gradient instead of filter: blur(), which is costly on phones. */
-  background: radial-gradient(
-    circle,
-    rgb(75 99 255 / 0.45),
-    rgb(75 99 255 / 0.12) 45%,
-    transparent 70%
-  );
 }
 
 :focus-visible {
@@ -111,4 +56,44 @@ body::before {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* Page transitions between / and /cartes (progressive enhancement: other
+   browsers just change page). The cards' sheet slides up over the
+   datasheet, which steps back; closing plays it in reverse. */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-group(landing) {
+  animation-duration: 0.45s;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+::view-transition-new(annex-sheet):only-child {
+  animation: sheet-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+::view-transition-old(annex-sheet):only-child {
+  animation: sheet-out 0.3s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+@keyframes sheet-in {
+  from {
+    translate: 0 100vh;
+  }
+}
+
+@keyframes sheet-out {
+  to {
+    translate: 0 100vh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
 }

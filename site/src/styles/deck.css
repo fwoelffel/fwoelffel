@@ -1,0 +1,70 @@
+/* The cards' world: palette and night sky behind the deck. Scoped to a
+   .deck-world box (the sheet on /cartes, the whole 404 page), so it never
+   leaks into the datasheet drawn behind the sheet. */
+.deck-world {
+  --s1: #e9ecff;
+  --s2: #c3c9ea;
+  --ink: #2a2f55;
+  --line: rgb(42 47 85 / 0.35);
+  --stars: 0;
+  --focus: #2a2f55;
+  --display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  /* Smallest card text that carries meaning: 0.62 of the card unit, never
+     under 11px (on a small phone the card unit drops to ~13px). The em
+     resolves where it is used, so set it as a font-size. */
+  --fine: max(0.62em, 0.6875rem);
+}
+
+@media (prefers-color-scheme: dark) {
+  .deck-world {
+    --s1: #1b2150;
+    --s2: #06070f;
+    --ink: #c9d0ff;
+    --line: rgb(255 255 255 / 0.28);
+    --stars: 0.55;
+    --focus: #ffb300;
+  }
+}
+
+.deck-world {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: var(--ink);
+  background: radial-gradient(ellipse at 50% 40%, var(--s1), var(--s2))
+    var(--s2);
+}
+
+/* Starfield, dark theme only. */
+.deck-world::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--stars);
+  background-image:
+    radial-gradient(1px 1px at 20px 30px, #fff, transparent),
+    radial-gradient(1px 1px at 90px 120px, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 150px 60px, #fff, transparent),
+    radial-gradient(1px 1px at 60px 170px, #fff, transparent);
+  background-size: 180px 200px;
+}
+
+.glow {
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 48%;
+  width: 90vmin;
+  height: 90vmin;
+  translate: -50% -50%;
+  pointer-events: none;
+  /* A wide gradient instead of filter: blur(), which is costly on phones. */
+  background: radial-gradient(
+    circle,
+    rgb(75 99 255 / 0.45),
+    rgb(75 99 255 / 0.12) 45%,
+    transparent 70%
+  );
+}

@@ -1,20 +1,31 @@
 ---
+import '../styles/deck.css';
 import Base from '../layouts/Base.astro';
 import { identity } from '../config';
+import { deckTheme } from '../styles/theme-colors';
 ---
 
 <Base
   title={`Page introuvable · ${identity.fullName}`}
   description='Cette page n’existe pas.'
-  noindex>
-  <main>
-    <p class='code'>404</p>
-    <h1>Cette carte n’est pas dans le paquet.</h1>
-    <a href='/'>Retour à la carte</a>
-  </main>
+  noindex
+  themeColor={deckTheme}>
+  <div class='deck-world page'>
+    <div class='glow' aria-hidden='true'></div>
+    <main>
+      <p class='code'>404</p>
+      <h1>Cette carte n’est pas dans le paquet.</h1>
+      <a href='/'>Retour à l’accueil</a>
+    </main>
+  </div>
 </Base>
 
 <style>
+  .page {
+    min-height: 100dvh;
+    display: grid;
+  }
+
   main {
     position: relative;
     min-height: 100%;

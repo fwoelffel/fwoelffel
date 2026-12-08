@@ -1,0 +1,211 @@
+---
+/**
+ * The holographic cards, as a sheet laid over the home page's datasheet
+ * (drawn inert behind it), so a shared /cartes link opens straight onto
+ * the cards with the home page underneath. Opening and closing animate
+ * through cross-document view transitions (src/styles/global.css); the
+ * close controls are wired by src/scripts/sheet.ts.
+ */
+import '../styles/deck.css';
+import Base from '../layouts/Base.astro';
+import Deck from '../components/Deck.astro';
+import Landing from '../components/Landing.astro';
+import { identity } from '../config';
+import { sheetTheme } from '../styles/theme-colors';
+import { variants } from '../variants';
+---
+
+<Base
+  title={`Cartes holographiques · ${identity.fullName}`}
+  description={`Les cartes holographiques de ${identity.fullName} : ${variants.length} styles à incliner, retourner et partager.`}
+  themeColor={sheetTheme}>
+  <div class='behind' inert aria-hidden='true'>
+    <Landing as='div' />
+  </div>
+  <div class='veil' data-close aria-hidden='true'></div>
+
+  <div class='annex deck-world' data-sheet>
+    <header class='annex-bar' data-grab>
+      <a class='back' href='/' data-close>
+        <span aria-hidden='true'>←</span>
+        <span class='sr-only'>Retour à l’accueil</span>
+      </a>
+      <span class='grip' aria-hidden='true'></span>
+      <span class='ref'>Annexe A</span>
+    </header>
+    <div class='glow' aria-hidden='true'></div>
+    <main>
+      <h1 class='sr-only'>Cartes holographiques</h1>
+      <Deck />
+    </main>
+  </div>
+</Base>
+
+<script>
+  import { initSheet } from '../scripts/sheet';
+  initSheet();
+</script>
+
+<style>
+  /* The datasheet behind: pushed back and dimmed. */
+  .behind {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    scale: 0.94;
+    transform-origin: 50% 0;
+  }
+
+  .veil {
+    position: fixed;
+    inset: 0;
+    background: rgb(15 20 18 / 0.45);
+    view-transition-name: veil;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .veil {
+      background: rgb(0 0 0 / 0.55);
+    }
+  }
+
+  /* The sheet: from just under the top edge to the bottom of the screen. */
+  .annex {
+    --sheet-top: max(2.5rem, calc(env(safe-area-inset-top) + 0.75rem));
+    --bar: 4rem;
+    /* Room the card leaves above itself (read by the card's sizing). */
+    --card-chrome: calc(var(--sheet-top) + var(--bar));
+    position: fixed;
+    inset: var(--sheet-top) 0 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: 1.25rem 1.25rem 0 0;
+    box-shadow: 0 -0.5rem 2.5rem rgb(0 0 0 / 0.25);
+    view-transition-name: annex-sheet;
+  }
+
+  .annex.is-dragging {
+    transition: none;
+  }
+
+  .annex.is-settling {
+    transition: translate 0.25s ease-out;
+  }
+
+  @media (min-width: 48rem) and (min-height: 36rem) {
+    .annex {
+      --sheet-top: 2.75rem;
+      inset-inline: 2.5rem;
+    }
+  }
+
+  /* Top band: back arrow on the left, grip in the middle (touch screens:
+     drag it down to close), annex label on the right. */
+  .annex-bar {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 2;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    height: var(--bar);
+    padding: 1rem 1rem 0;
+    touch-action: none;
+  }
+
+  .back {
+    display: inline-grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1.5px solid var(--ink);
+    background: color-mix(in srgb, var(--s1) 70%, transparent);
+    color: var(--ink);
+    font: 400 1.375rem/1 var(--body);
+    text-decoration: none;
+  }
+
+  .back:hover {
+    background: var(--s1);
+  }
+
+  .ref {
+    align-self: flex-start;
+    margin-top: 0.875rem;
+    font:
+      400 0.8125rem/1 ui-monospace,
+      'SF Mono',
+      Menlo,
+      Consolas,
+      monospace;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    opacity: 0.75;
+  }
+
+  .grip {
+    display: none;
+    position: absolute;
+    left: 50%;
+    top: 0.5rem;
+    width: 2.5rem;
+    height: 0.3rem;
+    translate: -50% 0;
+    border-radius: 1rem;
+    background: var(--ink);
+    opacity: 0.35;
+  }
+
+  @media (pointer: coarse) {
+    .grip {
+      display: block;
+    }
+  }
+
+  main {
+    position: relative;
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: var(--bar) max(1rem, env(safe-area-inset-right))
+      max(1rem, env(safe-area-inset-bottom))
+      max(1rem, env(safe-area-inset-left));
+    /* Horizontal swipes anywhere around the card switch cards (the deck
+       listens to them), so the sheet only pans vertically. Pinch-zoom and
+       its two-finger panning stay available. */
+    touch-action: pan-y pinch-zoom;
+  }
+
+  /* Zoomed in (set by src/scripts/touch.ts): one finger pans freely. */
+  :global(.is-zoomed) main {
+    touch-action: auto;
+  }
+
+  /* Short landscape: the sheet takes the whole height and the band floats
+     over it beside the card (no drag there: it would overlap the card). */
+  @media (max-height: 30rem) {
+    .annex {
+      --sheet-top: 0.5rem;
+      --card-chrome: var(--sheet-top);
+    }
+
+    .annex-bar {
+      pointer-events: none;
+    }
+
+    .back {
+      pointer-events: auto;
+    }
+
+    .grip {
+      display: none;
+    }
+
+    main {
+      padding-top: 0.5rem;
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+  }
+</style>
