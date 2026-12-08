@@ -1,0 +1,62 @@
+/* The home page's world: an engineer's datasheet on graph paper. */
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-display: swap;
+  font-weight: 300;
+  src: url('@fontsource/bricolage-grotesque/files/bricolage-grotesque-latin-300-normal.woff2')
+    format('woff2');
+}
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-display: swap;
+  font-weight: 800;
+  src: url('@fontsource/bricolage-grotesque/files/bricolage-grotesque-latin-800-normal.woff2')
+    format('woff2');
+}
+
+:root {
+  --ground: #e4e8e3;
+  --grid: #cfd6cf;
+  --sheet: #f6f7f4;
+  --ink: #1b2420;
+  --mute: #5a6860;
+  --accent: #1f7a5a;
+  --hover: #ebeee9;
+  --inv: #1b2420;
+  --inv-ink: #f6f7f4;
+  --inv-mute: #a9b8af;
+  --focus: var(--accent);
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #0f1412;
+    --grid: #1c2420;
+    --sheet: #161d1a;
+    --ink: #e3e9e5;
+    --mute: #8d9b93;
+    --accent: #5cc59c;
+    --hover: #1d2622;
+    --inv: #e3e9e5;
+    --inv-ink: #161d1a;
+    --inv-mute: #4f5c55;
+  }
+}
+
+body {
+  /* Holds the sheet's margins inside the viewport (no margin collapse). */
+  display: flow-root;
+  color: var(--ink);
+  background-color: var(--ground);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 2.5rem 2.5rem;
+}
+
+@media (max-width: 40rem) {
+  body {
+    background-size: 1.25rem 1.25rem;
+  }
+}

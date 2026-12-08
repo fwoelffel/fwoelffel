@@ -6,9 +6,11 @@ interface Props {
   title: string;
   description: string;
   noindex?: boolean;
+  /** Browser UI colour, matching the page's background in each scheme. */
+  themeColor: { light: string; dark: string };
 }
 
-const { title, description, noindex = false } = Astro.props;
+const { title, description, noindex = false, themeColor } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 ---
 
@@ -23,12 +25,12 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <meta name='color-scheme' content='light dark' />
     <meta
       name='theme-color'
-      content='#e9ecff'
+      content={themeColor.light}
       media='(prefers-color-scheme: light)'
     />
     <meta
       name='theme-color'
-      content='#06070f'
+      content={themeColor.dark}
       media='(prefers-color-scheme: dark)'
     />
     <title>{title}</title>
@@ -59,7 +61,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <slot name='head' />
   </head>
   <body>
-    <div class='glow' aria-hidden='true'></div>
     <slot />
   </body>
 </html>
