@@ -88,7 +88,10 @@ const kind = (letter: string, text: string) =>
 
   .row {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    /* The previews' column has the same width in every row, so the
+       previews line up from one row to the next. */
+    --size: clamp(4.5rem, 10vw, 7.5rem);
+    grid-template-columns: auto minmax(0, 1fr) calc(var(--size) + 1rem) auto;
     align-items: center;
     color: inherit;
     text-decoration: none;
@@ -144,18 +147,20 @@ const kind = (letter: string, text: string) =>
     text-wrap: pretty;
   }
 
-  /* Each appendix's preview, in its own world's colours. */
+  /* Each appendix's preview, in its own world's colours, centred in the
+     previews' column. Width and height are both set: sized from its height
+     alone (aspect-ratio), Safari sizes the tile from the icon's SVG at its
+     intrinsic size and the preview lands over the text. */
   .plate {
-    flex: none;
-    height: clamp(4.5rem, 10vw, 7.5rem);
-    margin-inline: 0.5rem;
+    justify-self: center;
+    height: var(--size);
     transition:
       rotate 0.3s,
       translate 0.3s;
   }
 
   .plate-A {
-    aspect-ratio: 5 / 7;
+    width: calc(var(--size) * 5 / 7);
     border-radius: 0.5rem;
     background:
       repeating-linear-gradient(
@@ -178,7 +183,7 @@ const kind = (letter: string, text: string) =>
   .plate-B {
     display: grid;
     place-items: center;
-    aspect-ratio: 1;
+    width: var(--size);
     border-radius: 22%;
     background: linear-gradient(#33365a, #15162b);
     box-shadow: 0 1rem 1.75rem -0.75rem rgb(0 0 0 / 0.5);
@@ -188,7 +193,9 @@ const kind = (letter: string, text: string) =>
   /* The symbol's whole 256-unit grid across the tile, as in the app icon:
      the disc behind reaches the grid's top right corner. */
   .plate-B svg {
+    display: block;
     width: 100%;
+    height: 100%;
   }
 
   .plate-B .crescent {
@@ -212,7 +219,8 @@ const kind = (letter: string, text: string) =>
 
   @media (max-width: 34rem) {
     .row {
-      grid-template-columns: auto minmax(0, 1fr) auto;
+      --size: 4rem;
+      grid-template-columns: auto minmax(0, 1fr) calc(var(--size) + 1.5rem);
     }
 
     .go {
@@ -220,8 +228,7 @@ const kind = (letter: string, text: string) =>
     }
 
     .plate {
-      height: 4rem;
-      margin-inline: 0 1rem;
+      margin-right: 0.75rem;
     }
 
     .summary {
