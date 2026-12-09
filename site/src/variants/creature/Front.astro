@@ -20,13 +20,13 @@ const { fears, loves, fuel, talent } = creature;
     <div class='top'>
       <div class='title'>
         <span class='stage' aria-hidden='true'>
-          {creature.stage} · Niv. {creature.level}
+          {creature.stage} · Lv. {creature.level}
         </span>
         <h1 class='name'>{identity.fullName}</h1>
         <p class='role'>{identity.role}</p>
       </div>
       <p class='hp' aria-hidden='true'>
-        <small>Vie</small>
+        <small>HP</small>
         {creature.hp}
       </p>
       <Emblem class='element' />
@@ -36,25 +36,25 @@ const { fears, loves, fuel, talent } = creature;
       <Foil sweep />
     </div>
     <p class='species'>
-      Type {creature.element} · Habitat : {creature.habitat}
+      {creature.element} type · Habitat: {creature.habitat}
     </p>
     <p class='talent'>
       <b>Talent</b>
-      <strong>{talent.name}</strong> : {talent.text}
+      <strong>{talent.name}</strong>: {talent.text}
     </p>
     <Links class='attacks' />
-    <ul class='traits' aria-label={`Caractéristiques ${madeUp}`}>
+    <ul class='traits' aria-label={`Traits ${madeUp}`}>
       <li>
-        <span>Craint</span>
+        <span>Fears</span>
         <b>{fears}</b>
       </li>
       <li>
-        <span>Adore</span>
+        <span>Loves</span>
         <b>{loves}</b>
       </li>
       <li>
-        <span>Carburant</span>
-        <b class='cups' role='img' aria-label={`${fuel} cafés`}>
+        <span>Fuel</span>
+        <b class='cups' role='img' aria-label={`${fuel} coffees`}>
           {Array.from({ length: fuel }, () => (
             <i />
           ))}

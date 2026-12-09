@@ -18,14 +18,14 @@ export const identity = {
   lastName,
   fullName: `${firstName} ${lastName}`,
   initials: 'FW',
-  role: 'Ingénieur logiciel senior',
+  role: 'Senior software engineer',
   city,
   country: 'France',
   stack,
   /** One line of facts, printed on the back of every card. */
   tagline: [...stack, city].join(' · '),
   description:
-    'Frédéric Woelffel, ingénieur logiciel senior (TypeScript, Node.js) à Strasbourg. Retrouvez-moi sur GitHub et LinkedIn.',
+    'Frédéric Woelffel, senior software engineer (TypeScript, Node.js) in Strasbourg, France. Find me on GitHub and LinkedIn.',
   url,
   host: new URL(url).host,
   /**
@@ -53,13 +53,13 @@ interface Link {
 export const links: Link[] = [
   {
     label: 'LinkedIn',
-    caption: 'Mon parcours',
+    caption: 'My career',
     href: 'https://www.linkedin.com/in/fwoelffel/',
     icon: 'linkedin',
   },
   {
     label: 'GitHub',
-    caption: 'Mon code',
+    caption: 'My code',
     href: 'https://github.com/fwoelffel',
     icon: 'github',
   },

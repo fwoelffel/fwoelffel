@@ -14,7 +14,7 @@ export default defineVariant({
   attribute: 'Code',
   level: 13,
   effect:
-    'Lorsque cette carte est révélée : invoquez un module NestJS. Tant qu’elle est sur le terrain, aucun job en file d’attente n’est perdu.',
+    'When this card is revealed: summon a NestJS module. While it is in play, no queued job is ever lost.',
   attack: 2800,
   defence: 2500,
 });

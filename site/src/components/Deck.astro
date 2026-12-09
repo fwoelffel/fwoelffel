@@ -31,7 +31,7 @@ const many = variants.length > 1;
         aria-hidden={i > 0 ? 'true' : undefined}>
         <Card
           variant={id}
-          label={`Carte de ${identity.fullName}, style ${label}`}
+          label={`${identity.fullName}’s card, ${label} style`}
           intro={i === 0}>
           <Front
             slot='front'
@@ -46,9 +46,9 @@ const many = variants.length > 1;
   {many && (
     <>
       <fieldset class='switcher'>
-        <legend class='sr-only'>Style de carte</legend>
+        <legend class='sr-only'>Card style</legend>
         <span class='caption' aria-hidden='true'>
-          Style :
+          Style:
         </span>
         {variants.map(({ id, label }, i) => (
           <label class:list={{ later: i >= Math.ceil(variants.length / 2) }}>
@@ -75,14 +75,12 @@ const many = variants.length > 1;
   )}
   <p class='hint' aria-hidden='true'>
     <span class='touch'>
-      {many
-        ? 'Balayez : autre style · Touchez : retourner'
-        : 'Touchez la carte pour la retourner'}
+      {many ? 'Swipe: next style · Tap: flip' : 'Tap the card to flip it'}
     </span>
     <span class='pointer'>
       {many
-        ? 'Cliquez sur la carte pour la retourner · ← → : autre style'
-        : 'Cliquez sur la carte pour la retourner'}
+        ? 'Click the card to flip it · ← →: next style'
+        : 'Click the card to flip it'}
     </span>
   </p>
   <script is:inline>
@@ -210,7 +208,7 @@ const many = variants.length > 1;
     padding: 0;
   }
 
-  /* The style selector: a « Style : » caption and a row of small pill
+  /* The style selector: a “Style:” caption and a row of small pill
      options, on a hairline track so it reads as one control (not as site
      navigation). It takes the card's width (width 0 + min-width 100%
      follows the stack), or just enough for one row when the window has

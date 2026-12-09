@@ -4,7 +4,7 @@ import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
 export interface VariantMeta {
   /** Folder name, CSS hook (`data-variant`) and URL hash (`#id`). */
   readonly id: string;
-  /** Name shown in the style selector (French). */
+  /** Name shown in the style selector. */
   readonly label: string;
   /** Position in the deck; order 0 is the card shown without JavaScript. */
   readonly order: number;
@@ -26,10 +26,10 @@ export interface FrontProps {
 }
 
 /** Appended to the accessible label of every made-up stat. */
-export const madeUp = '(stats fictives)';
+export const madeUp = '(made up)';
 
 /** The visible note printed in each front's footer, and on the back. */
-export const madeUpNote = 'Stats fictives';
+export const madeUpNote = 'Made-up stats';
 
 /** A registered variant: its metadata plus the two faces it renders. */
 export interface Variant extends VariantMeta {

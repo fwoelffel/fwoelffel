@@ -28,7 +28,7 @@ const glyphs: Record<(typeof arcane.cost)[number], string> = {
         <p class='role'>{identity.role}</p>
       </div>
       <p class='cost'>
-        <span class='sr-only'>Coût (inventé) : {arcane.costLabel}</span>
+        <span class='sr-only'>Cost (made up): {arcane.costLabel}</span>
         {arcane.cost.map((c) => (
           <svg
             class={c}
@@ -51,7 +51,7 @@ const glyphs: Record<(typeof arcane.cost)[number], string> = {
     <div class='rules'>
       <p class='keywords'>{arcane.keywords}</p>
       <Links class='abilities' inline />
-      <p class='flavor'>« {arcane.flavor} »</p>
+      <p class='flavor'>“{arcane.flavor}”</p>
     </div>
     <div class='foot'>
       <span aria-hidden='true'>
@@ -65,7 +65,7 @@ const glyphs: Record<(typeof arcane.cost)[number], string> = {
           {arcane.power}/{arcane.toughness}
         </span>
         <span class='sr-only'>
-          Force {arcane.power}, endurance {arcane.toughness} {madeUp}
+          Strength {arcane.power}, endurance {arcane.toughness} {madeUp}
         </span>
       </p>
     </div>
@@ -236,7 +236,7 @@ const glyphs: Record<(typeof arcane.cost)[number], string> = {
     letter-spacing: 0.03em;
   }
 
-  /* The links read as activated abilities: "[icon] GitHub : Mon code." */
+  /* The links read as activated abilities: "[icon] GitHub: My code." */
   .abilities :global(b) {
     font-size: max(1.05em, 0.75rem);
   }

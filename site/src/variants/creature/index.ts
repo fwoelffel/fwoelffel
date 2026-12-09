@@ -1,13 +1,13 @@
 import { defineVariant } from '../types';
 
 /**
- * Créature: a monster-collecting card. The developer is the creature and
+ * Creature: a monster-collecting card. The developer is the creature and
  * the profile links are its attacks. Every number is made up, and the card
  * says so to assistive tech.
  */
 export default defineVariant({
   id: 'creature',
-  label: 'Créature',
+  label: 'Creature',
   order: 1,
   stage: 'Base',
   level: 13,
@@ -16,14 +16,14 @@ export default defineVariant({
   element: 'Code',
   habitat: 'Strasbourg',
   talent: {
-    name: 'File d’attente',
-    text: 'aucune tâche qu’on lui confie n’est jamais perdue.',
+    name: 'Job Queue',
+    text: 'no task handed to it is ever lost.',
   },
-  fears: 'Réunions',
-  loves: 'Tests verts',
+  fears: 'Meetings',
+  loves: 'Green tests',
   /** Fuel, in coffee cups. */
   fuel: 2,
   flavor:
-    'Éclose dans la recherche en imagerie médicale, cette créature a migré vers la fintech puis l’industrie. Se nourrit de café et de pull requests.',
-  credit: 'Illus. avatar GitHub',
+    'Hatched in medical imaging research, this creature migrated to fintech, then to industry. Feeds on coffee and pull requests.',
+  credit: 'Illus. GitHub avatar',
 });

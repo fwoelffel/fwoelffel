@@ -13,11 +13,11 @@ export default defineVariant({
   /** Casting cost: one glyph per entry, drawn by Front.astro. */
   cost: ['gear', 'code', 'bean'],
   /** The same cost, spelled out for screen readers. */
-  costLabel: 'un engrenage, une balise et un grain de café',
-  keywords: 'Event Storming, Architecture hexagonale',
-  flavor: 'Il ne lance pas de sorts : il les compile.',
+  costLabel: 'a gear, a code tag and a coffee bean',
+  keywords: 'Event Storming, Hexagonal architecture',
+  flavor: 'He doesn’t cast spells: he compiles them.',
   power: 4,
   toughness: 5,
   /** Printed after the collector number. */
-  language: 'FR',
+  language: 'EN',
 });

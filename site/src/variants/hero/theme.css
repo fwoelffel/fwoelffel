@@ -1,4 +1,4 @@
-/* Héros palette, shared by its front and back, and the tokens of the shared
+/* Hero palette, shared by its front and back, and the tokens of the shared
    card parts (Frame, Portrait, Links, Foil). */
 [data-variant='hero'] {
   --hero-ink: #2b1d0e;

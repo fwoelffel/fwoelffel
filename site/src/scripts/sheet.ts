@@ -1,5 +1,5 @@
 /**
- * The cards' sheet on /cartes: the back link, Escape, a click on the dimmed
+ * The cards' sheet on /cards: the back link, Escape, a click on the dimmed
  * home page and, on touch screens, dragging the sheet's top band down all
  * close it. Closing goes back in history when the visitor came from the
  * home page (so the browser's back button and ours agree), else loads it.

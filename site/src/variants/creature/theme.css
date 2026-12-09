@@ -1,4 +1,4 @@
-/* Créature palette, shared by its front and back, and the tokens of the
+/* Creature palette, shared by its front and back, and the tokens of the
    shared card parts (Frame, Portrait, Links, Foil). */
 [data-variant='creature'] {
   --creature-ink: #0f2d33;

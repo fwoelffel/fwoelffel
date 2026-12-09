@@ -26,13 +26,13 @@ const { number, eager } = Astro.props;
     <h1 class='name'>{identity.fullName}</h1>
     <p class='role'>{identity.role}</p>
     <p class='facts'>{identity.tagline}</p>
-    <ul class='stats' aria-label={`Statistiques ${madeUp}`}>
+    <ul class='stats' aria-label={`Stats ${madeUp}`}>
       {sport.stats.map((s) => (
         <li>
           <b aria-hidden='true'>{s.value}</b>
           <span aria-hidden='true'>{s.label}</span>
           <span class='sr-only'>
-            {s.name} : {s.value}
+            {s.name}: {s.value}
           </span>
         </li>
       ))}

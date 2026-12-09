@@ -2,7 +2,7 @@
 
 > The repository root is my GitHub profile: its `README.md` shows on <https://github.com/fwoelffel>. The website lives here, in `site/`.
 
-My corner of the web: a one-screen datasheet that points to my GitHub and LinkedIn (`/`), and a holographic trading card in several styles that opens in a sheet over it (`/cartes`: swipe on a phone, or use the selector under the card).
+My corner of the web: a one-screen datasheet that points to my GitHub and LinkedIn (`/`), and a holographic trading card in several styles that opens in a sheet over it (`/cards`: swipe on a phone, or use the selector under the card).
 
 Built with [Astro](https://astro.build) as a fully static page: inlined CSS, a few kB of JavaScript, self-hosted fonts.
 
