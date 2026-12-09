@@ -25,6 +25,7 @@ const ref = `${identity.initials}-${new Date().getFullYear()}`;
   <header class='bar'>
     <span>{identity.host}</span>
     <span class='ref'>Réf. {ref}</span>
+    <span class='rev'>Rév. {__REVISION__}</span>
   </header>
 
   <div class='title'>
@@ -100,7 +101,7 @@ const ref = `${identity.initials}-${new Date().getFullYear()}`;
   /* Title block: the strip along the top of the sheet. */
   .bar {
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: 1fr auto auto;
     border-bottom: var(--rule);
     font: 400 0.875rem/1.2 var(--mono);
   }
@@ -114,7 +115,7 @@ const ref = `${identity.initials}-${new Date().getFullYear()}`;
     border-right: var(--rule);
   }
 
-  .bar .ref {
+  .bar .rev {
     border-right: 0;
   }
 
@@ -299,7 +300,12 @@ const ref = `${identity.initials}-${new Date().getFullYear()}`;
 
   @media (max-width: 30rem) {
     .bar {
+      grid-template-columns: 1fr auto;
       font-size: 0.75rem;
+    }
+
+    .bar .ref {
+      display: none;
     }
   }
 
