@@ -1,29 +1,9 @@
-/* Shared by every page. Fonts self-hosted from @fontsource, woff2 only
-   (Baseline 2024). Page-specific looks live in deck.css (the cards) and
+/* Shared by every page. Fonts: declared in astro.config.mjs, loaded by
+   src/layouts/Base.astro. Page-specific looks live in deck.css (the cards) and
    landing.css (the home page). */
-@font-face {
-  font-family: 'Barlow Condensed';
-  font-display: swap;
-  font-weight: 600;
-  src: url('@fontsource/barlow-condensed/files/barlow-condensed-latin-600-normal.woff2')
-    format('woff2');
-}
-@font-face {
-  font-family: 'Barlow Condensed';
-  font-display: swap;
-  font-weight: 700;
-  src: url('@fontsource/barlow-condensed/files/barlow-condensed-latin-700-normal.woff2')
-    format('woff2');
-}
-@font-face {
-  font-family: 'Bricolage Grotesque';
-  font-display: swap;
-  src: url('@fontsource/bricolage-grotesque/files/bricolage-grotesque-latin-400-normal.woff2')
-    format('woff2');
-}
 
 :root {
-  --body: 'Bricolage Grotesque', system-ui, sans-serif;
+  --body: var(--font-body);
 }
 
 *,

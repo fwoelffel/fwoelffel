@@ -1,18 +1,4 @@
 /* The home page's world: an engineer's datasheet on graph paper. */
-@font-face {
-  font-family: 'Bricolage Grotesque';
-  font-display: swap;
-  font-weight: 300;
-  src: url('@fontsource/bricolage-grotesque/files/bricolage-grotesque-latin-300-normal.woff2')
-    format('woff2');
-}
-@font-face {
-  font-family: 'Bricolage Grotesque';
-  font-display: swap;
-  font-weight: 800;
-  src: url('@fontsource/bricolage-grotesque/files/bricolage-grotesque-latin-800-normal.woff2')
-    format('woff2');
-}
 
 :root {
   --ground: #e4e8e3;
