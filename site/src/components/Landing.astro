@@ -1,12 +1,13 @@
 ---
 /**
  * The home page's datasheet: name, role, stack, city and profile links on
- * one screen, with the holographic cards one click away as "appendix A".
+ * one screen, with the appendices (holo cards, side projects) one click away.
  * Rendered by `/` and, inert behind the cards' sheet, by `/cards`.
  */
 import Sheet from './Sheet.astro';
-import { identity, links } from '../config';
+import { annexes, identity, links } from '../config';
 import { markPath } from './mark';
+import { mcCrescent, mcDisc } from './manyclaudes';
 
 interface Props {
   /** `main` on the home page; a plain `div` behind the cards' sheet. */
@@ -15,10 +16,6 @@ interface Props {
 
 const { as = 'main' } = Astro.props;
 
-// Counted without loading the variants (their components stay off this page).
-const cardCount = Object.keys(
-  import.meta.glob('../variants/*/index.ts'),
-).length;
 const ref = `${identity.initials}-${new Date().getFullYear()}`;
 // The drawing's angle mark: where the W's left diagonal meets the baseline.
 const foot = { x: 62.21, y: 212 };
@@ -83,13 +80,27 @@ const arc = (r: number) =>
         <span class='sr-only'> (new tab)</span>
       </a>
     ))}
-    <a class='cell annex' href='/cards'>
-      <span class='mini' aria-hidden='true'></span>
-      <span>
-        <span class='k'>Appendix A</span>
-        <span class='name'>
-          {cardCount} holo cards<span aria-hidden='true'>&nbsp;→</span>
+    <a class='cell annex' href='/appendices'>
+      <span class='minis' aria-hidden='true'>
+        <span class='mini-b'>
+          <svg viewBox='40 36 184 184'>
+            <path class='crescent' d={mcCrescent}></path>
+            <path class='disc' d={mcDisc} fill-rule='evenodd'></path>
+          </svg>
         </span>
+        <span class='mini'></span>
+      </span>
+      <span class='index'>
+        <span class='k'>Appendices</span>
+        {annexes.map((annex) => (
+          <span class='entry'>
+            <span class='letter'>{annex.letter}</span>
+            {annex.title}
+          </span>
+        ))}
+      </span>
+      <span class='go' aria-hidden='true'>
+        →
       </span>
     </a>
   </div>
@@ -344,9 +355,10 @@ const arc = (r: number) =>
   /* Appendix A: the way to the cards. */
   .annex {
     grid-column: 1 / -1;
+    position: relative;
     display: flex;
     align-items: center;
-    gap: clamp(1rem, 2vw, 1.5rem);
+    gap: clamp(0.875rem, 1.5vw, 1.5rem);
     background: var(--inv);
     color: var(--inv-ink);
   }
@@ -355,19 +367,100 @@ const arc = (r: number) =>
     color: var(--inv-mute);
   }
 
-  .annex .name {
-    display: block;
-    text-wrap: balance;
-    margin-top: 0.35rem;
-    font-size: clamp(1.125rem, 1.5vw, 1.375rem);
+  .index {
+    display: grid;
+    gap: 0.3rem;
+    min-width: 0;
+  }
+
+  .index .k {
+    margin-bottom: 0.15rem;
+  }
+
+  .entry {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    font-size: clamp(1.0625rem, 1.35vw, 1.375rem);
     font-weight: 800;
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+
+  .letter {
+    font: 400 0.8125rem/1 var(--mono);
+    color: var(--inv-mute);
+  }
+
+  /* The arrow sits in the cell's top corner, beside the label, so the
+     titles keep the cell's whole width. */
+  .go {
+    position: absolute;
+    top: var(--pad);
+    right: var(--pad);
+    font-size: clamp(1.25rem, 1.8vw, 1.625rem);
+    line-height: 0.6;
+    color: var(--inv-mute);
+    transition: translate 0.3s;
+  }
+
+  .annex:hover .go {
+    translate: 0.25rem 0;
+  }
+
+  /* The appendices' previews, stacked: the card in front, the app behind. */
+  .minis {
+    flex: none;
+    position: relative;
+    display: grid;
+    height: clamp(4.5rem, min(15dvh, 9vw), 8.75rem);
+    aspect-ratio: 0.86;
+  }
+
+  .minis > span {
+    grid-area: 1 / 1;
+  }
+
+  .mini-b {
+    display: grid;
+    place-items: center;
+    align-self: start;
+    justify-self: end;
+    width: 70%;
+    aspect-ratio: 1;
+    border-radius: 22%;
+    background: linear-gradient(#33365a, #15162b);
+    box-shadow:
+      0 0 0 1.5px var(--inv),
+      0 0.75rem 1.5rem -0.75rem rgb(0 0 0 / 0.5);
+    rotate: 8deg;
+    transition:
+      rotate 0.3s,
+      translate 0.3s;
+  }
+
+  .mini-b svg {
+    width: 80%;
+  }
+
+  .mini-b .crescent {
+    fill: #2a9f94;
+  }
+
+  .mini-b .disc {
+    fill: #7c83f7;
+  }
+
+  .annex:hover .mini-b {
+    rotate: 14deg;
+    translate: 0.25rem -0.25rem;
   }
 
   .mini {
-    flex: none;
     position: relative;
     overflow: hidden;
-    height: clamp(4.5rem, min(15dvh, 9vw), 8.75rem);
+    align-self: end;
+    height: 92%;
     aspect-ratio: 5 / 7;
     border-radius: 0.5rem;
     background: linear-gradient(
@@ -429,7 +522,7 @@ const arc = (r: number) =>
       min-height: 4.25rem;
     }
 
-    .mini {
+    .minis {
       height: clamp(4rem, 13dvh, 8.75rem);
     }
   }
@@ -443,7 +536,7 @@ const arc = (r: number) =>
       gap: 0.875rem;
     }
 
-    .mini {
+    .minis {
       height: 3.75rem;
     }
 
@@ -491,6 +584,8 @@ const arc = (r: number) =>
   @media (prefers-reduced-motion: reduce) {
     .link,
     .mini,
+    .mini-b,
+    .go,
     .mini::after {
       transition: none;
     }

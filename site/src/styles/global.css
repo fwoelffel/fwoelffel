@@ -38,9 +38,10 @@ body {
   white-space: nowrap;
 }
 
-/* Page transitions between / and /cards (progressive enhancement: other
-   browsers just change page). The cards' sheet slides up over the
-   datasheet, which steps back; closing plays it in reverse. */
+/* Page transitions between / and the appendix sheets (progressive
+   enhancement: other browsers just change page). A sheet slides up over the
+   datasheet, which steps back; closing plays it in reverse. Between two
+   sheets (the index and an appendix), the sheet stays and its page turns. */
 @view-transition {
   navigation: auto;
 }
@@ -56,6 +57,71 @@ body {
 
 ::view-transition-old(annex-sheet):only-child {
   animation: sheet-out 0.3s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+/* The sheet's content: carried with the sheet when it opens or closes... */
+.annex-page {
+  view-transition-name: annex-page;
+}
+
+::view-transition-new(annex-page):only-child {
+  animation: sheet-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+::view-transition-old(annex-page):only-child {
+  animation: sheet-out 0.3s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+/* ...and turned like a page between sheets: forward into an appendix,
+   backward up to the index (type set by the inline script in Base.astro). */
+::view-transition-group(annex-page) {
+  animation: none;
+}
+
+::view-transition-old(annex-page) {
+  animation: page-out 0.3s cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+::view-transition-new(annex-page) {
+  animation: page-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+html:active-view-transition-type(back) {
+  &::view-transition-old(annex-page):not(:only-child) {
+    animation-name: page-out-back;
+  }
+
+  &::view-transition-new(annex-page):not(:only-child) {
+    animation-name: page-in-back;
+  }
+}
+
+@keyframes page-out {
+  to {
+    translate: -8% 0;
+    opacity: 0;
+  }
+}
+
+@keyframes page-in {
+  from {
+    translate: 8% 0;
+    opacity: 0;
+  }
+}
+
+@keyframes page-out-back {
+  to {
+    translate: 8% 0;
+    opacity: 0;
+  }
+}
+
+@keyframes page-in-back {
+  from {
+    translate: -8% 0;
+    opacity: 0;
+  }
 }
 
 @keyframes sheet-in {

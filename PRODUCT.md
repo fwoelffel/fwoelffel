@@ -12,7 +12,7 @@ Recruiters and tech leads who land on fwoelffel.me (from a CV, a LinkedIn messag
 
 ## Product Purpose
 
-Own the domain and point visitors to Frédéric's profiles. Success: a recruiter identifies the role and stack at a glance and clicks through to LinkedIn or GitHub. The holographic trading cards (7 variants) stay part of the site as a playful extra, reachable from the landing page.
+Own the domain and point visitors to Frédéric's profiles. Success: a recruiter identifies the role and stack at a glance and clicks through to LinkedIn or GitHub. Side work hangs off the landing as appendices (`/appendices`), each one click further: A, the holographic trading cards (7 variants), a playful extra; B, ManyClaudes, a shipped open-source macOS app, proof of work outside the main stack.
 
 ## Positioning
 
@@ -23,7 +23,6 @@ A personal homepage that is sober and professional first, with a hand-built inte
 - Static Astro site, no UI framework, no client-side dependency, JavaScript of a few kB (see CLAUDE.md for the full rules).
 - Content is limited to what `site/src/config.ts` holds: name, role, tagline (stack and city), live GitHub avatar, LinkedIn and GitHub links. No bio, no email, no employer for now.
 - Site copy in English only (international audience, no translation). Works without JavaScript. Phone and desktop equally.
-- Open decision: how the cards coexist with the landing (thumbnail, dedicated route, or both).
 
 ## Brand Commitments
 
@@ -33,7 +32,7 @@ A personal homepage that is sober and professional first, with a hand-built inte
 
 ## Evidence on Hand
 
-Live GitHub avatar (account id in `site/src/config.ts`), LinkedIn and GitHub URLs. No testimonials, projects list, bio or metrics: never invent them.
+Live GitHub avatar (account id in `site/src/config.ts`), LinkedIn and GitHub URLs. ManyClaudes (https://github.com/fwoelffel/ManyClaudes): its README is the only source for what the site says about it. No testimonials, other projects, bio or metrics: never invent them.
 
 ## Product Principles
 

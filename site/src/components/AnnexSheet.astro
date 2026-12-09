@@ -1,0 +1,187 @@
+---
+/**
+ * An appendix sheet laid over the home page's datasheet (drawn inert and
+ * dimmed behind it): top band with the back arrow and the sheet's label,
+ * then the page's content in the slot. The sheet's palette comes from the
+ * class passed in (`world`). Close controls: src/scripts/sheet.ts.
+ */
+import Landing from './Landing.astro';
+
+interface Props {
+  /** Label at the top right ("Appendices", "Appendix B"). */
+  label: string;
+  /** Where the back arrow leads, and what it says to assistive tech. */
+  back?: { href: string; label: string };
+  world: string;
+}
+
+const {
+  label,
+  back = { href: '/', label: 'Back to home' },
+  world,
+} = Astro.props;
+// Back to home closes the sheet; anywhere else goes up one level. Both reuse
+// the browser's history when the visitor came from there (sheet.ts).
+const closes = back.href === '/';
+---
+
+<div class='behind' inert aria-hidden='true'>
+  <Landing as='div' />
+</div>
+<div class='veil' data-close aria-hidden='true'></div>
+
+<div class:list={['annex-sheet', world]} data-sheet>
+  <header class='annex-bar' data-grab>
+    <a
+      class='back'
+      href={back.href}
+      data-close={closes ? '' : undefined}
+      data-up={closes ? undefined : ''}>
+      <span aria-hidden='true'>←</span>
+      <span class='sr-only'>{back.label}</span>
+    </a>
+    <span class='grip' aria-hidden='true'></span>
+    <span class='ref'>{label}</span>
+  </header>
+  <main class='annex-page'>
+    <slot />
+  </main>
+</div>
+
+<script>
+  import { initSheet } from '../scripts/sheet';
+  initSheet();
+</script>
+
+<style>
+  .behind {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    scale: 0.94;
+    transform-origin: 50% 0;
+  }
+
+  .veil {
+    position: fixed;
+    inset: 0;
+    background: rgb(15 20 18 / 0.45);
+    view-transition-name: veil;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .veil {
+      background: rgb(0 0 0 / 0.55);
+    }
+  }
+
+  .annex-sheet {
+    --sheet-top: max(2.5rem, calc(env(safe-area-inset-top) + 0.75rem));
+    --bar: 4rem;
+    position: fixed;
+    inset: var(--sheet-top) 0 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: 1.25rem 1.25rem 0 0;
+    box-shadow: 0 -0.5rem 2.5rem rgb(0 0 0 / 0.25);
+    color: var(--ink);
+    view-transition-name: annex-sheet;
+  }
+
+  .annex-sheet.is-dragging {
+    transition: none;
+  }
+
+  .annex-sheet.is-settling {
+    transition: translate 0.25s ease-out;
+  }
+
+  @media (min-width: 48rem) and (min-height: 36rem) {
+    .annex-sheet {
+      --sheet-top: 2.75rem;
+      inset-inline: 2.5rem;
+    }
+  }
+
+  .annex-bar {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    height: var(--bar);
+    margin-bottom: calc(-1 * var(--bar));
+    padding: 1rem 1rem 0;
+    touch-action: none;
+    pointer-events: none;
+  }
+
+  .back {
+    pointer-events: auto;
+    display: inline-grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1.5px solid var(--ink);
+    background: var(--panel);
+    color: var(--ink);
+    font: 400 1.375rem/1 var(--body);
+    text-decoration: none;
+  }
+
+  .back:hover {
+    background: var(--hover);
+  }
+
+  .ref {
+    margin-top: 0.875rem;
+    font: 400 0.8125rem/1 var(--mono);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--mute);
+  }
+
+  .grip {
+    display: none;
+    position: absolute;
+    left: 50%;
+    top: 0.5rem;
+    width: 2.5rem;
+    height: 0.3rem;
+    translate: -50% 0;
+    border-radius: 1rem;
+    background: var(--ink);
+    opacity: 0.35;
+  }
+
+  @media (pointer: coarse) {
+    .grip {
+      display: block;
+    }
+
+    .annex-bar {
+      pointer-events: auto;
+    }
+  }
+
+  /* Content centred in the sheet when it fits, scrolling when it doesn't. */
+  main {
+    display: grid;
+    align-content: safe center;
+    min-height: 100%;
+    padding: var(--bar) max(1rem, env(safe-area-inset-right))
+      max(1.5rem, env(safe-area-inset-bottom))
+      max(1rem, env(safe-area-inset-left));
+  }
+
+  @media (max-height: 30rem) {
+    .annex-sheet {
+      --sheet-top: 0.5rem;
+    }
+
+    .grip {
+      display: none;
+    }
+  }
+</style>

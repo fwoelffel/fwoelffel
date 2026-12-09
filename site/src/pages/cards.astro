@@ -19,6 +19,7 @@ import { variants } from '../variants';
   title={`Holographic cards · ${identity.fullName}`}
   description={`${identity.fullName}’s holographic cards: ${variants.length} styles to tilt, flip and share.`}
   themeColor={sheetTheme}
+  sheet
   avatar
   preload={{ display: [600, 700] }}>
   <div class='behind' inert aria-hidden='true'>
@@ -28,15 +29,15 @@ import { variants } from '../variants';
 
   <div class='annex deck-world' data-sheet>
     <header class='annex-bar' data-grab>
-      <a class='back' href='/' data-close>
+      <a class='back' href='/appendices' data-up>
         <span aria-hidden='true'>←</span>
-        <span class='sr-only'>Back to home</span>
+        <span class='sr-only'>Back to the appendices</span>
       </a>
       <span class='grip' aria-hidden='true'></span>
       <span class='ref'>Appendix A</span>
     </header>
     <div class='glow' aria-hidden='true'></div>
-    <main>
+    <main class='annex-page'>
       <h1 class='sr-only'>Holographic cards</h1>
       <Deck />
     </main>

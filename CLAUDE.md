@@ -1,9 +1,11 @@
 # Conventions
 
-Personal homepage of Frédéric Woelffel, served at https://fwoelffel.me. Its job is to own the domain and point visitors (recruiters and tech leads first, see `PRODUCT.md`) to his profiles (GitHub, LinkedIn, more later). Two pages, plus the 404:
+Personal homepage of Frédéric Woelffel, served at https://fwoelffel.me. Its job is to own the domain and point visitors (recruiters and tech leads first, see `PRODUCT.md`) to his profiles (GitHub, LinkedIn, more later), with side work as appendices. The landing, the appendix sheets laid over it, and the 404:
 
-- `/` (`src/pages/index.astro`): the landing, a one-screen engineer's datasheet (`src/components/Landing.astro`: name, role, stack, city, profile links) in plain HTML and CSS, styled by `src/styles/landing.css`. Its "Appendix A" cell opens the cards. Its only script forwards old card links (`/#id`) to `/cards#id`.
-- `/cards` (`src/pages/cards.astro`): the interactive holographic trading card, available in several styles (variants) the visitor can switch between, shown in a sheet laid over the datasheet (drawn inert and dimmed behind it). The URL is the state: a shared `/cards` or `/cards#id` link opens straight onto the sheet, with or without JavaScript. Each visit starts on a random card. The sheet is styled by `src/styles/deck.css`, scoped to `.deck-world`.
+- `/` (`src/pages/index.astro`): the landing, a one-screen engineer's datasheet (`src/components/Landing.astro`: name, role, stack, city, profile links) in plain HTML and CSS, styled by `src/styles/landing.css`. Its "Appendices" cell (naming each appendix) opens the appendices' index. Its only script forwards old card links (`/#id`) to `/cards#id`.
+- `/appendices` (`src/pages/appendices.astro`): the appendices' index, a sheet laid over the datasheet in its palette, listing each appendix as a row of a parts list (letter, title, kind, one sentence, a preview in the appendix's colours).
+- `/cards` (`src/pages/cards.astro`), appendix A: the interactive holographic trading card, available in several styles (variants) the visitor can switch between, shown in a sheet laid over the datasheet (drawn inert and dimmed behind it). The URL is the state: a shared `/cards` or `/cards#id` link opens straight onto the sheet, with or without JavaScript. Each visit starts on a random card. The sheet is styled by `src/styles/deck.css`, scoped to `.deck-world`.
+- `/manyclaudes` (`src/pages/manyclaudes.astro`), appendix B: a short fact sheet about ManyClaudes, a side project (macOS app, https://github.com/fwoelffel/ManyClaudes), in the app's own colours (whiteprint in light mode, cyanotype in dark). Its facts live in `src/components/manyclaudes.ts` and come from the project's README only.
 - `404` (`src/pages/404.astro`): a datasheet like the landing (same frame and title block, `src/components/Sheet.astro`), whose drawing is the mark in phantom line with unknown dimensions; its one cell leads home.
 
 ## Repository layout
@@ -19,16 +21,27 @@ This repository is named after the GitHub username, so it is also the **GitHub p
 ## Landing rules
 
 - The whole sheet fits one screen without scrolling on every viewport listed under Card rules (it sizes from `100dvh`; tighter rhythm under 44rem and 30rem of height). Links are whole table cells, well over 44 px.
-- Content comes only from `src/config.ts`; never add claims (bio, employer, metrics) that are not there. The card count is read from the variant folders without loading them. The title bar shows the build's revision (“Rev.” + short commit hash, `__REVISION__` defined in `astro.config.mjs`), so the deployed build can be identified.
+- Content comes only from `src/config.ts`; never add claims (bio, employer, metrics) that are not there. The appendices come from `annexes` in `src/config.ts`. The title bar shows the build's revision (“Rev.” + short commit hash, `__REVISION__` defined in `astro.config.mjs`), so the deployed build can be identified.
 - One palette per scheme (light and dark, `prefers-color-scheme`), one accent colour. Light and bold weights of Bricolage Grotesque, system monospace for labels.
 - The FW mark (`src/components/mark.ts`, one path on a 256-unit grid) sits in the title block's first cell, and, where the name leaves room, is drawn in outline as the sheet's part with its dimensions as drawn on screen (CSS px, computed in CSS from the drawing's container size and printed by counters, so they follow resizes). The drawing hides below the size where its labels stay at 11 px or more (container query). `public/favicon.svg` carries a heavier cut of the same mark.
 - No JavaScript beyond the hash forward; hover effects are CSS only and switch off with `prefers-reduced-motion`.
 
 ## Sheet rules
 
-- Opening (`/` → `/cards`) and closing are real page navigations, animated by cross-document view transitions (`src/styles/global.css`): the sheet slides up while the datasheet steps back, and the reverse on close. Browsers without them just change page. Reduced motion: no animation.
-- Closing (`src/scripts/sheet.ts`): the back arrow at the sheet's top left (a “←” link named “Back to home” for assistive tech), Escape, a click on the dimmed datasheet, or on touch screens a drag down from the sheet's top band (never from the card, and not in short landscape where the band overlaps it). It goes back in history when the visitor came from `/`, so the browser's back button and ours agree; otherwise it loads `/`.
+Every appendix page, and their index, is a sheet laid over the datasheet. Sheets nest: `/` → `/appendices` → an appendix.
+
+- Moving between them is a real page navigation, animated by cross-document view transitions (`src/styles/global.css`): from `/`, the sheet slides up while the datasheet steps back, and the reverse on close; between the index and an appendix, the sheet stays and its content (`.annex-page`) turns like a page, forward into an appendix, backward up to the index (an inline script in `Base.astro`, on pages with `sheet`, sets the `back` type from the Navigation API; without it, it always turns forward). Browsers without view transitions just change page. Reduced motion: no animation.
+- The back arrow at the sheet's top left (a “←” link) goes up one level: home from the index (“Back to home”, `data-close`), the index from an appendix (“Back to the appendices”, `data-up`). Escape, a click on the dimmed datasheet, or on touch screens a drag down from the sheet's top band (never from the card, and not in short landscape where the band overlaps it) close the sheet back to `/` from any level. Both go back in history when the visitor came from the page they lead to, so the browser's back button and ours agree; otherwise they load it (`src/scripts/sheet.ts`).
+- The appendix sheets share `src/components/AnnexSheet.astro` (datasheet behind, veil, top band, `.annex-page` content, centred when it fits, scrolling inside the sheet when it doesn't); `/cards` keeps its own markup for the card's sizing. A sheet's palette comes from its world class, which sets `--ink`, `--mute`, `--panel`, `--hover` and `--accent`, in light and dark.
+- The index and appendix B fit one screen on phones (375×812, 393×659), cutting second lines of copy on small screens rather than shrinking type; they may scroll in 320×568 and short landscape.
 - The sheet reserves its own room above the card through `--card-chrome` (read by `Card.astro`), so the card-fit rule below holds inside it.
+
+## Adding an appendix
+
+1. Add an entry to `annexes` in `src/config.ts` (next letter, title, kind, one-sentence summary, route): the landing's cell and the index list it.
+2. Add its page, `src/pages/<route>.astro`: `Base` with `sheet`, then `AnnexSheet` with its label (“Appendix C”), `back={{ href: '/appendices', label: 'Back to the appendices' }}` and its world class. Its content lives in its own module, facts only.
+3. Draw its preview: a plate in its row on `/appendices` and a mini in the landing's cell (both pick it by letter), in the appendix's own colours, CSS or a small inline SVG, no image file.
+4. Check the landing still fits one screen on every viewport listed under Card rules.
 
 ## Card rules
 

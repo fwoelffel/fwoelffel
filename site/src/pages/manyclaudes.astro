@@ -1,0 +1,382 @@
+---
+/**
+ * Appendix B: ManyClaudes, a side project, as a short fact sheet in the
+ * app's own colours (a whiteprint in light mode, a cyanotype in dark),
+ * laid over the datasheet. Facts come from the project's README only.
+ */
+import Base from '../layouts/Base.astro';
+import AnnexSheet from '../components/AnnexSheet.astro';
+import { identity } from '../config';
+import { sheetTheme } from '../styles/theme-colors';
+import { manyclaudes, mcCrescent, mcDisc } from '../components/manyclaudes';
+---
+
+<Base
+  title={`ManyClaudes · ${identity.fullName}`}
+  description={`ManyClaudes, a side project by ${identity.fullName}: ${manyclaudes.pitch}`}
+  themeColor={sheetTheme}
+  sheet
+  preload={{ body: [300, 800] }}>
+  <AnnexSheet
+    label='Appendix B'
+    back={{ href: '/appendices', label: 'Back to the appendices' }}
+    world='mc-world'>
+    <article class='mc'>
+      <header class='title'>
+        <div class='intro'>
+          <h1>
+            <span class='many'>Many</span>
+            <span>Claudes</span>
+          </h1>
+          <p class='pitch'>{manyclaudes.pitch}</p>
+          <p class='more'>{manyclaudes.more}</p>
+        </div>
+        <div class='drawing' aria-hidden='true'>
+          <svg viewBox='24 24 208 208'>
+            <path class='axis' d='M128 32V224M32 128H224'></path>
+            <path class='crescent' d={mcCrescent}></path>
+            <path class='disc' d={mcDisc} fill-rule='evenodd'></path>
+          </svg>
+        </div>
+      </header>
+
+      <dl class='specs'>
+        {manyclaudes.specs.map(([key, value, note]) => (
+          <div>
+            <dt class='k'>{key}</dt>
+            <dd>
+              {value}
+              <span>{note}</span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+
+      <div class='privacy'>
+        <h2 class='k'>Privacy</h2>
+        <ul>
+          {manyclaudes.privacy.map(([lead, rest]) => (
+            <li>
+              <strong>{lead}</strong> <span class='rest'>{rest}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <nav class='links' aria-label='ManyClaudes'>
+        <a class='link' href={manyclaudes.repo} target='_blank'>
+          <span class='k'>Source</span>
+          <span class='name'>GitHub</span>
+          <span class='sr-only'> (new tab)</span>
+        </a>
+        <a class='link' href={manyclaudes.release} target='_blank'>
+          <span class='k'>Latest release</span>
+          <span class='name'>Download</span>
+          <span class='sr-only'> (new tab)</span>
+        </a>
+      </nav>
+    </article>
+    <p class='fine'>{manyclaudes.notice}</p>
+  </AnnexSheet>
+</Base>
+
+<style>
+  /* The app's palette: whiteprint (light), cyanotype (dark). */
+  :global(.mc-world) {
+    --paper: #e9ebfa;
+    --panel: #f5f6fd;
+    --line: rgb(74 81 201 / 0.13);
+    --ink: #1c1e3a;
+    --mute: #4d5180;
+    --accent: #4a51c9;
+    --teal: #1d7a71;
+    --hover: #e6e8fb;
+    --focus: var(--accent);
+    background-color: var(--paper);
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 2.5rem 2.5rem;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(.mc-world) {
+      --paper: #171933;
+      --panel: #1e2142;
+      --line: rgb(124 131 247 / 0.14);
+      --ink: #e6e8ff;
+      --mute: #a2a6d8;
+      --accent: #8c92ff;
+      --teal: #35bcae;
+      --hover: #262a52;
+    }
+  }
+
+  :global(.mc-world ::selection) {
+    background: var(--accent);
+    color: var(--panel);
+  }
+
+  .mc {
+    --rule: 1.5px solid var(--ink);
+    --pad: clamp(1rem, 1.8vw, 1.625rem);
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    max-width: 68rem;
+    margin: clamp(0.5rem, 3dvh, 2rem) auto 0;
+    border: var(--rule);
+    background: var(--panel);
+  }
+
+  .k {
+    display: block;
+    margin: 0;
+    font: 400 0.8125rem/1.2 var(--mono);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--mute);
+  }
+
+  /* Title: name and pitch, the symbol drawn beside them. */
+  .title {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--pad);
+    align-items: center;
+    padding: clamp(1.25rem, 4dvh, 2.5rem) var(--pad);
+    border-bottom: var(--rule);
+  }
+
+  /* Flex drops the space between the two halves of the name. */
+  h1 {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0;
+    font-size: clamp(2.75rem, 8vw, 6rem);
+    font-weight: 800;
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+  }
+
+  .many {
+    font-weight: 300;
+  }
+
+  .pitch {
+    max-width: 24ch;
+    margin: clamp(0.75rem, 2.5dvh, 1.25rem) 0 0;
+    font-size: clamp(1.25rem, 2.4vw, 2rem);
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  .more {
+    max-width: 46ch;
+    margin: 0.75rem 0 0;
+    color: var(--mute);
+    font-size: clamp(1rem, 1.3vw, 1.125rem);
+    line-height: 1.4;
+  }
+
+  .drawing svg {
+    display: block;
+    width: clamp(7rem, 22vw, 16rem);
+    overflow: visible;
+  }
+
+  .drawing path {
+    fill: none;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .drawing .axis {
+    stroke: var(--mute);
+    stroke-width: 1px;
+    stroke-dasharray: 14 3 2 3;
+    opacity: 0.6;
+  }
+
+  .drawing .disc {
+    stroke: var(--accent);
+    stroke-width: 1.75px;
+  }
+
+  .drawing .crescent {
+    stroke: var(--teal);
+    stroke-width: 1.75px;
+  }
+
+  /* Specification table. */
+  .specs {
+    grid-column: 1 / 3;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin: 0;
+    border-right: var(--rule);
+  }
+
+  .specs > div {
+    padding: var(--pad);
+  }
+
+  .specs > div:nth-child(odd) {
+    border-right: var(--rule);
+  }
+
+  .specs > div:nth-child(-n + 2) {
+    border-bottom: var(--rule);
+  }
+
+  .specs dd {
+    margin: 0.35rem 0 0;
+    font-size: clamp(1.125rem, 1.6vw, 1.5rem);
+    line-height: 1.2;
+  }
+
+  .specs dd span {
+    display: block;
+    margin-top: 0.2rem;
+    font-size: 0.9375rem;
+    color: var(--mute);
+  }
+
+  .privacy {
+    grid-column: 3 / -1;
+    padding: var(--pad);
+  }
+
+  .privacy ul {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .privacy li {
+    max-width: 44ch;
+    padding-left: 1.25rem;
+    font-size: clamp(1rem, 1.3vw, 1.125rem);
+    line-height: 1.35;
+    background: linear-gradient(var(--teal), var(--teal)) 0 0.55em / 0.5rem
+      1.5px no-repeat;
+  }
+
+  .privacy strong {
+    font-weight: 800;
+  }
+
+  /* Links: whole cells, like the datasheet's. */
+  .links {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-top: var(--rule);
+  }
+
+  .link {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 5.5rem;
+    padding: var(--pad);
+    color: inherit;
+    text-decoration: none;
+    transition: background-color 0.15s;
+  }
+
+  .link + .link {
+    border-left: var(--rule);
+  }
+
+  .link:hover {
+    background: var(--hover);
+  }
+
+  .link:focus-visible {
+    outline-offset: -5px;
+  }
+
+  .link .name {
+    font-size: clamp(1.375rem, 2.8vw, 2.5rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  .link .name::after {
+    content: ' ↗';
+    font-weight: 400;
+    color: var(--accent);
+  }
+
+  .fine {
+    max-width: 68rem;
+    margin: 0.875rem auto 0;
+    font-size: 0.8125rem;
+    color: var(--mute);
+  }
+
+  @media (max-width: 48rem) {
+    .specs,
+    .privacy {
+      grid-column: 1 / -1;
+    }
+
+    .specs {
+      border-right: 0;
+      border-bottom: var(--rule);
+    }
+  }
+
+  @media (max-width: 34rem) {
+    .title {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .drawing {
+      display: none;
+    }
+
+    .more {
+      display: none;
+    }
+
+    /* Small phones: the sheet keeps to one screen, so the specs and
+       promises drop their second line. */
+    .title {
+      padding-block: 1.25rem;
+    }
+
+    .pitch {
+      font-size: 1.1875rem;
+    }
+
+    .specs dd span,
+    .privacy .rest {
+      display: none;
+    }
+
+    .specs > div,
+    .privacy {
+      padding-block: 0.875rem;
+    }
+
+    .privacy ul {
+      gap: 0.4rem;
+      margin-top: 0.5rem;
+    }
+
+    .link {
+      min-height: 4.5rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .link {
+      transition: none;
+    }
+  }
+</style>
