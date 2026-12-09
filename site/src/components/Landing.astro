@@ -17,6 +17,9 @@ interface Props {
 }
 
 const { as = 'main' } = Astro.props;
+// The page's heading only on the home page: behind a sheet, the sheet's own
+// title is the page's one h1.
+const Name = as === 'main' ? 'h1' : 'p';
 
 const ref = `${identity.initials}-${new Date().getFullYear()}`;
 // The drawing's angle mark: where the W's left diagonal meets the baseline.
@@ -29,10 +32,10 @@ const arc = (r: number) =>
 <Sheet as={as} reference={`Ref. ${ref}`}>
   <div class='title'>
     <div class='measure'>
-      <h1>
+      <Name class='fullname'>
         <span class='first'>{identity.firstName}</span>{' '}
         <span class='last'>{identity.lastName}</span>
-      </h1>
+      </Name>
       <p class='dim'>
         <span>{identity.role}</span>
       </p>
@@ -78,6 +81,7 @@ const arc = (r: number) =>
         <dt class='k'>Location</dt>
         <dd>
           {identity.city}, {identity.country}
+          {identity.remote && ' · Remote'}
         </dd>
       </div>
     </dl>
@@ -264,14 +268,14 @@ const arc = (r: number) =>
     content: 'R' counter(mark-r);
   }
 
-  h1 {
+  .fullname {
     margin: 0;
     font-size: clamp(3rem, min((100vw - 5rem) / 4.1, 23dvh), 15rem);
     line-height: 0.86;
     letter-spacing: -0.045em;
   }
 
-  h1 span {
+  .fullname span {
     display: block;
   }
 
@@ -599,12 +603,12 @@ const arc = (r: number) =>
   }
 
   @media (max-height: 30rem) {
-    h1 {
+    .fullname {
       font-size: clamp(2.5rem, min((100vw - 5rem) / 4.1, 17dvh), 15rem);
     }
 
     /* Too short for the name on two lines: one line, both weights. */
-    h1 span {
+    .fullname span {
       display: inline;
     }
 
@@ -663,6 +667,18 @@ const arc = (r: number) =>
 
     .link {
       border-right: var(--rule);
+    }
+  }
+
+  /* Short landscape: tighter rows, so a value on two lines (the location,
+     with Remote) still fits the screen. */
+  @media (max-height: 30rem) and (orientation: landscape) and (min-width: 40rem) {
+    .specs {
+      row-gap: 0.25rem;
+    }
+
+    .specs dd {
+      margin-top: 0.15rem;
     }
   }
 

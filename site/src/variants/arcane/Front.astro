@@ -24,7 +24,7 @@ const glyphs: Record<(typeof arcane.cost)[number], string> = {
   <div class='inner'>
     <div class='plate'>
       <div class='title'>
-        <h1>{identity.fullName}</h1>
+        <h2>{identity.fullName}</h2>
         <p class='role'>{identity.role}</p>
       </div>
       <p class='cost'>
@@ -92,7 +92,7 @@ const glyphs: Record<(typeof arcane.cost)[number], string> = {
   }
 
   p,
-  h1 {
+  h2 {
     margin: 0;
   }
 
@@ -113,7 +113,7 @@ const glyphs: Record<(typeof arcane.cost)[number], string> = {
       inset 0 0 0.4em rgb(120 85 35 / 0.35);
   }
 
-  h1 {
+  h2 {
     font: 700 1.3em/1.1 var(--display);
     letter-spacing: 0.02em;
   }

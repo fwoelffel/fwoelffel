@@ -7,6 +7,7 @@ import Base from '../../layouts/Base.astro';
 import AnnexSheet from '../../components/AnnexSheet.astro';
 import Clock from '../../components/Clock.astro';
 import { identity } from '../../config';
+import { annexData } from '../../components/structured-data';
 import { sheetTheme } from '../../styles/theme-colors';
 ---
 
@@ -15,6 +16,7 @@ import { sheetTheme } from '../../styles/theme-colors';
   description='The Sun, the Moon and the green ray of Strasbourg Cathedral, drawn as a clock and computed in your browser.'
   themeColor={sheetTheme}
   sheet
+  jsonLd={annexData('/appendices/clock')}
   preload={{ body: [300, 800] }}>
   <AnnexSheet
     label='Appendix C'

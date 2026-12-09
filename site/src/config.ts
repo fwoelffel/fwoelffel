@@ -11,6 +11,8 @@ const firstName = 'Frédéric';
 const lastName = 'Woelffel';
 const url = 'https://fwoelffel.me';
 const city = 'Strasbourg';
+/** Works remotely too: shown after the city on the datasheet. */
+const remote = true;
 const stack = ['TypeScript', 'Node.js'];
 /** What he works on, shown before the stack on the datasheet. */
 const focus = 'Backend architecture';
@@ -25,13 +27,14 @@ export const identity = {
   role: 'Senior software engineer',
   city,
   country: 'France',
+  remote,
   stack,
   focus,
   domains,
   /** One line of facts, printed on the back of every card. */
   tagline: [...stack, city].join(' · '),
   description:
-    'Frédéric Woelffel, senior software engineer in Strasbourg, France: backend architecture in TypeScript and Node.js, for health, finance and industry. Find me on GitHub and LinkedIn.',
+    'Frédéric Woelffel, senior software engineer, Strasbourg or remote: backend architecture in TypeScript and Node.js for health, finance and industry.',
   url,
   host: new URL(url).host,
   /**

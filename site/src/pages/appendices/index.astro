@@ -7,6 +7,7 @@
 import Base from '../../layouts/Base.astro';
 import AnnexSheet from '../../components/AnnexSheet.astro';
 import { annexes, identity } from '../../config';
+import { annexData } from '../../components/structured-data';
 import { sheetTheme } from '../../styles/theme-colors';
 import { mcCrescent, mcDisc } from '../../components/manyclaudes';
 import { clockMark } from '../../components/clock-mark';
@@ -23,6 +24,7 @@ const kind = (letter: string, text: string) =>
   description={`Side work by ${identity.fullName}: ${annexes.map((a) => a.title).join(', ')}.`}
   themeColor={sheetTheme}
   sheet
+  jsonLd={annexData()}
   preload={{ body: [300, 800] }}>
   <AnnexSheet label='Appendices' world='index-world'>
     <div class='index'>

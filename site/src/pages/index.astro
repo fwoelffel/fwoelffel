@@ -5,27 +5,17 @@
  */
 import Base from '../layouts/Base.astro';
 import Landing from '../components/Landing.astro';
-import { identity, links } from '../config';
+import { identity } from '../config';
+import { homeData } from '../components/structured-data';
 import { landingTheme } from '../styles/theme-colors';
-
-const person = {
-  '@context': 'https://schema.org',
-  '@type': 'Person',
-  name: identity.fullName,
-  givenName: identity.firstName,
-  familyName: identity.lastName,
-  jobTitle: identity.role,
-  url: identity.url,
-  homeLocation: { '@type': 'Place', name: identity.city },
-  knowsAbout: identity.stack,
-  sameAs: links.map((l) => l.href),
-};
 ---
 
 <Base
   title={`${identity.fullName} · ${identity.role}`}
   description={identity.description}
   themeColor={landingTheme}
+  ogType='profile'
+  jsonLd={homeData}
   preload={{ body: [300, 800] }}>
   <script is:inline slot='head'>
     // Card links shared before the cards moved (/#creature) still land on
@@ -33,10 +23,5 @@ const person = {
     if (location.hash.length > 1)
       location.replace('/appendices/cards' + location.hash);
   </script>
-  <script
-    type='application/ld+json'
-    slot='head'
-    set:html={JSON.stringify(person)}
-  />
   <Landing />
 </Base>
