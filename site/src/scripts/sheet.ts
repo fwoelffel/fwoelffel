@@ -1,6 +1,6 @@
 /**
- * The appendix sheets laid over the home page (/appendices, /cards,
- * /manyclaudes): Escape, a click on the dimmed home page and, on touch
+ * The appendix sheets laid over the home page (/appendices and the
+ * appendices under it): Escape, a click on the dimmed home page and, on touch
  * screens, dragging the sheet's top band down all close it, as does a back
  * link marked `data-close`. A back link marked `data-up` goes up one level
  * instead (an appendix → the appendices' index). Either way, the browser's

@@ -4,14 +4,14 @@
  * listing every appendix as a row of a parts list. Each row opens its
  * appendix's own sheet.
  */
-import Base from '../layouts/Base.astro';
-import AnnexSheet from '../components/AnnexSheet.astro';
-import { annexes, identity } from '../config';
-import { sheetTheme } from '../styles/theme-colors';
-import { mcCrescent, mcDisc } from '../components/manyclaudes';
+import Base from '../../layouts/Base.astro';
+import AnnexSheet from '../../components/AnnexSheet.astro';
+import { annexes, identity } from '../../config';
+import { sheetTheme } from '../../styles/theme-colors';
+import { mcCrescent, mcDisc } from '../../components/manyclaudes';
 
 const cardCount = Object.keys(
-  import.meta.glob('../variants/*/index.ts'),
+  import.meta.glob('../../variants/*/index.ts'),
 ).length;
 const kind = (letter: string, text: string) =>
   letter === 'A' ? `${text} · ${cardCount} styles` : text;

@@ -86,13 +86,13 @@ export const annexes: Annex[] = [
     kind: 'Interactive cards',
     summary:
       'My profile as a holographic trading card: tilt it, flip it, switch styles.',
-    href: '/cards',
+    href: '/appendices/cards',
   },
   {
     letter: 'B',
     title: 'ManyClaudes',
     kind: 'macOS app · Swift · open source',
     summary: 'Run several Claude Desktop accounts side by side on your Mac.',
-    href: '/manyclaudes',
+    href: '/appendices/manyclaudes',
   },
 ];
