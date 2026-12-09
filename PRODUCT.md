@@ -22,7 +22,7 @@ A personal homepage that is sober and professional first, with a hand-built inte
 
 - Static Astro site, no UI framework, no client-side dependency, JavaScript of a few kB (see CLAUDE.md for the full rules).
 - Content is limited to what `site/src/config.ts` holds: name, role, tagline (stack and city), live GitHub avatar, LinkedIn and GitHub links. No bio, no email, no employer for now.
-- Site copy in French. Works without JavaScript. Phone and desktop equally.
+- Site copy in English only (international audience, no translation). Works without JavaScript. Phone and desktop equally.
 - Open decision: how the cards coexist with the landing (thumbnail, dedicated route, or both).
 
 ## Brand Commitments

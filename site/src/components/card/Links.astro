@@ -12,7 +12,7 @@
  *  --link-focus               focus outline colour
  *  --link-badge-bg, --link-badge-color  icon badge
  * `inline` sets the label and caption on one line, read as card text:
- * "GitHub : Mon code."
+ * "GitHub: My code."
  * For anything else, style the parts from the variant with `:global()`
  * under the class you pass (e.g. `.links :global(small)`).
  */
@@ -39,7 +39,7 @@ const { class: className, inline, ...rest } = Astro.props;
         <em>
           <Icon name='arrow' />
         </em>
-        <span class='sr-only'>(nouvel onglet)</span>
+        <span class='sr-only'>(new tab)</span>
       </a>
     </li>
   ))}
@@ -123,7 +123,7 @@ const { class: className, inline, ...rest } = Astro.props;
   }
 
   .inline b::after {
-    content: ' :' / '';
+    content: ':' / '';
   }
 
   .inline small {

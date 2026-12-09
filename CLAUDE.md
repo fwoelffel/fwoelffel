@@ -2,8 +2,8 @@
 
 Personal homepage of Frédéric Woelffel, served at https://fwoelffel.me. Its job is to own the domain and point visitors (recruiters and tech leads first, see `PRODUCT.md`) to his profiles (GitHub, LinkedIn, more later). Two pages, plus the 404:
 
-- `/` (`src/pages/index.astro`): the landing, a one-screen engineer's datasheet (`src/components/Landing.astro`: name, role, stack, city, profile links) in plain HTML and CSS, styled by `src/styles/landing.css`. Its "Annexe A" cell opens the cards. Its only script forwards old card links (`/#id`) to `/cartes#id`.
-- `/cartes` (`src/pages/cartes.astro`): the interactive holographic trading card, available in several styles (variants) the visitor can switch between, shown in a sheet laid over the datasheet (drawn inert and dimmed behind it). The URL is the state: a shared `/cartes` or `/cartes#id` link opens straight onto the sheet, with or without JavaScript. Each visit starts on a random card. The sheet is styled by `src/styles/deck.css`, scoped to `.deck-world`.
+- `/` (`src/pages/index.astro`): the landing, a one-screen engineer's datasheet (`src/components/Landing.astro`: name, role, stack, city, profile links) in plain HTML and CSS, styled by `src/styles/landing.css`. Its "Appendix A" cell opens the cards. Its only script forwards old card links (`/#id`) to `/cards#id`.
+- `/cards` (`src/pages/cards.astro`): the interactive holographic trading card, available in several styles (variants) the visitor can switch between, shown in a sheet laid over the datasheet (drawn inert and dimmed behind it). The URL is the state: a shared `/cards` or `/cards#id` link opens straight onto the sheet, with or without JavaScript. Each visit starts on a random card. The sheet is styled by `src/styles/deck.css`, scoped to `.deck-world`.
 - `404` (`src/pages/404.astro`): a datasheet like the landing (same frame and title block, `src/components/Sheet.astro`), whose drawing is the mark in phantom line with unknown dimensions; its one cell leads home.
 
 ## Repository layout
@@ -19,15 +19,15 @@ This repository is named after the GitHub username, so it is also the **GitHub p
 ## Landing rules
 
 - The whole sheet fits one screen without scrolling on every viewport listed under Card rules (it sizes from `100dvh`; tighter rhythm under 44rem and 30rem of height). Links are whole table cells, well over 44 px.
-- Content comes only from `src/config.ts`; never add claims (bio, employer, metrics) that are not there. The card count is read from the variant folders without loading them. The title bar shows the build's revision (« Rév. » + short commit hash, `__REVISION__` defined in `astro.config.mjs`), so the deployed build can be identified.
+- Content comes only from `src/config.ts`; never add claims (bio, employer, metrics) that are not there. The card count is read from the variant folders without loading them. The title bar shows the build's revision (“Rev.” + short commit hash, `__REVISION__` defined in `astro.config.mjs`), so the deployed build can be identified.
 - One palette per scheme (light and dark, `prefers-color-scheme`), one accent colour. Light and bold weights of Bricolage Grotesque, system monospace for labels.
 - The FW mark (`src/components/mark.ts`, one path on a 256-unit grid) sits in the title block's first cell, and, where the name leaves room, is drawn in outline as the sheet's part with its dimensions as drawn on screen (CSS px, computed in CSS from the drawing's container size and printed by counters, so they follow resizes). The drawing hides below the size where its labels stay at 11 px or more (container query). `public/favicon.svg` carries a heavier cut of the same mark.
 - No JavaScript beyond the hash forward; hover effects are CSS only and switch off with `prefers-reduced-motion`.
 
 ## Sheet rules
 
-- Opening (`/` → `/cartes`) and closing are real page navigations, animated by cross-document view transitions (`src/styles/global.css`): the sheet slides up while the datasheet steps back, and the reverse on close. Browsers without them just change page. Reduced motion: no animation.
-- Closing (`src/scripts/sheet.ts`): the back arrow at the sheet's top left (a « ← » link named « Retour à l’accueil » for assistive tech), Escape, a click on the dimmed datasheet, or on touch screens a drag down from the sheet's top band (never from the card, and not in short landscape where the band overlaps it). It goes back in history when the visitor came from `/`, so the browser's back button and ours agree; otherwise it loads `/`.
+- Opening (`/` → `/cards`) and closing are real page navigations, animated by cross-document view transitions (`src/styles/global.css`): the sheet slides up while the datasheet steps back, and the reverse on close. Browsers without them just change page. Reduced motion: no animation.
+- Closing (`src/scripts/sheet.ts`): the back arrow at the sheet's top left (a “←” link named “Back to home” for assistive tech), Escape, a click on the dimmed datasheet, or on touch screens a drag down from the sheet's top band (never from the card, and not in short landscape where the band overlaps it). It goes back in history when the visitor came from `/`, so the browser's back button and ours agree; otherwise it loads `/`.
 - The sheet reserves its own room above the card through `--card-chrome` (read by `Card.astro`), so the card-fit rule below holds inside it.
 
 ## Card rules
@@ -44,14 +44,14 @@ This repository is named after the GitHub username, so it is also the **GitHub p
 - Arrival: the card named by the URL hash, otherwise a random one, never the one the tab showed last (`sessionStorage`, updated on every switch). A reload always deals another card, hash or not. Picked by the inline script in `Deck.astro` before the first paint (no flash of another card). That card plays the intro (turns over, foil sweep), once.
 - Honour `prefers-reduced-motion` (no tilt loop, no flip/intro animation) and `prefers-color-scheme` (light and dark backgrounds).
 - The page works without JavaScript: the front of the first card (`order` 0) and its links are plain HTML; the other variants and the switcher stay hidden.
-- Accessibility: real links and buttons (a visually hidden button, shown on focus, flips the card from the keyboard; its label names the face it shows: « Voir le verso » / « Voir le recto »), visible focus, only the visible face of the active card is focusable (`inert` + `aria-hidden` on the other face and on inactive cards), touch targets at least 44 px.
+- Accessibility: real links and buttons (a visually hidden button, shown on focus, flips the card from the keyboard; its label names the face it shows: “Show back” / “Show front”), visible focus, only the visible face of the active card is focusable (`inert` + `aria-hidden` on the other face and on inactive cards), touch targets at least 44 px.
 - The card stats are made up for fun; keep them labelled as such for assistive tech.
 
 ## Variants
 
 Each card style is a variant. Variant ids: `sport`, `creature`, `arcane`, `duel`, `hero`, `comic`, `heist`.
 
-- Switching: on mouse/trackpad devices (`(hover: hover) and (pointer: fine)`), a row of small pill options under the card (a native radio group named "Style de carte", with a visible « Style : » caption on a hairline track; as wide as the card, or just enough for one row when the window has room, else 4 + 3); on touch screens, a horizontal swipe anywhere on the page (left = next, right = previous, wrapping), with dots under the card (each dot is a label of its radio: a tap switches to that card, 44 px wide, its hit area reaching down below the row; the radios stay available to screen readers); after each switch the card's name shows under the dots for a moment (and is announced, `aria-live`). ArrowLeft/ArrowRight switch too (not in text fields, not with modifiers). The URL hash names the active card (`#creature`, forgiving case, accents and a typo'd ending; no hash or an unknown one = a random card) so a style can be shared.
+- Switching: on mouse/trackpad devices (`(hover: hover) and (pointer: fine)`), a row of small pill options under the card (a native radio group named "Card style", with a visible “Style:” caption on a hairline track; as wide as the card, or just enough for one row when the window has room, else 4 + 3); on touch screens, a horizontal swipe anywhere on the page (left = next, right = previous, wrapping), with dots under the card (each dot is a label of its radio: a tap switches to that card, 44 px wide, its hit area reaching down below the row; the radios stay available to screen readers); after each switch the card's name shows under the dots for a moment (and is announced, `aria-live`). ArrowLeft/ArrowRight switch too (not in text fields, not with modifiers). The URL hash names the active card (`#creature`, forgiving case, accents and a typo'd ending; no hash or an unknown one = a random card) so a style can be shared.
 - Touch: |dx| ≥ 50 px (90 px when it starts on the card, where a quick drag is usually tilt), |dx| > 1.5·|dy| and < 700 ms is a swipe (never flips nor opens a link); a tap under the slop flips; anything else tilts (only when started on the card).
 - Switch animation: the cards slide out/in horizontally with a slight rotation (~400 ms, transform/opacity only); the incoming card shows its front and the intro never replays. Reduced motion: instant swap.
 - With a single variant, no selector, no dots.
@@ -61,8 +61,8 @@ Each card style is a variant. Variant ids: `sport`, `creature`, `arcane`, `duel`
 
 Add a folder `src/variants/<id>/`; no other file changes. The registry (`src/variants/index.ts`) finds it with `import.meta.glob` and sorts by `order` (0 = the card shown without JavaScript; orders unique; the folder name must equal the id).
 
-- `index.ts`: `export default defineVariant({ id, label, order, ...data })` (`label` is the French name shown in the selector; extra fields are the variant's own content, e.g. made-up stats).
-- `Front.astro`: the front face. It declares `type Props = FrontProps` (from `../types`): `number` is its collector number (show it in the footer, after a `FlipCue`), `eager` goes to its `Portrait`. The footer also prints `madeUpNote` (« Stats fictives », from `../types`); the site host lives on the back. Show `identity.role` right under or beside the name, at 0.72em or more, never in the footer. Text that carries meaning is at least `var(--fine)` (0.62em, never under 11px); cut copy at small sizes rather than shrink it. Root element: a `Frame` (fills the face, rounded, clipped, shadow).
+- `index.ts`: `export default defineVariant({ id, label, order, ...data })` (`label` is the name shown in the selector; extra fields are the variant's own content, e.g. made-up stats).
+- `Front.astro`: the front face. It declares `type Props = FrontProps` (from `../types`): `number` is its collector number (show it in the footer, after a `FlipCue`), `eager` goes to its `Portrait`. The footer also prints `madeUpNote` (“Made-up stats”, from `../types`); the site host lives on the back. Show `identity.role` right under or beside the name, at 0.72em or more, never in the footer. Text that carries meaning is at least `var(--fine)` (0.62em, never under 11px); cut copy at small sizes rather than shrink it. Root element: a `Frame` (fills the face, rounded, clipped, shadow).
 - `Back.astro`: the back face, no props. It wraps its emblem in the shared `components/card/Back.astro` (Frame, centred panel, host line, foil), themed with `--back-*`; it never re-implements that layout.
 - Read shared data (`identity`, `links`) from `src/config.ts` and own data from `./index`.
 - Optional `theme.css`, imported by both faces, scoped to `[data-variant='<id>']`: the variant's palette and the tokens of the shared parts. Prefix keyframes and global names with the id.
@@ -72,7 +72,7 @@ Add a folder `src/variants/<id>/`; no other file changes. The registry (`src/var
 
 ## Code rules
 
-- Site copy is in French.
+- Site copy is in English, and only English: no translation, no language switch.
 
 - This project's Baseline target is Baseline 2024: use web platform features that are Baseline 2024 or older without fallbacks; anything newer needs a progressive-enhancement fallback.
 - Shared personal data and links live in `src/config.ts` only; components read from it. Variant-specific content lives in that variant's `index.ts`.

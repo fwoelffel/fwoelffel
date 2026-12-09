@@ -1,7 +1,7 @@
 ---
 /**
  * The holographic cards, as a sheet laid over the home page's datasheet
- * (drawn inert behind it), so a shared /cartes link opens straight onto
+ * (drawn inert behind it), so a shared /cards link opens straight onto
  * the cards with the home page underneath. Opening and closing animate
  * through cross-document view transitions (src/styles/global.css); the
  * close controls are wired by src/scripts/sheet.ts.
@@ -16,8 +16,8 @@ import { variants } from '../variants';
 ---
 
 <Base
-  title={`Cartes holographiques · ${identity.fullName}`}
-  description={`Les cartes holographiques de ${identity.fullName} : ${variants.length} styles à incliner, retourner et partager.`}
+  title={`Holographic cards · ${identity.fullName}`}
+  description={`${identity.fullName}’s holographic cards: ${variants.length} styles to tilt, flip and share.`}
   themeColor={sheetTheme}
   avatar
   preload={{ display: [600, 700] }}>
@@ -30,14 +30,14 @@ import { variants } from '../variants';
     <header class='annex-bar' data-grab>
       <a class='back' href='/' data-close>
         <span aria-hidden='true'>←</span>
-        <span class='sr-only'>Retour à l’accueil</span>
+        <span class='sr-only'>Back to home</span>
       </a>
       <span class='grip' aria-hidden='true'></span>
-      <span class='ref'>Annexe A</span>
+      <span class='ref'>Appendix A</span>
     </header>
     <div class='glow' aria-hidden='true'></div>
     <main>
-      <h1 class='sr-only'>Cartes holographiques</h1>
+      <h1 class='sr-only'>Holographic cards</h1>
       <Deck />
     </main>
   </div>

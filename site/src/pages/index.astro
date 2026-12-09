@@ -1,7 +1,7 @@
 ---
 /**
  * Home page: the datasheet (src/components/Landing.astro), in plain HTML and
- * CSS. Its only script sends old card links (/#id) on to /cartes#id.
+ * CSS. Its only script sends old card links (/#id) on to /cards#id.
  */
 import Base from '../layouts/Base.astro';
 import Landing from '../components/Landing.astro';
@@ -30,7 +30,7 @@ const person = {
   <script is:inline slot='head'>
     // Card links shared before the cards moved (/#creature) still land on
     // the right card.
-    if (location.hash.length > 1) location.replace('/cartes' + location.hash);
+    if (location.hash.length > 1) location.replace('/cards' + location.hash);
   </script>
   <script
     type='application/ld+json'

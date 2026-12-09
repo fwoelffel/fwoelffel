@@ -37,14 +37,14 @@ const stats = [
     </header>
     <div class='text'>
       <p class='keyword'>
-        <b>{hero.keyword.name}</b> : {hero.keyword.text}
+        <b>{hero.keyword.name}</b>: {hero.keyword.text}
       </p>
       <Links class='abilities' inline />
     </div>
     <div class='foot'>
       <p class='stats'>
         <span class='sr-only'>
-          {`Coût ${hero.cost}, attaque ${hero.attack}, santé ${hero.health} ${madeUp}`}
+          {`Cost ${hero.cost}, attack ${hero.attack}, health ${hero.health} ${madeUp}`}
         </span>
         {stats.map(({ name, value, icon }) => (
           <b class={name} aria-hidden='true'>
@@ -164,7 +164,7 @@ const stats = [
     letter-spacing: 0.03em;
   }
 
-  /* The links read as card text: "[icon] GitHub : Mon code." */
+  /* The links read as card text: "[icon] GitHub: My code." */
   .abilities :global(small) {
     font-size: max(0.85em, 0.6875rem);
   }

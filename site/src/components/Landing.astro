@@ -2,7 +2,7 @@
 /**
  * The home page's datasheet: name, role, stack, city and profile links on
  * one screen, with the holographic cards one click away as "appendix A".
- * Rendered by `/` and, inert behind the cards' sheet, by `/cartes`.
+ * Rendered by `/` and, inert behind the cards' sheet, by `/cards`.
  */
 import Sheet from './Sheet.astro';
 import { identity, links } from '../config';
@@ -27,7 +27,7 @@ const arc = (r: number) =>
   `M${foot.x + r} ${foot.y}A${r} ${r} 0 0 0 ${(foot.x + r * Math.cos(angle)).toFixed(2)} ${(foot.y - r * Math.sin(angle)).toFixed(2)}`;
 ---
 
-<Sheet as={as} reference={`Réf. ${ref}`}>
+<Sheet as={as} reference={`Ref. ${ref}`}>
   <div class='title'>
     <div class='measure'>
       <h1>
@@ -70,7 +70,7 @@ const arc = (r: number) =>
         <dd>{identity.stack.join(' · ')}</dd>
       </div>
       <div>
-        <dt class='k'>Lieu</dt>
+        <dt class='k'>Location</dt>
         <dd>
           {identity.city}, {identity.country}
         </dd>
@@ -80,15 +80,15 @@ const arc = (r: number) =>
       <a class='cell link' href={link.href} target='_blank' rel='me'>
         <span class='k'>{link.caption}</span>
         <span class='name'>{link.label}</span>
-        <span class='sr-only'> (nouvel onglet)</span>
+        <span class='sr-only'> (new tab)</span>
       </a>
     ))}
-    <a class='cell annex' href='/cartes'>
+    <a class='cell annex' href='/cards'>
       <span class='mini' aria-hidden='true'></span>
       <span>
-        <span class='k'>Annexe A</span>
+        <span class='k'>Appendix A</span>
         <span class='name'>
-          {cardCount} cartes holo<span aria-hidden='true'>&nbsp;→</span>
+          {cardCount} holo cards<span aria-hidden='true'>&nbsp;→</span>
         </span>
       </span>
     </a>

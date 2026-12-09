@@ -30,7 +30,7 @@ const markViewBox = `${markBox.x} ${markBox.y} ${markBox.width} ${markBox.height
     </span>
     <span>{identity.host}</span>
     <span class='ref'>{reference}</span>
-    <span class='rev'>Rév. {__REVISION__}</span>
+    <span class='rev'>Rev. {__REVISION__}</span>
   </header>
   <slot />
 </Tag>
@@ -49,7 +49,7 @@ const markViewBox = `${markBox.x} ${markBox.y} ${markBox.width} ${markBox.height
       max(var(--m), env(safe-area-inset-left));
     border: var(--rule);
     background: var(--sheet);
-    /* Pushed back under the cards' sheet on /cartes (page transitions). */
+    /* Pushed back under the cards' sheet on /cards (page transitions). */
     view-transition-name: landing;
   }
 

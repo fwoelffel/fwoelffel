@@ -26,13 +26,13 @@ const markers = Array.from(
       <p class='clock'>
         <span aria-hidden='true'>{clock}</span>
         <span class='sr-only'>
-          Heure en jeu : {h} h {m} {madeUp}
+          In-game time: {clock} {madeUp}
         </span>
       </p>
       <p
         class='objectives'
         role='img'
-        aria-label={`Objectifs : ${heist.objectives.done} sur ${heist.objectives.total} ${madeUp}`}>
+        aria-label={`Objectives: ${heist.objectives.done} of ${heist.objectives.total} ${madeUp}`}>
         {markers.map((on) => (
           <b class:list={{ on }} />
         ))}
@@ -49,16 +49,15 @@ const markers = Array.from(
       <Foil sweep />
     </div>
     <p class='mission'>
-      Retrouvez <em>{identity.firstName}</em> à <em>{heist.city}</em>,{' '}
-      {heist.goal}
+      Find <em>{identity.firstName}</em> in <em>{heist.city}</em>, {heist.goal}
     </p>
-    <ul class='bars' aria-label={`Jauges ${madeUp}`}>
+    <ul class='bars' aria-label={`Gauges ${madeUp}`}>
       {heist.bars.map((b) => (
         <li>
           {b.label}
           <b
             role='img'
-            aria-label={`${b.value} sur 100`}
+            aria-label={`${b.value} out of 100`}
             style={`--v: ${b.value / 100}; --c: ${b.color}`}
           />
         </li>

@@ -9,20 +9,20 @@ export default defineVariant({
   id: 'comic',
   label: 'Comics',
   order: 5,
-  alias: 'Le Refactoriseur',
+  alias: 'The Refactorer',
   /** Sound effect on the panel's starburst. */
-  sticker: 'COMMIT !',
+  sticker: 'COMMIT!',
   /** Each rated out of `maxPower`. */
   powers: [
     { label: 'TypeScript', value: 5 },
     { label: 'Node.js', value: 5 },
     { label: 'Architecture', value: 4 },
-    { label: 'Café', value: 5 },
+    { label: 'Coffee', value: 5 },
   ],
   maxPower: 5,
   affiliation: 'Open Source',
-  origin: 'recherche en imagerie médicale',
+  origin: 'medical imaging research',
   base: 'Strasbourg',
-  threat: 'élevé (pour les bugs)',
-  issue: 'Nº\u00a01',
+  threat: 'high (for bugs)',
+  issue: '#1',
 });

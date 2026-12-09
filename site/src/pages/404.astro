@@ -11,8 +11,8 @@ import { landingTheme } from '../styles/theme-colors';
 ---
 
 <Base
-  title={`Page introuvable · ${identity.fullName}`}
-  description='Cette page n’existe pas.'
+  title={`Page not found · ${identity.fullName}`}
+  description='This page does not exist.'
   noindex
   themeColor={landingTheme}
   preload={{ body: [300, 800] }}>
@@ -20,11 +20,11 @@ import { landingTheme } from '../styles/theme-colors';
     <div class='title'>
       <div class='measure'>
         <h1>
-          <span class='first'>Erreur</span>
+          <span class='first'>Error</span>
           <span class='last'>404</span>
         </h1>
         <p class='dim'>
-          <span>Cette page n’existe pas</span>
+          <span>This page does not exist</span>
         </p>
       </div>
       <div class='drawing' aria-hidden='true'>
@@ -50,12 +50,12 @@ import { landingTheme } from '../styles/theme-colors';
     </div>
 
     <a class='home' href='/'>
-      <span class='k'>Retour à</span>
+      <span class='k'>Return to</span>
       <span class='name'>
         <span class='arrow' aria-hidden='true'>
           ←
         </span>{' '}
-        Accueil
+        Home page
       </span>
     </a>
   </Sheet>

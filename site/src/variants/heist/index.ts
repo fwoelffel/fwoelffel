@@ -14,14 +14,13 @@ export default defineVariant({
   clock: { h: 20, m: 13 },
   /** Objective markers: done out of total. */
   objectives: { done: 2, total: 3 },
-  /** The mission subtitle reads "Retrouvez <first name> à <city>, <goal>"
-   * (vous, like the rest of the site). */
+  /** The mission subtitle reads "Find <first name> in <city>, <goal>". */
   city: 'Strasbourg',
-  goal: 'où il livre du TypeScript en production.',
+  goal: 'where he ships TypeScript to production.',
   /** Out of 100. */
   bars: [
-    { label: 'Énergie', value: 100, color: 'var(--heist-energy)' },
+    { label: 'Energy', value: 100, color: 'var(--heist-energy)' },
     { label: 'Focus', value: 75, color: 'var(--heist-focus)' },
   ],
-  chapter: 'Chapitre 13',
+  chapter: 'Chapter 13',
 });

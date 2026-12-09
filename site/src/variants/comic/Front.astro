@@ -18,7 +18,7 @@ const { number, eager } = Astro.props;
     <div class='caption'>
       <h1>{identity.fullName}</h1>
       <p class='role'>{identity.role}</p>
-      <p>alias : {comic.alias}</p>
+      <p>alias: {comic.alias}</p>
     </div>
     <div class='panel'>
       <Portrait sizes='8rem' eager={eager} />
@@ -29,14 +29,14 @@ const { number, eager } = Astro.props;
     </div>
     <ul
       class='powers'
-      aria-label={`Statistiques de pouvoir ${madeUp}`}
+      aria-label={`Power stats ${madeUp}`}
       style={`--n: ${comic.maxPower}`}>
       {comic.powers.map((p) => (
         <li>
           {p.label}
           <b
             role='img'
-            aria-label={`${p.value} sur ${comic.maxPower}`}
+            aria-label={`${p.value} out of ${comic.maxPower}`}
             style={`--v: ${p.value / comic.maxPower}`}
           />
         </li>
@@ -44,17 +44,17 @@ const { number, eager } = Astro.props;
     </ul>
     <p class='file'>
       <span>
-        <b>Affiliation :</b> {comic.affiliation}
+        <b>Affiliation:</b> {comic.affiliation}
       </span>
       <span>
-        <b>Origine :</b> {comic.origin}{' '}
+        <b>Origin:</b> {comic.origin}{' '}
         <span class='nowrap'>
-          · <b>QG :</b> {comic.base}
+          · <b>HQ:</b> {comic.base}
         </span>
       </span>
       <span>
         <b>
-          Niveau de menace <span class='sr-only'>(inventé)</span> :
+          Threat level <span class='sr-only'>(made up)</span>:
         </b>{' '}
         {comic.threat}
       </span>

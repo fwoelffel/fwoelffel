@@ -38,7 +38,7 @@ body {
   white-space: nowrap;
 }
 
-/* Page transitions between / and /cartes (progressive enhancement: other
+/* Page transitions between / and /cards (progressive enhancement: other
    browsers just change page). The cards' sheet slides up over the
    datasheet, which steps back; closing plays it in reverse. */
 @view-transition {
