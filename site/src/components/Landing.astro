@@ -51,31 +51,27 @@ const arc = (r: number) =>
       </p>
     </div>
     <div class='drawing' aria-hidden='true'>
-      <svg viewBox='4 14 266 232'>
-        <path class='axis' d='M128 24V224'></path>
-        <path
-          class='ext'
-          d='M216 44H252M216 212H252M46 218V242M210 218V242'></path>
-        <path
-          class='cote'
-          d='M244 44V110M244 146V212M46 234H110M146 234H210'></path>
-        <path class='ink' d={markPath}></path>
-        <path class='cote' d='M47.76 45.76L30 28H14'></path>
-        <path class='accent-line' d={`M${foot.x} ${foot.y}H104`}></path>
-        <path class='accent-line' d={arc(30)}></path>
-        <text x='244' y='128' transform='rotate(-90 244 128)'>
-          168
-        </text>
-        <text x='128' y='238'>
-          164
-        </text>
-        <text class='start' x='14' y='24'>
-          R6
-        </text>
-        <text class='start accent' x='96' y='208'>
+      <div class='plate'>
+        <svg viewBox='4 14 266 232'>
+          <path class='axis' d='M128 24V224'></path>
+          <path
+            class='ext'
+            d='M216 44H252M216 212H252M46 218V242M210 218V242'></path>
+          <path
+            class='cote'
+            d='M244 44V110M244 146V212M46 234H110M146 234H210'></path>
+          <path class='ink' d={markPath}></path>
+          <path class='cote' d='M47.76 45.76L30 28H14'></path>
+          <path class='accent-line' d={`M${foot.x} ${foot.y}H104`}></path>
+          <path class='accent-line' d={arc(30)}></path>
+        </svg>
+        <span class='label height' style='--x: 244; --y: 128'></span>
+        <span class='label width' style='--x: 128; --y: 238'></span>
+        <span class='label radius start' style='--x: 14; --y: 20.5'></span>
+        <span class='label start accent' style='--x: 96; --y: 204.5'>
           39°
-        </text>
-      </svg>
+        </span>
+      </div>
     </div>
   </div>
 
@@ -184,25 +180,60 @@ const arc = (r: number) =>
     width: fit-content;
   }
 
-  /* The mark drawn as the sheet's part, in outline, with its real
-     dimensions (in grid units). Shown only where the name leaves it room
-     and its labels stay legible (11 px and up). */
+  /* The mark drawn as the sheet's part, in outline, with its dimensions as
+     drawn on screen (CSS px): they follow the drawing's size. Shown only
+     where the name leaves it room and its labels stay legible (11 px and
+     up). */
   .drawing {
     container-type: size;
     position: relative;
     align-self: stretch;
   }
 
-  .drawing svg {
+  /* The drawing's box: the viewBox (266 × 232 units) fitted in the cell.
+     --u is one grid unit in px; tan(atan2(length, 1px)) turns a length into
+     a number, rounded by the integer properties and printed by counters. */
+  .plate {
+    --u: min(100cqw / 266, 100cqh / 232);
+    --mark-w: tan(atan2(164 * var(--u), 1px));
+    --mark-h: tan(atan2(168 * var(--u), 1px));
+    --mark-r: tan(atan2(6 * var(--u), 1px));
     position: absolute;
     inset: 0;
+    width: calc(266 * var(--u));
+    height: calc(232 * var(--u));
+    margin: auto;
+    counter-reset: mark-w var(--mark-w) mark-h var(--mark-h) mark-r
+      var(--mark-r);
+  }
+
+  .plate svg {
+    display: block;
     width: 100%;
     height: 100%;
     overflow: visible;
   }
 
+  @property --mark-w {
+    syntax: '<integer>';
+    inherits: true;
+    initial-value: 164;
+  }
+
+  @property --mark-h {
+    syntax: '<integer>';
+    inherits: true;
+    initial-value: 168;
+  }
+
+  @property --mark-r {
+    syntax: '<integer>';
+    inherits: true;
+    initial-value: 6;
+  }
+
   @container (max-width: 18.5rem) or (max-height: 16rem) {
-    .drawing svg {
+    .plate {
       display: none;
     }
   }
@@ -233,21 +264,41 @@ const arc = (r: number) =>
     stroke-width: 1.5px;
   }
 
-  .drawing text {
-    font: 400 10px var(--mono);
+  /* Labels sit on the grid like SVG text: centred on (--x, --y), or
+     starting there (.start). */
+  .label {
+    position: absolute;
+    left: calc((var(--x) - 4) * var(--u));
+    top: calc((var(--y) - 14) * var(--u));
+    translate: -50% -50%;
+    font: 400 calc(10 * var(--u)) / 1 var(--mono);
     letter-spacing: 0.04em;
-    fill: var(--mute);
-    text-anchor: middle;
-    dominant-baseline: middle;
+    white-space: nowrap;
+    color: var(--mute);
   }
 
-  .drawing .start {
-    text-anchor: start;
-    dominant-baseline: auto;
+  .label.start {
+    translate: 0 -50%;
   }
 
-  .drawing .accent {
-    fill: var(--accent);
+  .label.accent {
+    color: var(--accent);
+  }
+
+  .height {
+    rotate: -90deg;
+  }
+
+  .height::after {
+    content: counter(mark-h);
+  }
+
+  .width::after {
+    content: counter(mark-w);
+  }
+
+  .radius::after {
+    content: 'R' counter(mark-r);
   }
 
   h1 {
