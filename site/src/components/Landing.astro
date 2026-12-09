@@ -8,6 +8,7 @@ import Sheet from './Sheet.astro';
 import { annexes, identity, links } from '../config';
 import { markPath } from './mark';
 import { mcCrescent, mcDisc } from './manyclaudes';
+import { clockMark } from './clock-mark';
 
 interface Props {
   /** `main` on the home page; a plain `div` behind the cards' sheet. */
@@ -82,6 +83,13 @@ const arc = (r: number) =>
     ))}
     <a class='cell annex' href='/appendices'>
       <span class='minis' aria-hidden='true'>
+        <span class='mini-c'>
+          <svg viewBox={clockMark.viewBox}>
+            <path class='night' d={clockMark.night}></path>
+            <path class='hand' d={clockMark.hand}></path>
+            <circle class='sun' {...clockMark.sun}></circle>
+          </svg>
+        </span>
         <span class='mini-b'>
           <svg viewBox='0 0 256 256'>
             <path class='crescent' d={mcCrescent}></path>
@@ -408,12 +416,13 @@ const arc = (r: number) =>
     translate: 0.25rem 0;
   }
 
-  /* The appendices' previews, stacked: the card in front, the app behind. */
+  /* The appendices' previews, stacked: the card in front, the app and the
+     clock behind it. */
   .minis {
     flex: none;
     position: relative;
     display: grid;
-    height: clamp(4.5rem, min(15dvh, 9vw), 8.75rem);
+    height: clamp(4.5rem, min(15dvh, 8vw), 8.75rem);
     aspect-ratio: 0.86;
   }
 
@@ -456,6 +465,49 @@ const arc = (r: number) =>
   .annex:hover .mini-b {
     rotate: 14deg;
     translate: 0.25rem -0.25rem;
+  }
+
+  /* The clock's dial, behind the card at the bottom right. */
+  .mini-c {
+    display: grid;
+    align-self: end;
+    justify-self: end;
+    width: 50%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--sheet);
+    box-shadow:
+      0 0 0 1.5px var(--inv),
+      0 0.75rem 1.5rem -0.75rem rgb(0 0 0 / 0.5);
+    translate: 14% 6%;
+    rotate: -10deg;
+    transition:
+      rotate 0.3s,
+      translate 0.3s;
+  }
+
+  .mini-c svg {
+    width: 100%;
+    overflow: visible;
+  }
+
+  .mini-c .night {
+    fill: var(--grid);
+  }
+
+  .mini-c .hand {
+    stroke: var(--ink);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+
+  .mini-c .sun {
+    fill: var(--accent);
+  }
+
+  .annex:hover .mini-c {
+    rotate: -30deg;
+    translate: 20% 6%;
   }
 
   .mini {
@@ -587,6 +639,7 @@ const arc = (r: number) =>
     .link,
     .mini,
     .mini-b,
+    .mini-c,
     .go,
     .mini::after {
       transition: none;

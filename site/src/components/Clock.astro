@@ -1,0 +1,632 @@
+---
+/**
+ * Appendix C's content: the astronomical clock, drawn like the datasheet.
+ * A 24-hour dial over Strasbourg (day and night, the Sun on its hand, the
+ * Moon's phase), the figures in a table, and the cathedral's lost green
+ * ray with a countdown to the next equinox. Rendered here for the build's
+ * instant (what visitors without JavaScript see), then kept current by
+ * src/scripts/clock.ts, which finds its elements by their data-k attribute.
+ */
+import { dial, greenRay, hours, R, ticks } from '../scripts/dial';
+import { place } from '../scripts/sky';
+
+const built = Date.now();
+const d = dial(built);
+const ray = greenRay(built);
+const builtOn = new Intl.DateTimeFormat('en-GB', {
+  timeZone: place.timeZone,
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+}).format(built);
+---
+
+<div class='clock' data-clock>
+  <header class='head'>
+    <p class='k'>Drawing C-1 · Strasbourg</p>
+    <h1>Astronomical clock</h1>
+    <p class='lede'>
+      The Sun and the Moon over Strasbourg, drawn on a 24-hour dial. Everything
+      is computed in your browser.
+    </p>
+  </header>
+
+  <div class='frame'>
+    <div class='body'>
+      <div class='drawing'>
+        <figure class='dial'>
+          <svg
+            viewBox='-262 -280 524 522'
+            role='img'
+            aria-label={d.label}
+            data-k='label'>
+            <defs>
+              <pattern
+                id='night'
+                width='7'
+                height='7'
+                patternUnits='userSpaceOnUse'
+                patternTransform='rotate(45)'>
+                <rect class='night-ground' width='7' height='7'></rect>
+                <path class='night-hatch' d='M0 0V7'></path>
+              </pattern>
+              <marker
+                id='arrow'
+                viewBox='0 0 10 10'
+                refX='9'
+                refY='5'
+                markerWidth='7'
+                markerHeight='7'
+                orient='auto-start-reverse'>
+                <path class='arrowhead' d='M0 1L10 5L0 9Z'></path>
+              </marker>
+            </defs>
+            <circle class='rim' r={R.rim}></circle>
+            <circle class='line' r={R.ring}></circle>
+            <circle r={R.disc} fill='url(#night)'></circle>
+            <path class='day' d={d.daySector} data-k='daySector'></path>
+            <circle class='line' r={R.disc}></circle>
+            <path class='line' d={ticks}></path>
+            <g class='hours'>
+              {hours.map((h) => (
+                <text x={h.x} y={h.y}>
+                  {h.text}
+                </text>
+              ))}
+            </g>
+            <path class='sun-line' d={d.sunLines} data-k='sunLines'></path>
+            <g
+              class='ray'
+              data-k='ray'
+              visibility={d.ray ? 'visible' : 'hidden'}>
+              <path class='beam' d={d.ray?.beam ?? ''} data-k='rayBeam'></path>
+              <text
+                x={d.ray?.label.x ?? 0}
+                y={d.ray?.label.y ?? 0}
+                text-anchor={d.ray?.label.anchor ?? 'middle'}
+                data-k='rayLabel'>
+                Former green ray
+              </text>
+            </g>
+            <path class='thin' d={d.extLines} data-k='extLines'></path>
+            <path
+              class='line'
+              d={d.dayArc}
+              marker-start='url(#arrow)'
+              marker-end='url(#arrow)'
+              data-k='dayArc'></path>
+            <g class='notes-text'>
+              <text
+                class='halo'
+                x={d.dayLabel.x}
+                y={d.dayLabel.y}
+                text-anchor='middle'
+                data-k='dayLabel'>
+                {d.dayLabel.text}
+              </text>
+              <text
+                class='halo'
+                x={d.riseLabel.x}
+                y={d.riseLabel.y}
+                text-anchor={d.riseLabel.anchor}
+                data-k='riseLabel'>
+                {d.riseLabel.text}
+              </text>
+              <text
+                class='halo'
+                x={d.setLabel.x}
+                y={d.setLabel.y}
+                text-anchor={d.setLabel.anchor}
+                data-k='setLabel'>
+                {d.setLabel.text}
+              </text>
+            </g>
+            <path class='hand' d={d.hand} data-k='hand'></path>
+            <path class='rays' d={d.rays} data-k='rays'></path>
+            <circle
+              class='sun'
+              cx={d.sun.x}
+              cy={d.sun.y}
+              r='14'
+              data-k='sun'></circle>
+            <circle class='moon-dark' r={R.moon}></circle>
+            <path class='moon-lit' d={d.moon} data-k='moon'></path>
+            <circle class='moon-rim' r={R.moon}></circle>
+          </svg>
+        </figure>
+      </div>
+
+      <div class='side'>
+        <section class='cell'>
+          <h2 class='k'>Local time</h2>
+          <p class='big' data-k='time' data-js hidden>
+            --:--:--
+          </p>
+          <p class='small'>
+            <span data-k='date'>{d.text.date}</span> · Europe/Paris
+          </p>
+          <noscript>
+            <p class='small'>Drawn for {builtOn}, when this page was built.</p>
+          </noscript>
+        </section>
+
+        <section class='cell'>
+          <h2 class='k'>Sun</h2>
+          <dl class='sun-table'>
+            <div>
+              <dt>Rise</dt>
+              <dd data-k='rise'>{d.text.rise}</dd>
+            </div>
+            <div>
+              <dt>Set</dt>
+              <dd data-k='set'>{d.text.set}</dd>
+            </div>
+            <div>
+              <dt>Day</dt>
+              <dd data-k='day'>{d.text.day}</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class='cell'>
+          <h2 class='k'>Moon</h2>
+          <p class='mid' data-k='moonName'>
+            {d.text.moon}
+          </p>
+          <p class='small' data-k='moonDetail'>
+            {d.text.moonDetail}
+          </p>
+        </section>
+
+        <section class='cell green'>
+          <h2 class='k'>
+            <span data-k='eqName'>{ray.equinox.name}</span>
+          </h2>
+          <p class='big' data-k='countdown'>
+            {ray.day}
+          </p>
+          <p class='small' data-k='eqWhen'>
+            {ray.when}
+          </p>
+          <p class='story'>
+            Twice a year, at the equinoxes, sunlight through one pane of a
+            stained-glass window in the cathedral cast a green ray on a stone
+            carving of Christ. The pane was replaced in 2022, and the ray has
+            been dark since.
+          </p>
+          <a
+            class='source'
+            href='https://www.france24.com/en/live-news/20220322-strasbourg-cathedral-loses-famed-green-ray-to-fans-chagrin'
+            target='_blank'>
+            <span>
+              Source: AFP via France 24 (2022)
+              <span class='arrow' aria-hidden='true'>
+                ↗
+              </span>
+            </span>
+            <span class='sr-only'>{' (new tab)'}</span>
+          </a>
+          <button type='button' data-k='toEquinox' data-js hidden>
+            Show it on the dial
+          </button>
+        </section>
+
+        <div class='cell controls' data-js hidden>
+          <label class='k' for='clock-date'>
+            Date · <span data-k='offsetLabel'>today</span>
+          </label>
+          <input
+            id='clock-date'
+            type='range'
+            min='-190'
+            max='190'
+            step='1'
+            value='0'
+          />
+          <div class='buttons'>
+            <button type='button' data-k='today'>
+              Today
+            </button>
+            <button type='button' data-k='pause'>
+              Pause
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class='notes'>
+      <p>Sun: NOAA approximation, ±3 min</p>
+      <p>Moon: mean synodic month, 29.53 d</p>
+      <p>Scale: 1 day = 360°, noon at the top</p>
+      <p>Equinoxes: mean terms, ±1 h</p>
+      <p>Place: the cathedral, 48.58° N 7.75° E</p>
+    </footer>
+  </div>
+</div>
+
+<script>
+  import { initClock } from '../scripts/clock';
+  initClock();
+</script>
+
+<style>
+  .clock {
+    --rule: 1.5px solid var(--ink);
+    --pad: clamp(1rem, 2.4vw, 1.5rem);
+    width: 100%;
+    max-width: 80rem;
+    margin: 0 auto;
+  }
+
+  .frame {
+    border: var(--rule);
+    background: var(--sheet);
+  }
+
+  /* Hidden means hidden, whatever display a rule below sets. */
+  [hidden] {
+    display: none !important;
+  }
+
+  .k {
+    margin: 0;
+    font: 400 0.8125rem/1.2 var(--mono);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--mute);
+  }
+
+  .head {
+    display: grid;
+    gap: 0.5rem 2rem;
+    padding: clamp(0.5rem, 3dvh, 2rem) 0 clamp(1rem, 3dvh, 2rem);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(2.25rem, 6vw, 3.75rem);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+  }
+
+  .lede {
+    max-width: 30rem;
+    margin: 0;
+    font-size: clamp(1rem, 1.6vw, 1.125rem);
+    font-weight: 300;
+    line-height: 1.45;
+  }
+
+  @media (min-width: 56rem) {
+    .head {
+      grid-template-columns: 1fr auto;
+      align-items: end;
+    }
+
+    .head .k {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .body {
+    display: grid;
+  }
+
+  .drawing {
+    display: grid;
+    align-content: start;
+    min-width: 0;
+  }
+
+  .dial {
+    margin: 0;
+    padding: var(--pad);
+  }
+
+  .dial svg {
+    display: block;
+    width: 100%;
+    max-width: 36rem;
+    height: auto;
+    margin: 0 auto;
+    overflow: visible;
+  }
+
+  .side {
+    display: flex;
+    flex-direction: column;
+    border-top: var(--rule);
+  }
+
+  .cell {
+    padding: var(--pad);
+    border-bottom: var(--rule);
+  }
+
+  .cell p {
+    margin: 0;
+  }
+
+  .big {
+    margin-top: 0.25rem !important;
+    font-size: clamp(1.75rem, 3vw, 2.25rem);
+    font-weight: 800;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mid {
+    margin-top: 0.25rem !important;
+    font-size: 1.375rem;
+    font-weight: 800;
+  }
+
+  .small {
+    margin-top: 0.25rem !important;
+    font: 400 0.8125rem/1.4 var(--mono);
+    color: var(--mute);
+  }
+
+  .sun-table {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin: 0.5rem 0 0;
+  }
+
+  .sun-table dt {
+    font: 400 0.8125rem/1.2 var(--mono);
+    color: var(--mute);
+  }
+
+  .sun-table dd {
+    margin: 0.2rem 0 0;
+    font-size: 1.375rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .green {
+    background: color-mix(in srgb, var(--accent) 9%, var(--sheet));
+  }
+
+  .green .k {
+    color: var(--accent);
+  }
+
+  .story {
+    margin: 0.75rem 0 0 !important;
+    max-width: 34rem;
+    line-height: 1.5;
+  }
+
+  /* A whole line, so the link stays a 44 px target. */
+  .source {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin-bottom: 0.5rem;
+    font: 400 0.8125rem/1.3 var(--mono);
+    color: var(--ink);
+    text-underline-offset: 0.2em;
+  }
+
+  .source .arrow {
+    margin-left: 0.35em;
+  }
+
+  .source:hover {
+    color: var(--accent);
+  }
+
+  .controls {
+    display: grid;
+    gap: 0.5rem;
+    border-bottom: 0;
+  }
+
+  input[type='range'] {
+    width: 100%;
+    min-height: 2.75rem;
+    margin: 0;
+    accent-color: var(--accent);
+  }
+
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  button {
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    border: var(--rule);
+    background: transparent;
+    color: var(--ink);
+    font: 400 0.875rem/1 var(--mono);
+    cursor: pointer;
+  }
+
+  button:hover {
+    background: var(--hover);
+  }
+
+  .notes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    border-top: var(--rule);
+    font: 400 0.8125rem/1.4 var(--mono);
+    color: var(--mute);
+  }
+
+  .notes p {
+    margin: 0;
+    padding: 0.75rem var(--pad);
+  }
+
+  /* Wide: the drawing on the left, the table on the right. */
+  @media (min-width: 56rem) {
+    .body {
+      grid-template-columns: minmax(0, 1.55fr) minmax(19rem, 1fr);
+    }
+
+    .side {
+      border-top: 0;
+      border-left: var(--rule);
+    }
+
+    .side .cell:last-child {
+      flex-grow: 1;
+    }
+  }
+
+  /* The drawing's inks, from the datasheet's palette. */
+  svg {
+    fill: none;
+    stroke-linecap: round;
+  }
+
+  .rim {
+    fill: var(--sheet);
+    stroke: var(--ink);
+    stroke-width: 1.5;
+  }
+
+  .line {
+    stroke: var(--ink);
+    stroke-width: 1;
+  }
+
+  .thin {
+    stroke: var(--mute);
+    stroke-width: 0.8;
+  }
+
+  .night-ground {
+    fill: var(--hover);
+  }
+
+  .night-hatch {
+    stroke: var(--grid);
+    stroke-width: 2;
+  }
+
+  .day {
+    fill: var(--sheet);
+  }
+
+  .arrowhead {
+    fill: var(--ink);
+  }
+
+  text {
+    fill: var(--ink);
+    stroke: none;
+    font-family: var(--mono);
+  }
+
+  .hours text {
+    font-size: 17px;
+    text-anchor: middle;
+  }
+
+  .notes-text text,
+  .ray text {
+    font-size: 17px;
+  }
+
+  .halo {
+    paint-order: stroke;
+    stroke: var(--sheet);
+    stroke-width: 6px;
+    stroke-linejoin: round;
+  }
+
+  .sun-line {
+    stroke: var(--accent);
+    stroke-dasharray: 4 3;
+  }
+
+  .ray .beam {
+    fill: color-mix(in srgb, var(--accent) 45%, transparent);
+    stroke: var(--accent);
+  }
+
+  .ray text {
+    fill: var(--accent);
+    paint-order: stroke;
+    stroke: var(--sheet);
+    stroke-width: 6px;
+  }
+
+  .hand {
+    stroke: var(--ink);
+    stroke-width: 2;
+  }
+
+  .rays {
+    stroke: var(--accent);
+    stroke-width: 2.5;
+  }
+
+  .sun {
+    fill: var(--accent);
+    stroke: var(--ink);
+  }
+
+  .moon-dark {
+    fill: var(--ink);
+  }
+
+  .moon-lit {
+    fill: var(--sheet);
+  }
+
+  /* Dark scheme: the lit side stays the light one. */
+  @media (prefers-color-scheme: dark) {
+    .moon-dark {
+      fill: var(--ground);
+    }
+
+    .moon-lit {
+      fill: var(--ink);
+    }
+  }
+
+  .moon-rim {
+    stroke: var(--ink);
+    stroke-width: 1.5;
+  }
+
+  /* Phones: the drawing takes the sheet's whole width and its labels grow a
+     little, so they stay at 11 px or more down to a 320 px screen. */
+  @media (max-width: 34rem) {
+    .frame {
+      margin-inline: -1rem;
+      border-inline: 0;
+    }
+
+    .dial {
+      padding-inline: 0.5rem;
+    }
+
+    .hours text,
+    .notes-text text,
+    .ray text {
+      font-size: 19px;
+    }
+  }
+
+  /* The smallest phones: a unit more, so a scrollbar can't take them under
+     11 px. */
+  @media (max-width: 22rem) {
+    .hours text,
+    .notes-text text,
+    .ray text {
+      font-size: 20px;
+    }
+  }
+</style>

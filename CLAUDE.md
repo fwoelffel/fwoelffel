@@ -6,6 +6,7 @@ Personal homepage of Frédéric Woelffel, served at https://fwoelffel.me. Its jo
 - `/appendices` (`src/pages/appendices/index.astro`): the appendices' index, a sheet laid over the datasheet in its palette, listing each appendix as a row of a parts list (letter, title, kind, one sentence, a preview in the appendix's colours).
 - `/appendices/cards` (`src/pages/appendices/cards.astro`), appendix A: the interactive holographic trading card, available in several styles (variants) the visitor can switch between, shown in a sheet laid over the datasheet (drawn inert and dimmed behind it). The URL is the state: a shared `/appendices/cards` or `/appendices/cards#id` link opens straight onto the sheet, with or without JavaScript. Each visit starts on a random card. The sheet is styled by `src/styles/deck.css`, scoped to `.deck-world`. The cards' old address, `/cards` (`src/pages/cards.astro`), forwards there, hash included; keep it, links to it have been shared.
 - `/appendices/manyclaudes` (`src/pages/appendices/manyclaudes.astro`), appendix B: a short fact sheet about ManyClaudes, a side project (macOS app, https://github.com/fwoelffel/ManyClaudes), in the app's own colours (whiteprint in light mode, cyanotype in dark). Its facts live in `src/components/manyclaudes.ts` and come from the project's README only.
+- `/appendices/clock` (`src/pages/appendices/clock.astro`), appendix C: an astronomical clock for Strasbourg (`src/components/Clock.astro`), drawn like the datasheet on its graph paper: a 24-hour dial with day and night, the Sun and the Moon's phase, the figures in a table, and the cathedral's green ray with a countdown to the next equinox.
 - `404` (`src/pages/404.astro`): a datasheet like the landing (same frame and title block, `src/components/Sheet.astro`), whose drawing is the mark in phantom line with unknown dimensions; its one cell leads home.
 
 ## Repository layout
@@ -32,8 +33,8 @@ Every appendix page, and their index, is a sheet laid over the datasheet. Sheets
 
 - Moving between them is a real page navigation, animated by cross-document view transitions (`src/styles/global.css`): from `/`, the sheet slides up while the datasheet steps back, and the reverse on close; between the index and an appendix, the sheet stays and its content (`.annex-page`) turns like a page, forward into an appendix, backward up to the index (an inline script in `Base.astro`, on pages with `sheet`, sets the `back` type from the Navigation API; without it, it always turns forward). Browsers without view transitions just change page. Reduced motion: no animation.
 - The back arrow at the sheet's top left (a “←” link) goes up one level: home from the index (“Back to home”, `data-close`), the index from an appendix (“Back to the appendices”, `data-up`). Escape, a click on the dimmed datasheet, or on touch screens a drag down from the sheet's top band (never from the card, and not in short landscape where the band overlaps it) close the sheet back to `/` from any level. Both go back in history when the visitor came from the page they lead to, so the browser's back button and ours agree; otherwise they load it (`src/scripts/sheet.ts`).
-- The appendix sheets share `src/components/AnnexSheet.astro` (datasheet behind, veil, top band, `.annex-page` content, centred when it fits, scrolling inside the sheet when it doesn't); the cards' page keeps its own markup for the card's sizing. A sheet's palette comes from its world class, which sets `--ink`, `--mute`, `--panel`, `--hover` and `--accent`, in light and dark.
-- The index and appendix B fit one screen on phones (375×812, 393×659), cutting second lines of copy on small screens rather than shrinking type; they may scroll in 320×568 and short landscape.
+- The appendix sheets share `src/components/AnnexSheet.astro` (datasheet behind, veil, top band, `.annex-page` content, centred when it fits, scrolling inside the sheet when it doesn't); the cards' page keeps its own markup for the card's sizing. A sheet's palette comes from its world class, which sets `--ink`, `--mute`, `--panel`, `--hover` and `--accent`, in light and dark, or inherits the datasheet's from `landing.css`.
+- The index and appendix B fit one screen on phones (375×812, 393×659), cutting second lines of copy on small screens rather than shrinking type (the index drops its rows' kind line on short phones); they may scroll in 320×568 and short landscape. Appendix C scrolls on phones.
 - The sheet reserves its own room above the card through `--card-chrome` (read by `Card.astro`), so the card-fit rule below holds inside it.
 
 ## Adding an appendix
@@ -42,6 +43,13 @@ Every appendix page, and their index, is a sheet laid over the datasheet. Sheets
 2. Add its page, `src/pages/appendices/<id>.astro`: `Base` with `sheet`, then `AnnexSheet` with its label (“Appendix C”), `back={{ href: '/appendices', label: 'Back to the appendices' }}` and its world class. Its content lives in its own module, facts only.
 3. Draw its preview: a plate in its row on `/appendices` and a mini in the landing's cell (both pick it by letter), in the appendix's own colours, CSS or a small inline SVG, no image file.
 4. Check the landing still fits one screen on every viewport listed under Card rules.
+
+## Clock rules
+
+- The sky is computed in the browser, with no request: `src/scripts/sky.ts` (pure: local time, sunrise and sunset, Moon phase, equinoxes, for the cathedral's coordinates), `src/scripts/dial.ts` (the drawing's numbers and path data for one instant), `src/scripts/clock.ts` (updates the page by `data-k` attributes once a second). `Clock.astro` renders the same drawing at build time, which is what visitors without JavaScript see (with a note giving the build date); the date slider and buttons stay hidden without JavaScript.
+- It updates on the second and stops while the tab is hidden. A Pause button stops every update (WCAG 2.2.2).
+- Colours come from the datasheet's palette (`landing.css` variables), so light and dark both work. Text in the drawings stays at 11 px or more on a 320 px screen: on phones the drawing takes the sheet's whole width and its labels grow to 19 units on the dial's 524-unit viewBox (20 under 22rem, so a scrollbar keeps them above 11 px).
+- The green ray copy must stay true: it showed around both equinoxes and has been dark since its pane was replaced in 2022 (a 2023 court ruling declined to order it back; an appeal was announced). Its source link (AFP via France 24) must support every claim in it. Update it if that changes.
 
 ## Card rules
 

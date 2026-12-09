@@ -1,0 +1,44 @@
+---
+/**
+ * Appendix C: an astronomical clock for Strasbourg (src/components/Clock.astro),
+ * drawn like the datasheet, on graph paper, laid over it.
+ */
+import Base from '../../layouts/Base.astro';
+import AnnexSheet from '../../components/AnnexSheet.astro';
+import Clock from '../../components/Clock.astro';
+import { identity } from '../../config';
+import { sheetTheme } from '../../styles/theme-colors';
+---
+
+<Base
+  title={`Astronomical clock · ${identity.fullName}`}
+  description='The Sun, the Moon and the green ray of Strasbourg Cathedral, drawn as a clock and computed in your browser.'
+  themeColor={sheetTheme}
+  sheet
+  preload={{ body: [300, 800] }}>
+  <AnnexSheet
+    label='Appendix C'
+    back={{ href: '/appendices', label: 'Back to the appendices' }}
+    world='clock-world'>
+    <Clock />
+  </AnnexSheet>
+</Base>
+
+<style>
+  /* The datasheet's own palette (landing.css), on its graph paper. */
+  :global(.clock-world) {
+    --panel: var(--sheet);
+    background-color: var(--ground);
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 2.5rem 2.5rem;
+  }
+
+  /* Finer on phones, as on the datasheet (landing.css). */
+  @media (max-width: 40rem) {
+    :global(.clock-world) {
+      background-size: 1.25rem 1.25rem;
+    }
+  }
+</style>
