@@ -10,7 +10,7 @@ export const manyclaudes = {
   more: 'Work and personal, client A and client B: one click, separate sign-ins, no logging out.',
   /** Key, value, and a second line dropped on small phones. */
   specs: [
-    ['Platform', 'macOS 14+', 'Apple silicon and Intel'],
+    ['Platform', 'macOS 15+', 'Apple silicon and Intel'],
     ['Built with', 'Swift, SwiftUI', 'About 1,000 lines'],
     ['Dependencies', 'None', 'No third-party packages'],
     ['License', 'MIT', 'Open source'],
