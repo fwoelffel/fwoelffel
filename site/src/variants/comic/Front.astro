@@ -16,7 +16,7 @@ const { number, eager } = Astro.props;
 <Frame>
   <div class='inner'>
     <div class='caption'>
-      <h1>{identity.fullName}</h1>
+      <h2>{identity.fullName}</h2>
       <p class='role'>{identity.role}</p>
       <p>alias: {comic.alias}</p>
     </div>
@@ -84,7 +84,7 @@ const { number, eager } = Astro.props;
   }
 
   p,
-  h1 {
+  h2 {
     margin: 0;
   }
 
@@ -100,7 +100,7 @@ const { number, eager } = Astro.props;
     box-shadow: 0.22em 0.22em 0 var(--comic-red);
   }
 
-  h1 {
+  h2 {
     font: 700 1.55em/1 var(--display);
     letter-spacing: 0.02em;
     text-transform: uppercase;

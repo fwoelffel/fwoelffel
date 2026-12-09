@@ -7,6 +7,7 @@
 import Base from '../../layouts/Base.astro';
 import AnnexSheet from '../../components/AnnexSheet.astro';
 import { identity } from '../../config';
+import { manyclaudesData } from '../../components/structured-data';
 import { sheetTheme } from '../../styles/theme-colors';
 import { manyclaudes, mcCrescent, mcDisc } from '../../components/manyclaudes';
 ---
@@ -16,6 +17,7 @@ import { manyclaudes, mcCrescent, mcDisc } from '../../components/manyclaudes';
   description={`ManyClaudes, a side project by ${identity.fullName}: ${manyclaudes.pitch}`}
   themeColor={sheetTheme}
   sheet
+  jsonLd={manyclaudesData}
   preload={{ body: [300, 800] }}>
   <AnnexSheet
     label='Appendix B'

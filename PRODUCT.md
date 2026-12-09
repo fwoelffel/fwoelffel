@@ -8,7 +8,7 @@ web
 
 ## Users
 
-Recruiters and tech leads who land on fwoelffel.me (from a CV, a LinkedIn message, a GitHub profile). In about ten seconds they need to know who Frédéric is (senior software engineer, backend architecture in TypeScript / Node.js, health, finance and industry, Strasbourg) and reach LinkedIn or GitHub. Secondary: peers and curious visitors who enjoy the holographic cards.
+Recruiters and tech leads who land on fwoelffel.me (from a CV, a LinkedIn message, a GitHub profile). In about ten seconds they need to know who Frédéric is (senior software engineer, backend architecture in TypeScript / Node.js, health, finance and industry, Strasbourg or remote) and reach LinkedIn or GitHub. Secondary: peers and curious visitors who enjoy the holographic cards.
 
 ## Product Purpose
 
@@ -21,7 +21,7 @@ A personal homepage that is sober and professional first, with a hand-built inte
 ## Capabilities and Constraints
 
 - Static Astro site, no UI framework, no client-side dependency, JavaScript of a few kB (see CLAUDE.md for the full rules).
-- Content is limited to what `site/src/config.ts` holds: name, role, focus (with the stack), domains, city, tagline (stack and city), live GitHub avatar, LinkedIn and GitHub links. No bio, no email, no employer for now.
+- Content is limited to what `site/src/config.ts` holds: name, role, focus (with the stack), domains, city, remote, tagline (stack and city), live GitHub avatar, LinkedIn and GitHub links. No bio, no email, no employer for now.
 - Site copy in English only (international audience, no translation). Works without JavaScript. Phone and desktop equally.
 
 ## Brand Commitments

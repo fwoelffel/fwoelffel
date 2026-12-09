@@ -23,7 +23,7 @@ const { number, eager } = Astro.props;
       </div>
       <Portrait eager={eager} />
     </div>
-    <h1 class='name'>{identity.fullName}</h1>
+    <h2 class='name'>{identity.fullName}</h2>
     <p class='role'>{identity.role}</p>
     <p class='facts'>{identity.tagline}</p>
     <ul class='stats' aria-label={`Stats ${madeUp}`}>

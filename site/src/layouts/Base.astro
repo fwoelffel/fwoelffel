@@ -15,6 +15,10 @@ interface Props {
   avatar?: boolean;
   /** An appendix sheet: tells the page transition which way it goes. */
   sheet?: boolean;
+  /** `profile` on the home page, a page about a person; `website` elsewhere. */
+  ogType?: 'profile' | 'website';
+  /** Structured data (src/components/structured-data.ts). */
+  jsonLd?: object;
 }
 
 const {
@@ -25,6 +29,8 @@ const {
   preload = {},
   avatar = false,
   sheet = false,
+  ogType = 'website',
+  jsonLd,
 } = Astro.props;
 const weights = (list: number[] = []) =>
   list.length > 0 && list.map((weight) => ({ weight }));
@@ -69,7 +75,7 @@ const canonical = new URL(
     )}
     <link rel='icon' href='/favicon.svg' type='image/svg+xml' />
 
-    <meta property='og:type' content='profile' />
+    <meta property='og:type' content={ogType} />
     <meta property='og:locale' content='en_US' />
     <meta property='og:site_name' content={identity.fullName} />
     <meta property='og:title' content={title} />
@@ -80,9 +86,16 @@ const canonical = new URL(
     <meta property='og:image:width' content='460' />
     <meta property='og:image:height' content='460' />
     <meta property='og:image:alt' content={`Photo of ${identity.fullName}`} />
-    <meta property='profile:first_name' content={identity.firstName} />
-    <meta property='profile:last_name' content={identity.lastName} />
+    {ogType === 'profile' && (
+      <>
+        <meta property='profile:first_name' content={identity.firstName} />
+        <meta property='profile:last_name' content={identity.lastName} />
+      </>
+    )}
     <meta name='twitter:card' content='summary' />
+    {jsonLd && (
+      <script type='application/ld+json' set:html={JSON.stringify(jsonLd)} />
+    )}
     {sheet && <script is:inline>
       // Sheets nest: / (0), /appendices (1), an appendix (2). Going up a
       // level plays the slide between sheets backwards (global.css).
