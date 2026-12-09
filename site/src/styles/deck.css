@@ -8,7 +8,7 @@
   --line: rgb(42 47 85 / 0.35);
   --stars: 0;
   --focus: #2a2f55;
-  --display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --display: var(--font-display);
   /* Smallest card text that carries meaning: 0.62 of the card unit, never
      under 11px (on a small phone the card unit drops to ~13px). The em
      resolves where it is used, so set it as a font-size. */

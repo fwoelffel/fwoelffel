@@ -25,7 +25,8 @@ const person = {
 <Base
   title={`${identity.fullName} · ${identity.role}`}
   description={identity.description}
-  themeColor={landingTheme}>
+  themeColor={landingTheme}
+  preload={{ body: [300, 800] }}>
   <script is:inline slot='head'>
     // Card links shared before the cards moved (/#creature) still land on
     // the right card.

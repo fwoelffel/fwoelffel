@@ -1,4 +1,5 @@
 ---
+import { Font } from 'astro:assets';
 import '../styles/global.css';
 import { githubAvatar, identity } from '../config';
 
@@ -8,9 +9,19 @@ interface Props {
   noindex?: boolean;
   /** Browser UI colour, matching the page's background in each scheme. */
   themeColor: { light: string; dark: string };
+  /** Font weights to preload: only those the first screen shows big. */
+  preload?: { body?: number[]; display?: number[] };
 }
 
-const { title, description, noindex = false, themeColor } = Astro.props;
+const {
+  title,
+  description,
+  noindex = false,
+  themeColor,
+  preload = {},
+} = Astro.props;
+const weights = (list: number[] = []) =>
+  list.length > 0 && list.map((weight) => ({ weight }));
 // Pages build to .html files (astro.config) but are served without the suffix.
 const canonical = new URL(
   Astro.url.pathname.replace(/(index)?\.html$/, ''),
@@ -38,6 +49,8 @@ const canonical = new URL(
       media='(prefers-color-scheme: dark)'
     />
     <title>{title}</title>
+    <Font cssVariable='--font-body' preload={weights(preload.body)} />
+    <Font cssVariable='--font-display' preload={weights(preload.display)} />
     <meta name='description' content={description} />
     <meta name='author' content={identity.fullName} />
     {noindex ? (
