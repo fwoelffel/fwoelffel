@@ -16,5 +16,5 @@ node_modules/
 
 # local tooling
 .claude/
-graft/
+/graft/
 .ignore
