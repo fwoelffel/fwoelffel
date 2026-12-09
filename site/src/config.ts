@@ -12,6 +12,10 @@ const lastName = 'Woelffel';
 const url = 'https://fwoelffel.me';
 const city = 'Strasbourg';
 const stack = ['TypeScript', 'Node.js'];
+/** What he works on, shown before the stack on the datasheet. */
+const focus = 'Backend architecture';
+/** Industries he has built software for (no employer names). */
+const domains = ['Health', 'Finance', 'Industry'];
 
 export const identity = {
   firstName,
@@ -22,10 +26,12 @@ export const identity = {
   city,
   country: 'France',
   stack,
+  focus,
+  domains,
   /** One line of facts, printed on the back of every card. */
   tagline: [...stack, city].join(' · '),
   description:
-    'Frédéric Woelffel, senior software engineer (TypeScript, Node.js) in Strasbourg, France. Find me on GitHub and LinkedIn.',
+    'Frédéric Woelffel, senior software engineer in Strasbourg, France: backend architecture in TypeScript and Node.js, for health, finance and industry. Find me on GitHub and LinkedIn.',
   url,
   host: new URL(url).host,
   /**

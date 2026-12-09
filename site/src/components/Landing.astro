@@ -1,7 +1,8 @@
 ---
 /**
- * The home page's datasheet: name, role, stack, city and profile links on
- * one screen, with the appendices (holo cards, side projects) one click away.
+ * The home page's datasheet: name, role, focus, domains, city and profile
+ * links on one screen, with the appendices (holo cards, side projects) one
+ * click away.
  * Rendered by `/` and, inert behind them, by the appendix sheets.
  */
 import Sheet from './Sheet.astro';
@@ -29,7 +30,7 @@ const arc = (r: number) =>
   <div class='title'>
     <div class='measure'>
       <h1>
-        <span class='first'>{identity.firstName}</span>
+        <span class='first'>{identity.firstName}</span>{' '}
         <span class='last'>{identity.lastName}</span>
       </h1>
       <p class='dim'>
@@ -64,8 +65,14 @@ const arc = (r: number) =>
   <div class='table'>
     <dl class='cell specs'>
       <div>
-        <dt class='k'>Stack</dt>
-        <dd>{identity.stack.join(' · ')}</dd>
+        <dt class='k'>Focus</dt>
+        <dd>
+          {identity.focus} · {identity.stack.join(', ')}
+        </dd>
+      </div>
+      <div>
+        <dt class='k'>Domains</dt>
+        <dd>{identity.domains.join(' · ')}</dd>
       </div>
       <div>
         <dt class='k'>Location</dt>
@@ -310,16 +317,22 @@ const arc = (r: number) =>
     text-decoration: none;
   }
 
+  /* The specs as a datasheet's rows: label, then value. */
   .specs {
     grid-column: 1 / -1;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-    gap: 0.9rem 1.5rem;
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0.75rem 1.25rem;
     border-bottom: var(--rule);
   }
 
+  .specs > div {
+    display: contents;
+  }
+
   .specs dd {
-    margin: 0.35rem 0 0;
+    margin: 0;
     font-size: clamp(1.125rem, 1.6vw, 1.5rem);
     line-height: 1.3;
   }
@@ -565,7 +578,11 @@ const arc = (r: number) =>
     }
 
     .specs {
-      gap: 0.5rem 1.5rem;
+      gap: 0.4rem 0.75rem;
+    }
+
+    .specs dd {
+      font-size: 1rem;
     }
 
     .cell {
@@ -584,6 +601,11 @@ const arc = (r: number) =>
   @media (max-height: 30rem) {
     h1 {
       font-size: clamp(2.5rem, min((100vw - 5rem) / 4.1, 17dvh), 15rem);
+    }
+
+    /* Too short for the name on two lines: one line, both weights. */
+    h1 span {
+      display: inline;
     }
 
     .annex {
@@ -615,11 +637,20 @@ const arc = (r: number) =>
       grid-column: auto;
     }
 
+    /* A narrow column: labels back above their values. */
     .specs {
       grid-template-columns: 1fr;
       align-content: start;
       border-bottom: 0;
       border-right: var(--rule);
+    }
+
+    .specs > div {
+      display: block;
+    }
+
+    .specs dd {
+      margin-top: 0.35rem;
     }
 
     .link {
