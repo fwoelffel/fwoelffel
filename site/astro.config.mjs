@@ -25,7 +25,8 @@ const revision = (
 export default defineConfig({
   site: identity.url,
   scopedStyleStrategy: 'class',
-  // cards.html, which GitHub Pages serves at /cards without a redirect.
+  // appendices/cards.html, which GitHub Pages serves at /appendices/cards
+  // without a redirect.
   build: { inlineStylesheets: 'always', format: 'file' },
   trailingSlash: 'never',
   // Declared and preloaded by src/layouts/Base.astro. Astro adds a fallback

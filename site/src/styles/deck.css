@@ -1,5 +1,5 @@
 /* The cards' world: palette and night sky behind the deck. Scoped to a
-   .deck-world box (the sheet on /cards), so it never leaks into the
+   .deck-world box (the sheet on /appendices/cards), so it never leaks into the
    datasheet drawn behind the sheet. */
 .deck-world {
   --s1: #e9ecff;

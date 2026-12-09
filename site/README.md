@@ -2,7 +2,7 @@
 
 > The repository root is my GitHub profile: its `README.md` shows on <https://github.com/fwoelffel>. The website lives here, in `site/`.
 
-My corner of the web: a one-screen datasheet that points to my GitHub and LinkedIn (`/`), and its appendices, which open in sheets over it (`/appendices`): a holographic trading card in several styles (`/cards`: swipe on a phone, or use the selector under the card) and ManyClaudes, a side project (`/manyclaudes`).
+My corner of the web: a one-screen datasheet that points to my GitHub and LinkedIn (`/`), and its appendices, which open in sheets over it (`/appendices`): a holographic trading card in several styles (`/appendices/cards`: swipe on a phone, or use the selector under the card) and ManyClaudes, a side project (`/appendices/manyclaudes`).
 
 Built with [Astro](https://astro.build) as a fully static page: inlined CSS, a few kB of JavaScript, self-hosted fonts.
 
