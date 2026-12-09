@@ -64,3 +64,35 @@ export const links: Link[] = [
     icon: 'github',
   },
 ];
+
+/**
+ * Appendices: side work reached from the datasheet's "Appendices" cell,
+ * listed on /appendices, each opening as a sheet over the datasheet.
+ */
+interface Annex {
+  letter: string;
+  title: string;
+  /** What it is, in a few words (shown under the title). */
+  kind: string;
+  /** One sentence. */
+  summary: string;
+  href: string;
+}
+
+export const annexes: Annex[] = [
+  {
+    letter: 'A',
+    title: 'Holo cards',
+    kind: 'Interactive cards',
+    summary:
+      'My profile as a holographic trading card: tilt it, flip it, switch styles.',
+    href: '/cards',
+  },
+  {
+    letter: 'B',
+    title: 'ManyClaudes',
+    kind: 'macOS app · Swift · open source',
+    summary: 'Run several Claude Desktop accounts side by side on your Mac.',
+    href: '/manyclaudes',
+  },
+];

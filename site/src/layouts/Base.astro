@@ -13,6 +13,8 @@ interface Props {
   preload?: { body?: number[]; display?: number[] };
   /** The page shows the live GitHub avatar: open its connection early. */
   avatar?: boolean;
+  /** An appendix sheet: tells the page transition which way it goes. */
+  sheet?: boolean;
 }
 
 const {
@@ -22,6 +24,7 @@ const {
   themeColor,
   preload = {},
   avatar = false,
+  sheet = false,
 } = Astro.props;
 const weights = (list: number[] = []) =>
   list.length > 0 && list.map((weight) => ({ weight }));
@@ -80,6 +83,25 @@ const canonical = new URL(
     <meta property='profile:first_name' content={identity.firstName} />
     <meta property='profile:last_name' content={identity.lastName} />
     <meta name='twitter:card' content='summary' />
+    {sheet && <script is:inline>
+      // Sheets nest: / (0), /appendices (1), an appendix (2). Going up a
+      // level plays the slide between sheets backwards (global.css).
+      // Where the Navigation API is missing, it always slides forward.
+      addEventListener('pagereveal', (e) => {
+        const transition = e.viewTransition;
+        if (!transition) return;
+        // A page restored from the back/forward cache skips its transition:
+        // not an error.
+        transition.ready.catch(() => {});
+        const from = window.navigation?.activation?.from?.url;
+        if (!from) return;
+        const depth = (url) => {
+          const path = new URL(url).pathname.replace(/(\.html|\/)$/, '');
+          return path === '' ? 0 : path === '/appendices' ? 1 : 2;
+        };
+        if (depth(from) > depth(location.href)) transition.types.add('back');
+      });
+    </script>}
     <slot name='head' />
   </head>
   <body>

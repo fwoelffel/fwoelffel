@@ -1,8 +1,11 @@
 /**
- * The cards' sheet on /cards: the back link, Escape, a click on the dimmed
- * home page and, on touch screens, dragging the sheet's top band down all
- * close it. Closing goes back in history when the visitor came from the
- * home page (so the browser's back button and ours agree), else loads it.
+ * The appendix sheets laid over the home page (/appendices, /cards,
+ * /manyclaudes): Escape, a click on the dimmed home page and, on touch
+ * screens, dragging the sheet's top band down all close it, as does a back
+ * link marked `data-close`. A back link marked `data-up` goes up one level
+ * instead (an appendix → the appendices' index). Either way, the browser's
+ * history is reused when the visitor came from that page, so the browser's
+ * back button and ours agree; otherwise the page is loaded.
  */
 
 const DISMISS = 110; // px dragged down that closes the sheet
@@ -12,23 +15,32 @@ export function initSheet() {
   const sheet = document.querySelector<HTMLElement>('[data-sheet]');
   if (!sheet) return;
 
-  const close = () => {
+  const go = (path: string) => {
     const from = document.referrer ? new URL(document.referrer) : null;
+    const same = (a: string, b: string) =>
+      a.replace(/(\.html|\/)$/, '') === b.replace(/(\.html|\/)$/, '');
     if (
       from?.origin === location.origin &&
-      from.pathname === '/' &&
+      same(from.pathname, path) &&
       history.length > 1
     )
       history.back();
-    else location.assign('/');
+    else location.assign(path);
   };
+  const close = () => go('/');
 
   document.addEventListener('click', (e) => {
     if (e.defaultPrevented || e.button !== 0) return;
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    if (!(e.target as Element).closest('[data-close]')) return;
-    e.preventDefault();
-    close();
+    const target = e.target as Element;
+    const up = target.closest<HTMLAnchorElement>('a[data-up]');
+    if (up) {
+      e.preventDefault();
+      go(new URL(up.href).pathname);
+    } else if (target.closest('[data-close]')) {
+      e.preventDefault();
+      close();
+    }
   });
 
   document.addEventListener('keydown', (e) => {
