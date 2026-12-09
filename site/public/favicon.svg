@@ -1,16 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <defs>
-    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#f6d77a"/>
-      <stop offset=".5" stop-color="#b88a2b"/>
-      <stop offset="1" stop-color="#f6e3a0"/>
-    </linearGradient>
-    <radialGradient id="card" cx="30%" cy="20%" r="100%">
-      <stop offset="0" stop-color="#4b63ff"/>
-      <stop offset="1" stop-color="#0f1a5c"/>
-    </radialGradient>
-  </defs>
-  <rect width="64" height="64" rx="14" fill="url(#gold)"/>
-  <rect x="4" y="4" width="56" height="56" rx="10" fill="url(#card)"/>
-  <text x="32" y="43" text-anchor="middle" font-family="Arial Narrow, Helvetica, sans-serif" font-size="28" font-weight="700" fill="#ffe9a6">FW</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>
+    .sheet { fill: #f6f7f4; stroke: #1b2420; }
+    .ink { fill: #1b2420; }
+    @media (prefers-color-scheme: dark) {
+      .sheet { fill: #161d1a; stroke: #e3e9e5; }
+      .ink { fill: #e3e9e5; }
+    }
+  </style>
+  <rect class="sheet" x=".9" y=".9" width="30.2" height="30.2" stroke-width="1.8"/>
+  <g class="ink">
+    <path transform="translate(2.097 24) scale(0.02219 -0.02219)" d="M102 0V327H21V444L165 438V457Q127 464 102.5 482.5Q78 501 67 526Q56 551 56 580Q56 624 79 655.5Q102 687 144 704Q186 721 242 721Q291 721 331 709.5Q371 698 395 681L386 536Q361 553 329.5 564Q298 575 271 575Q243 575 224 560.5Q205 546 205 513Q205 487 216.5 474Q228 461 245 456.5Q262 452 279 452H395V327H259V0Z"/>
+    <path transform="translate(10.153 24) scale(0.02219 -0.02219)" d="M140 0 12 528H180L245 126H265L346 528H537L621 126H642L704 528H869L741 0H519L446 398H427L359 0Z"/>
+  </g>
 </svg>
