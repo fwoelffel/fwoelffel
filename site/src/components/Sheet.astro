@@ -1,0 +1,106 @@
+---
+/**
+ * The datasheet's frame: a ruled sheet on graph paper (src/styles/
+ * landing.css) with its title block along the top (FW mark, host, a
+ * reference cell, the build's revision). The page's own rows go in the slot,
+ * under the title block: the sheet is a grid of auto, 1fr, auto rows.
+ * Used by the home page (Landing.astro) and the 404 page.
+ */
+import '../styles/landing.css';
+import { identity } from '../config';
+import { markBox, markPath } from './mark';
+
+interface Props {
+  /** `main` on its own page; a plain `div` behind the cards' sheet. */
+  as?: 'main' | 'div';
+  /** The title block's reference cell (hidden on narrow screens). */
+  reference: string;
+}
+
+const { as: Tag = 'main', reference } = Astro.props;
+const markViewBox = `${markBox.x} ${markBox.y} ${markBox.width} ${markBox.height}`;
+---
+
+<Tag class='sheet'>
+  <header class='bar'>
+    <span class='logo' aria-hidden='true'>
+      <svg viewBox={markViewBox}>
+        <path d={markPath}></path>
+      </svg>
+    </span>
+    <span>{identity.host}</span>
+    <span class='ref'>{reference}</span>
+    <span class='rev'>Rév. {__REVISION__}</span>
+  </header>
+  <slot />
+</Tag>
+
+<style>
+  .sheet {
+    --m: clamp(0.75rem, 2.2vw, 2rem);
+    --pad: clamp(1rem, 1.8vw, 1.625rem);
+    --rule: 1.5px solid var(--ink);
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    min-height: calc(100dvh - 2 * var(--m));
+    margin: max(var(--m), env(safe-area-inset-top))
+      max(var(--m), env(safe-area-inset-right))
+      max(var(--m), env(safe-area-inset-bottom))
+      max(var(--m), env(safe-area-inset-left));
+    border: var(--rule);
+    background: var(--sheet);
+    /* Pushed back under the cards' sheet on /cartes (page transitions). */
+    view-transition-name: landing;
+  }
+
+  /* Title block: the strip along the top of the sheet. */
+  .bar {
+    --bar-h: 3.5rem;
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
+    border-bottom: var(--rule);
+    font: 400 0.875rem/1.2 var(--mono);
+  }
+
+  .bar > span {
+    display: flex;
+    white-space: nowrap;
+    align-items: center;
+    min-height: var(--bar-h);
+    padding: 0 var(--pad);
+    border-right: var(--rule);
+  }
+
+  /* The maker's mark, in the title block's first cell. */
+  .bar .logo {
+    justify-content: center;
+    width: var(--bar-h);
+    padding: 0;
+  }
+
+  .logo svg {
+    height: 46%;
+    fill: currentColor;
+  }
+
+  .bar .rev {
+    border-right: 0;
+  }
+
+  @media (max-width: 30rem) {
+    .bar {
+      grid-template-columns: auto 1fr auto;
+      font-size: 0.75rem;
+    }
+
+    .bar .ref {
+      display: none;
+    }
+  }
+
+  @media (max-height: 44rem) {
+    .bar {
+      --bar-h: 2.75rem;
+    }
+  }
+</style>

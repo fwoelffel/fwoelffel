@@ -1,66 +1,254 @@
 ---
-import '../styles/deck.css';
+/**
+ * Not found: a datasheet like the home page's, whose drawing is missing.
+ * The mark stands in phantom line, its dimensions unknown.
+ */
 import Base from '../layouts/Base.astro';
+import Sheet from '../components/Sheet.astro';
 import { identity } from '../config';
-import { deckTheme } from '../styles/theme-colors';
+import { markPath } from '../components/mark';
+import { landingTheme } from '../styles/theme-colors';
 ---
 
 <Base
   title={`Page introuvable · ${identity.fullName}`}
   description='Cette page n’existe pas.'
   noindex
-  themeColor={deckTheme}>
-  <div class='deck-world page'>
-    <div class='glow' aria-hidden='true'></div>
-    <main>
-      <p class='code'>404</p>
-      <h1>Cette carte n’est pas dans le paquet.</h1>
-      <a href='/'>Retour à l’accueil</a>
-    </main>
-  </div>
+  themeColor={landingTheme}
+  preload={{ body: [300, 800] }}>
+  <Sheet reference='Err. 404'>
+    <div class='title'>
+      <div class='measure'>
+        <h1>
+          <span class='first'>Erreur</span>
+          <span class='last'>404</span>
+        </h1>
+        <p class='dim'>
+          <span>Cette page n’existe pas</span>
+        </p>
+      </div>
+      <div class='drawing' aria-hidden='true'>
+        <div class='plate'>
+          <svg viewBox='4 14 266 232'>
+            <path class='axis' d='M128 24V224'></path>
+            <path
+              class='ext'
+              d='M216 44H252M216 212H252M46 218V242M210 218V242'></path>
+            <path
+              class='cote'
+              d='M244 44V110M244 146V212M46 234H110M146 234H210'></path>
+            <path class='phantom' d={markPath}></path>
+          </svg>
+          <span class='label height' style='--x: 244; --y: 128'>
+            ?
+          </span>
+          <span class='label' style='--x: 128; --y: 238'>
+            ?
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <a class='home' href='/'>
+      <span class='k'>Retour à</span>
+      <span class='name'>
+        <span class='arrow' aria-hidden='true'>
+          ←
+        </span>{' '}
+        Accueil
+      </span>
+    </a>
+  </Sheet>
 </Base>
 
 <style>
-  .page {
-    min-height: 100dvh;
+  .k {
+    display: block;
+    font: 400 0.8125rem/1.2 var(--mono);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--mute);
+  }
+
+  /* The error, measured by a dimension line carrying the message. */
+  .title {
     display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--pad);
+    padding: clamp(1.25rem, 4dvh, 2.5rem) var(--pad);
   }
 
-  main {
-    position: relative;
-    min-height: 100%;
-    display: grid;
-    place-content: center;
-    gap: 1rem;
-    padding: 1.5rem;
-    text-align: center;
-  }
-
-  .code {
-    margin: 0;
-    font: 700 clamp(5rem, 28vw, 10rem) / 0.9 var(--display);
-    background: linear-gradient(#b8860b, #7a5a12);
-    background-clip: text;
-    color: transparent;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    .code {
-      background: linear-gradient(#fff3c2, #e9b93f);
-    }
+  .measure {
+    width: fit-content;
   }
 
   h1 {
     margin: 0;
-    font: 600 clamp(1.1rem, 4vw, 1.5rem) var(--body);
+    font-size: clamp(3rem, min((100vw - 5rem) / 4.1, 23dvh), 15rem);
+    line-height: 0.86;
+    letter-spacing: -0.045em;
   }
 
-  a {
-    justify-self: center;
-    padding: 0.6rem 1.2rem;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    color: inherit;
+  h1 span {
+    display: block;
+  }
+
+  .first {
+    font-weight: 300;
+  }
+
+  .last {
+    font-weight: 800;
+  }
+
+  .dim {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: clamp(1rem, 3dvh, 1.75rem) 0 0;
+    padding: 0.15rem 0;
+    border-inline: var(--rule);
+    font-size: clamp(1.0625rem, 1.5vw, 1.375rem);
+    white-space: nowrap;
+  }
+
+  .dim::before,
+  .dim::after {
+    content: '';
+    flex: 1;
+    min-width: 1rem;
+    border-top: 1px solid var(--mute);
+  }
+
+  /* The missing part: the mark in phantom line, sized "?". Laid out like
+     the home page's drawing (viewBox 266 × 232 units, --u = one unit). */
+  .drawing {
+    container-type: size;
+    position: relative;
+    align-self: stretch;
+  }
+
+  .plate {
+    --u: min(100cqw / 266, 100cqh / 232);
+    position: absolute;
+    inset: 0;
+    width: calc(266 * var(--u));
+    height: calc(232 * var(--u));
+    margin: auto;
+  }
+
+  .plate svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  @container (max-width: 18.5rem) or (max-height: 16rem) {
+    .plate {
+      display: none;
+    }
+  }
+
+  .drawing path {
+    fill: none;
+    stroke: var(--mute);
+    stroke-width: 1px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .drawing .ext,
+  .drawing .axis {
+    stroke: var(--grid);
+  }
+
+  .drawing .axis {
+    stroke-dasharray: 14 3 2 3;
+  }
+
+  .drawing .phantom {
+    stroke: var(--accent);
+    stroke-width: 1.5px;
+    stroke-dasharray: 16 4 3 4 3 4;
+  }
+
+  .label {
+    position: absolute;
+    left: calc((var(--x) - 4) * var(--u));
+    top: calc((var(--y) - 14) * var(--u));
+    translate: -50% -50%;
+    font: 400 calc(12 * var(--u)) / 1 var(--mono);
+    color: var(--accent);
+  }
+
+  .height {
+    rotate: -90deg;
+  }
+
+  /* The way out, along the bottom. */
+  .home {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: clamp(5.5rem, 20dvh, 11rem);
+    padding: var(--pad);
+    border-top: var(--rule);
+    background: var(--inv);
+    color: var(--inv-ink);
     text-decoration: none;
+  }
+
+  .home:focus-visible {
+    outline-offset: -5px;
+  }
+
+  .home .k {
+    color: var(--inv-mute);
+  }
+
+  .name {
+    font-size: clamp(1.375rem, 2.8vw, 2.5rem);
+    white-space: nowrap;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  .arrow {
+    display: inline-block;
+    transition: translate 0.2s;
+  }
+
+  .home:hover .arrow {
+    translate: -0.25em 0;
+  }
+
+  @media (max-height: 44rem) {
+    .title {
+      padding-block: 0.75rem;
+    }
+
+    .dim {
+      margin-top: 0.75rem;
+    }
+
+    .home {
+      min-height: 0;
+      padding-block: 0.875rem;
+    }
+  }
+
+  @media (max-height: 30rem) {
+    h1 {
+      font-size: clamp(2.5rem, min((100vw - 5rem) / 4.1, 17dvh), 15rem);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .arrow {
+      transition: none;
+    }
   }
 </style>

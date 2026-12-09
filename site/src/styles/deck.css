@@ -1,6 +1,6 @@
 /* The cards' world: palette and night sky behind the deck. Scoped to a
-   .deck-world box (the sheet on /cartes, the whole 404 page), so it never
-   leaks into the datasheet drawn behind the sheet. */
+   .deck-world box (the sheet on /cartes), so it never leaks into the
+   datasheet drawn behind the sheet. */
 .deck-world {
   --s1: #e9ecff;
   --s2: #c3c9ea;
