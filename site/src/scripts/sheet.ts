@@ -1,11 +1,15 @@
 /**
  * The appendix sheets laid over the home page (/appendices and the
- * appendices under it): Escape, a click on the dimmed home page and, on touch
- * screens, dragging the sheet's top band down all close it, as does a back
+ * appendices under it): a click on the dimmed home page and, on touch
+ * screens, dragging the sheet's top band down both close it, as does a back
  * link marked `data-close`. A back link marked `data-up` goes up one level
  * instead (an appendix → the appendices' index). Either way, the browser's
  * history is reused when the visitor came from that page, so the browser's
  * back button and ours agree; otherwise the page is loaded.
+ *
+ * Escape goes up one level too, where the back arrow leads (an appendix → the
+ * index → home), and always loads that page, whatever the history holds, so
+ * every press does the same thing.
  */
 
 const DISMISS = 110; // px dragged down that closes the sheet
@@ -43,8 +47,11 @@ export function initSheet() {
     }
   });
 
+  const up = sheet.querySelector<HTMLAnchorElement>('a.back');
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !e.defaultPrevented) close();
+    if (e.key !== 'Escape' || e.defaultPrevented || !up) return;
+    e.preventDefault(); // else the browser may stop the load a press started
+    if (!e.repeat) location.assign(up.href);
   });
 
   // Drag to close, from the top band only (never from the card).
