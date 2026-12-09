@@ -83,7 +83,7 @@ const arc = (r: number) =>
     <a class='cell annex' href='/appendices'>
       <span class='minis' aria-hidden='true'>
         <span class='mini-b'>
-          <svg viewBox='40 36 184 184'>
+          <svg viewBox='0 0 256 256'>
             <path class='crescent' d={mcCrescent}></path>
             <path class='disc' d={mcDisc} fill-rule='evenodd'></path>
           </svg>
@@ -439,8 +439,10 @@ const arc = (r: number) =>
       translate 0.3s;
   }
 
+  /* The symbol's whole 256-unit grid across the tile, as in the app icon:
+     the disc behind reaches the grid's top right corner. */
   .mini-b svg {
-    width: 80%;
+    width: 100%;
   }
 
   .mini-b .crescent {

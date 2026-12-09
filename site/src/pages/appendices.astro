@@ -38,7 +38,7 @@ const kind = (letter: string, text: string) =>
               </span>
               <span class={`plate plate-${annex.letter}`} aria-hidden='true'>
                 {annex.letter === 'B' && (
-                  <svg viewBox='40 36 184 184'>
+                  <svg viewBox='0 0 256 256'>
                     <path class='crescent' d={mcCrescent} />
                     <path class='disc' d={mcDisc} fill-rule='evenodd' />
                   </svg>
@@ -185,8 +185,10 @@ const kind = (letter: string, text: string) =>
     rotate: 5deg;
   }
 
+  /* The symbol's whole 256-unit grid across the tile, as in the app icon:
+     the disc behind reaches the grid's top right corner. */
   .plate-B svg {
-    width: 78%;
+    width: 100%;
   }
 
   .plate-B .crescent {
