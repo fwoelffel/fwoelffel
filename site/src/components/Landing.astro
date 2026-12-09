@@ -6,6 +6,7 @@
  */
 import '../styles/landing.css';
 import { identity, links } from '../config';
+import { markBox, markPath } from './mark';
 
 interface Props {
   /** `main` on the home page; a plain `div` behind the cards' sheet. */
@@ -19,10 +20,21 @@ const cardCount = Object.keys(
   import.meta.glob('../variants/*/index.ts'),
 ).length;
 const ref = `${identity.initials}-${new Date().getFullYear()}`;
+const markViewBox = `${markBox.x} ${markBox.y} ${markBox.width} ${markBox.height}`;
+// The drawing's angle mark: where the W's left diagonal meets the baseline.
+const foot = { x: 62.21, y: 212 };
+const angle = (38.66 * Math.PI) / 180;
+const arc = (r: number) =>
+  `M${foot.x + r} ${foot.y}A${r} ${r} 0 0 0 ${(foot.x + r * Math.cos(angle)).toFixed(2)} ${(foot.y - r * Math.sin(angle)).toFixed(2)}`;
 ---
 
 <Tag class='sheet'>
   <header class='bar'>
+    <span class='logo' aria-hidden='true'>
+      <svg viewBox={markViewBox}>
+        <path d={markPath}></path>
+      </svg>
+    </span>
     <span>{identity.host}</span>
     <span class='ref'>Réf. {ref}</span>
     <span class='rev'>Rév. {__REVISION__}</span>
@@ -37,6 +49,33 @@ const ref = `${identity.initials}-${new Date().getFullYear()}`;
       <p class='dim'>
         <span>{identity.role}</span>
       </p>
+    </div>
+    <div class='drawing' aria-hidden='true'>
+      <svg viewBox='4 14 266 232'>
+        <path class='axis' d='M128 24V224'></path>
+        <path
+          class='ext'
+          d='M216 44H252M216 212H252M46 218V242M210 218V242'></path>
+        <path
+          class='cote'
+          d='M244 44V110M244 146V212M46 234H110M146 234H210'></path>
+        <path class='ink' d={markPath}></path>
+        <path class='cote' d='M47.76 45.76L30 28H14'></path>
+        <path class='accent-line' d={`M${foot.x} ${foot.y}H104`}></path>
+        <path class='accent-line' d={arc(30)}></path>
+        <text x='244' y='128' transform='rotate(-90 244 128)'>
+          168
+        </text>
+        <text x='128' y='238'>
+          164
+        </text>
+        <text class='start' x='14' y='24'>
+          R6
+        </text>
+        <text class='start accent' x='96' y='208'>
+          39°
+        </text>
+      </svg>
     </div>
   </div>
 
@@ -100,8 +139,9 @@ const ref = `${identity.initials}-${new Date().getFullYear()}`;
 
   /* Title block: the strip along the top of the sheet. */
   .bar {
+    --bar-h: 3.5rem;
     display: grid;
-    grid-template-columns: 1fr auto auto;
+    grid-template-columns: auto 1fr auto auto;
     border-bottom: var(--rule);
     font: 400 0.875rem/1.2 var(--mono);
   }
@@ -110,9 +150,21 @@ const ref = `${identity.initials}-${new Date().getFullYear()}`;
     display: flex;
     white-space: nowrap;
     align-items: center;
-    min-height: 3.5rem;
+    min-height: var(--bar-h);
     padding: 0 var(--pad);
     border-right: var(--rule);
+  }
+
+  /* The maker's mark, in the title block's first cell. */
+  .bar .logo {
+    justify-content: center;
+    width: var(--bar-h);
+    padding: 0;
+  }
+
+  .logo svg {
+    height: 46%;
+    fill: currentColor;
   }
 
   .bar .rev {
@@ -121,13 +173,81 @@ const ref = `${identity.initials}-${new Date().getFullYear()}`;
 
   /* The name, measured by a dimension line carrying the role. */
   .title {
-    display: flex;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
+    gap: var(--pad);
     padding: clamp(1.25rem, 4dvh, 2.5rem) var(--pad);
   }
 
   .measure {
     width: fit-content;
+  }
+
+  /* The mark drawn as the sheet's part, in outline, with its real
+     dimensions (in grid units). Shown only where the name leaves it room
+     and its labels stay legible (11 px and up). */
+  .drawing {
+    container-type: size;
+    position: relative;
+    align-self: stretch;
+  }
+
+  .drawing svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  @container (max-width: 18.5rem) or (max-height: 16rem) {
+    .drawing svg {
+      display: none;
+    }
+  }
+
+  .drawing path {
+    fill: none;
+    stroke: var(--mute);
+    stroke-width: 1px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .drawing .ext {
+    stroke: var(--grid);
+  }
+
+  .drawing .axis {
+    stroke-dasharray: 14 3 2 3;
+    stroke: var(--grid);
+  }
+
+  .drawing .ink {
+    stroke: var(--ink);
+    stroke-width: 1.5px;
+  }
+
+  .drawing .accent-line {
+    stroke: var(--accent);
+    stroke-width: 1.5px;
+  }
+
+  .drawing text {
+    font: 400 10px var(--mono);
+    letter-spacing: 0.04em;
+    fill: var(--mute);
+    text-anchor: middle;
+    dominant-baseline: middle;
+  }
+
+  .drawing .start {
+    text-anchor: start;
+    dominant-baseline: auto;
+  }
+
+  .drawing .accent {
+    fill: var(--accent);
   }
 
   h1 {
@@ -300,7 +420,7 @@ const ref = `${identity.initials}-${new Date().getFullYear()}`;
 
   @media (max-width: 30rem) {
     .bar {
-      grid-template-columns: 1fr auto;
+      grid-template-columns: auto 1fr auto;
       font-size: 0.75rem;
     }
 
@@ -312,8 +432,8 @@ const ref = `${identity.initials}-${new Date().getFullYear()}`;
   /* Short screens (small phones, landscape): tighter rhythm so the whole
      sheet fits without scrolling. */
   @media (max-height: 44rem) {
-    .bar > span {
-      min-height: 2.75rem;
+    .bar {
+      --bar-h: 2.75rem;
     }
 
     .title {

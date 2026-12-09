@@ -20,6 +20,7 @@ This repository is named after the GitHub username, so it is also the **GitHub p
 - The whole sheet fits one screen without scrolling on every viewport listed under Card rules (it sizes from `100dvh`; tighter rhythm under 44rem and 30rem of height). Links are whole table cells, well over 44 px.
 - Content comes only from `src/config.ts`; never add claims (bio, employer, metrics) that are not there. The card count is read from the variant folders without loading them. The title bar shows the build's revision (« Rév. » + short commit hash, `__REVISION__` defined in `astro.config.mjs`), so the deployed build can be identified.
 - One palette per scheme (light and dark, `prefers-color-scheme`), one accent colour. Light and bold weights of Bricolage Grotesque, system monospace for labels.
+- The FW mark (`src/components/mark.ts`, one path on a 256-unit grid) sits in the title block's first cell, and, where the name leaves room, is drawn in outline as the sheet's part with its real dimensions. The drawing hides below the size where its labels stay at 11 px or more (container query). `public/favicon.svg` carries a heavier cut of the same mark.
 - No JavaScript beyond the hash forward; hover effects are CSS only and switch off with `prefers-reduced-motion`.
 
 ## Sheet rules
