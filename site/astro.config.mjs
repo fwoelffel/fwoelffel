@@ -5,5 +5,7 @@ import { identity } from './src/config.ts';
 export default defineConfig({
   site: identity.url,
   scopedStyleStrategy: 'class',
-  build: { inlineStylesheets: 'always' },
+  // cartes.html, which GitHub Pages serves at /cartes without a redirect.
+  build: { inlineStylesheets: 'always', format: 'file' },
+  trailingSlash: 'never',
 });

@@ -11,7 +11,11 @@ interface Props {
 }
 
 const { title, description, noindex = false, themeColor } = Astro.props;
-const canonical = new URL(Astro.url.pathname, Astro.site).href;
+// Pages build to .html files (astro.config) but are served without the suffix.
+const canonical = new URL(
+  Astro.url.pathname.replace(/(index)?\.html$/, ''),
+  Astro.site,
+).href;
 ---
 
 <!doctype html>
