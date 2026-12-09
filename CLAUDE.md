@@ -1,9 +1,10 @@
 # Conventions
 
-Personal homepage of Frédéric Woelffel, served at https://fwoelffel.me. Its job is to own the domain and point visitors (recruiters and tech leads first, see `PRODUCT.md`) to his profiles (GitHub, LinkedIn, more later). Two pages:
+Personal homepage of Frédéric Woelffel, served at https://fwoelffel.me. Its job is to own the domain and point visitors (recruiters and tech leads first, see `PRODUCT.md`) to his profiles (GitHub, LinkedIn, more later). Two pages, plus the 404:
 
 - `/` (`src/pages/index.astro`): the landing, a one-screen engineer's datasheet (`src/components/Landing.astro`: name, role, stack, city, profile links) in plain HTML and CSS, styled by `src/styles/landing.css`. Its "Annexe A" cell opens the cards. Its only script forwards old card links (`/#id`) to `/cartes#id`.
-- `/cartes` (`src/pages/cartes.astro`): the interactive holographic trading card, available in several styles (variants) the visitor can switch between, shown in a sheet laid over the datasheet (drawn inert and dimmed behind it). The URL is the state: a shared `/cartes` or `/cartes#id` link opens straight onto the sheet, with or without JavaScript. Each visit starts on a random card. The sheet is styled by `src/styles/deck.css`, scoped to `.deck-world` (the 404 page uses it too).
+- `/cartes` (`src/pages/cartes.astro`): the interactive holographic trading card, available in several styles (variants) the visitor can switch between, shown in a sheet laid over the datasheet (drawn inert and dimmed behind it). The URL is the state: a shared `/cartes` or `/cartes#id` link opens straight onto the sheet, with or without JavaScript. Each visit starts on a random card. The sheet is styled by `src/styles/deck.css`, scoped to `.deck-world`.
+- `404` (`src/pages/404.astro`): a datasheet like the landing (same frame and title block, `src/components/Sheet.astro`), whose drawing is the mark in phantom line with unknown dimensions; its one cell leads home.
 
 ## Repository layout
 

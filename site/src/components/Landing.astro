@@ -4,23 +4,22 @@
  * one screen, with the holographic cards one click away as "appendix A".
  * Rendered by `/` and, inert behind the cards' sheet, by `/cartes`.
  */
-import '../styles/landing.css';
+import Sheet from './Sheet.astro';
 import { identity, links } from '../config';
-import { markBox, markPath } from './mark';
+import { markPath } from './mark';
 
 interface Props {
   /** `main` on the home page; a plain `div` behind the cards' sheet. */
   as?: 'main' | 'div';
 }
 
-const { as: Tag = 'main' } = Astro.props;
+const { as = 'main' } = Astro.props;
 
 // Counted without loading the variants (their components stay off this page).
 const cardCount = Object.keys(
   import.meta.glob('../variants/*/index.ts'),
 ).length;
 const ref = `${identity.initials}-${new Date().getFullYear()}`;
-const markViewBox = `${markBox.x} ${markBox.y} ${markBox.width} ${markBox.height}`;
 // The drawing's angle mark: where the W's left diagonal meets the baseline.
 const foot = { x: 62.21, y: 212 };
 const angle = (38.66 * Math.PI) / 180;
@@ -28,18 +27,7 @@ const arc = (r: number) =>
   `M${foot.x + r} ${foot.y}A${r} ${r} 0 0 0 ${(foot.x + r * Math.cos(angle)).toFixed(2)} ${(foot.y - r * Math.sin(angle)).toFixed(2)}`;
 ---
 
-<Tag class='sheet'>
-  <header class='bar'>
-    <span class='logo' aria-hidden='true'>
-      <svg viewBox={markViewBox}>
-        <path d={markPath}></path>
-      </svg>
-    </span>
-    <span>{identity.host}</span>
-    <span class='ref'>Réf. {ref}</span>
-    <span class='rev'>Rév. {__REVISION__}</span>
-  </header>
-
+<Sheet as={as} reference={`Réf. ${ref}`}>
   <div class='title'>
     <div class='measure'>
       <h1>
@@ -105,66 +93,15 @@ const arc = (r: number) =>
       </span>
     </a>
   </div>
-</Tag>
+</Sheet>
 
 <style>
-  .sheet {
-    --m: clamp(0.75rem, 2.2vw, 2rem);
-    --pad: clamp(1rem, 1.8vw, 1.625rem);
-    --rule: 1.5px solid var(--ink);
-    display: grid;
-    grid-template-rows: auto 1fr auto;
-    min-height: calc(100dvh - 2 * var(--m));
-    margin: max(var(--m), env(safe-area-inset-top))
-      max(var(--m), env(safe-area-inset-right))
-      max(var(--m), env(safe-area-inset-bottom))
-      max(var(--m), env(safe-area-inset-left));
-    border: var(--rule);
-    background: var(--sheet);
-    /* Pushed back under the cards' sheet on /cartes (page transitions). */
-    view-transition-name: landing;
-  }
-
   .k {
     display: block;
     font: 400 0.8125rem/1.2 var(--mono);
     letter-spacing: 0.04em;
     text-transform: uppercase;
     color: var(--mute);
-  }
-
-  /* Title block: the strip along the top of the sheet. */
-  .bar {
-    --bar-h: 3.5rem;
-    display: grid;
-    grid-template-columns: auto 1fr auto auto;
-    border-bottom: var(--rule);
-    font: 400 0.875rem/1.2 var(--mono);
-  }
-
-  .bar > span {
-    display: flex;
-    white-space: nowrap;
-    align-items: center;
-    min-height: var(--bar-h);
-    padding: 0 var(--pad);
-    border-right: var(--rule);
-  }
-
-  /* The maker's mark, in the title block's first cell. */
-  .bar .logo {
-    justify-content: center;
-    width: var(--bar-h);
-    padding: 0;
-  }
-
-  .logo svg {
-    height: 46%;
-    fill: currentColor;
-  }
-
-  .bar .rev {
-    border-right: 0;
   }
 
   /* The name, measured by a dimension line carrying the role. */
@@ -469,24 +406,9 @@ const arc = (r: number) =>
     translate: 1.5rem 0;
   }
 
-  @media (max-width: 30rem) {
-    .bar {
-      grid-template-columns: auto 1fr auto;
-      font-size: 0.75rem;
-    }
-
-    .bar .ref {
-      display: none;
-    }
-  }
-
   /* Short screens (small phones, landscape): tighter rhythm so the whole
      sheet fits without scrolling. */
   @media (max-height: 44rem) {
-    .bar {
-      --bar-h: 2.75rem;
-    }
-
     .title {
       padding-block: 0.75rem;
     }
