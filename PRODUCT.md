@@ -12,7 +12,7 @@ Recruiters and tech leads who land on fwoelffel.me (from a CV, a LinkedIn messag
 
 ## Product Purpose
 
-Own the domain and point visitors to Frédéric's profiles. Success: a recruiter identifies the role and stack at a glance and clicks through to LinkedIn or GitHub. Side work hangs off the landing as appendices (`/appendices`), each one click further: A, the holographic trading cards (7 variants), a playful extra; B, ManyClaudes, a shipped open-source macOS app, proof of work outside the main stack.
+Own the domain and point visitors to Frédéric's profiles. Success: a recruiter identifies the role and stack at a glance and clicks through to LinkedIn or GitHub. Side work hangs off the landing as appendices (`/appendices`), each one click further: A, the holographic trading cards (7 variants), a playful extra; B, ManyClaudes, a shipped open-source macOS app, proof of work outside the main stack; C, an astronomical clock of Strasbourg with the cathedral's green ray, a front-end drawing computed in the browser.
 
 ## Positioning
 

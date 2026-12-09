@@ -95,4 +95,12 @@ export const annexes: Annex[] = [
     summary: 'Run several Claude Desktop accounts side by side on your Mac.',
     href: '/appendices/manyclaudes',
   },
+  {
+    letter: 'C',
+    title: 'Sky clock',
+    kind: 'Astronomical clock · Strasbourg',
+    summary:
+      'The Sun and the Moon over Strasbourg, and the cathedral’s lost green ray.',
+    href: '/appendices/clock',
+  },
 ];
