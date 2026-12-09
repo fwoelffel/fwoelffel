@@ -4,7 +4,7 @@
  * screens, dragging the sheet's top band down both close it, as does a back
  * link marked `data-close`. A back link marked `data-up` goes up one level
  * instead (an appendix → the appendices' index). Either way, the browser's
- * history is reused when the visitor came from that page, so the browser's
+ * history is reused when that page is just behind in it, so the browser's
  * back button and ours agree; otherwise the page is loaded.
  *
  * Escape goes up one level too, where the back arrow leads (an appendix → the
@@ -19,15 +19,25 @@ export function initSheet() {
   const sheet = document.querySelector<HTMLElement>('[data-sheet]');
   if (!sheet) return;
 
+  // The page just behind in this tab's history, if known: the Navigation API
+  // lists it (none when the visitor came back here and nothing is behind);
+  // without it, the referrer is the best guess.
+  const previous = () => {
+    const nav = window.navigation;
+    if (nav?.currentEntry) {
+      const url = nav.entries()[nav.currentEntry.index - 1]?.url;
+      return url ? new URL(url) : null;
+    }
+    return document.referrer && history.length > 1
+      ? new URL(document.referrer)
+      : null;
+  };
+
   const go = (path: string) => {
-    const from = document.referrer ? new URL(document.referrer) : null;
+    const from = previous();
     const same = (a: string, b: string) =>
       a.replace(/(\.html|\/)$/, '') === b.replace(/(\.html|\/)$/, '');
-    if (
-      from?.origin === location.origin &&
-      same(from.pathname, path) &&
-      history.length > 1
-    )
+    if (from?.origin === location.origin && same(from.pathname, path))
       history.back();
     else location.assign(path);
   };
