@@ -35,6 +35,7 @@ jobs:
       - run: npm ci
       - run: npx prettier --check .
       - run: npm run check
+      - run: npm test
       - run: npm run build
       - uses: actions/upload-artifact@v7
         with:

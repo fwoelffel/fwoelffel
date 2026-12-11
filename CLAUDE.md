@@ -102,7 +102,7 @@ Add a folder `src/variants/<id>/`; no other file changes. The registry (`src/var
 - Fonts are self-hosted through `@fontsource` (Latin subsets only), declared in `astro.config.mjs` with Astro's Fonts API (local provider): it adds metric-matched fallback faces so the font swap does not move the layout. Use them through `--body` / `--display`, never by family name. Each page preloads only the weights its first screen shows big (`preload` prop of `Base.astro`). The only third-party request at runtime is the live GitHub avatar (`avatars.githubusercontent.com`, by account id, so avatar changes show up without a deploy); if it fails to load, the `<img>` removes itself and the initials drawn underneath show instead (no local fallback photo). Nothing else: no Google Fonts, no analytics.
 - Icons come from `@phosphor-icons/core`, inlined once at build time as an SVG sprite (`src/components/card/IconSprite.astro`, rendered by the deck); `Icon.astro` references it with `<use>`.
 - The only image file is `public/favicon.svg`. No PNG favicons, no `og.png`, no local photo: link previews (`og:image`) also use the live GitHub avatar.
-- Before committing: `npx prettier --check .`, `npm run check`, `npm run build`. CI runs the same.
+- Before committing: `npx prettier --check .`, `npm run check`, `npm test`, `npm run build`. CI runs the same.
 - Pin exact versions for runtime dependencies.
 
 ## Git
