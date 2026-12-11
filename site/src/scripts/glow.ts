@@ -4,8 +4,8 @@ import { markPath } from '../components/mark';
  * The landing's lit listing: CSS masks it with the mark's outline, which
  * cuts characters on the edge in two. This swaps that mask for one made of
  * whole character cells, every cell that touches the mark, so the edge
- * runs ragged along the text grid. The text only ever moves by whole
- * lines, so the cells stay put: recompute on resize only.
+ * runs ragged along the text grid. The cells stay put on screen while the
+ * text slides under them: recompute on resize only.
  */
 export function initGlow() {
   const drawing = document.querySelector<HTMLElement>('.title .drawing');

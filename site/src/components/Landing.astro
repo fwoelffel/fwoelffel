@@ -41,27 +41,169 @@ const sprinkle = (code: string) => {
   return bits;
 };
 
-// The site's own source as one dense wall (whitespace collapsed): its
-// strings stay strings (accent colour), the code between them becomes
-// [code, twinkle, code, …]. Printed four times: the loop moves by one copy, and three always
-// cover the row, even on a 2560 px screen where a copy is short.
-const listing = [config, sky, dial]
-  .join('\n')
-  .split(/('[^'\n]*'|`[^`\n]*`)/)
-  .map((part, i) => {
-    const flat = part.replace(/\s+/g, ' ');
-    return i % 2 ? flat : sprinkle(flat);
-  });
-// The same text without the twinkles' markup: for the lit copy (its
-// characters never twinkle) and for a still listing.
-const plain = listing.map((part) =>
-  typeof part === 'string' ? part : { code: part.join('') },
+// The site's own source as one dense wall (whitespace collapsed),
+// coloured like an editor would: strings (accent colour), comments
+// (paler), keywords (darker) and the code around them. Code and comments
+// become [text, twinkle, text, …]. Printed four times: the loop moves by
+// one copy, and three always cover the row, even on a 2560 px screen
+// where a copy is short.
+// Strings and keywords are one bit (they never twinkle).
+type Part = {
+  kind: 'string' | 'keyword' | 'code' | 'comment';
+  bits: string[];
+  /** For a string the datasheet shows: the cell it feeds. */
+  source?: string;
+};
+// The datasheet's values, by the cell (or heading) that shows them: when
+// that cell is hovered or focused, its strings light up in the listing,
+// wherever the source holds them.
+const sources = new Map<string, string>();
+const feed = (key: string, values: readonly string[]) =>
+  values.forEach((value) => sources.set(value, key));
+feed('name', [identity.firstName, identity.lastName]);
+feed('role', [identity.role]);
+feed('focus', [identity.focus, ...identity.stack]);
+feed('domains', identity.domains);
+feed('location', [identity.city, identity.country]);
+links.forEach((link, i) =>
+  feed(`link-${i}`, [link.label, link.caption, link.href]),
 );
+const sourceRules = [...new Set(sources.values())]
+  .map(
+    (key) =>
+      `body:has([data-feeds='${key}']:is(:hover, :focus-visible)) .listing [data-source='${key}']`,
+  )
+  .join(',\n');
+const keywords =
+  /\b(as|const|else|export|for|function|if|import|interface|let|new|of|return|type)\b/;
+const flat = (text: string) => text.replace(/\s+/g, ' ');
+const listing: Part[] = [config, sky, dial]
+  .join('\n')
+  .split(/(\/\*[\s\S]*?\*\/|\/\/[^\n]*|'[^'\n]*'|`[^`\n]*`)/)
+  .flatMap((part, i): Part[] => {
+    if (i % 2)
+      return part.startsWith('/')
+        ? [{ kind: 'comment', bits: sprinkle(flat(part)) }]
+        : [
+            {
+              kind: 'string',
+              bits: [flat(part)],
+              source: sources.get(part.slice(1, -1)),
+            },
+          ];
+    return flat(part)
+      .split(keywords)
+      .map((bit, j) =>
+        j % 2
+          ? { kind: 'keyword', bits: [bit] }
+          : { kind: 'code', bits: sprinkle(bit) },
+      );
+  });
 // Copies printed: the loop moves by one copy, and three always cover the
 // row (up to 2560 px wide), so the scrolling listing needs four. The lit
 // copy only shows inside the plate, which is shorter than a copy: three.
 // Still, three cover the row.
 const copies = (n: number) => Array.from({ length: n }, (_, i) => i);
+
+// Every 24 s the listing moves a quarter of a line sideways (wrapping
+// round), so every part of every line comes out from behind the name in
+// turn. Each character changes on its own clock for it: within the 0.9 s
+// before the move it flickers into glyphs that keep changing and goes,
+// and within the 0.9 s after it the new character comes back through
+// them, the cells in a random order. A tile of character
+// cells, each given one of 14 ranks at random, makes the order: one mask
+// image per rank, stacked for a frame; the frames are keyframes, written
+// here (`dissolve`).
+const tile = { cols: 29, rows: 9 };
+const levels = 14;
+const hold = 24; // s per position, as in the CSS (listing-shift: 4 ×)
+const spread = 0.9; // s for every cell to scramble, before and after
+let dice = 7;
+const roll = () => (dice = (dice * 16807) % 2147483647) / 2147483647;
+const ranks = copies(tile.rows).map(() =>
+  copies(tile.cols).map(() => Math.floor(roll() * levels)),
+);
+const rankMask = (rank: number) => {
+  let d = '';
+  ranks.forEach((row, y) => {
+    for (let x = 0; x < tile.cols; x++) {
+      if (row[x] !== rank) continue;
+      let n = 1;
+      while (row[x + n] === rank) n++;
+      d += `M${x},${y}h${n}v1h-${n}z`;
+      x += n - 1;
+    }
+  });
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${tile.cols} ${tile.rows}' preserveAspectRatio='none'><path d='${d}'/></svg>`;
+  return `url("data:image/svg+xml,${svg.replace(/</g, '%3C').replace(/>/g, '%3E').replace(/ /g, '%20')}")`;
+};
+const rankVars = copies(levels)
+  .map((k) => `--rank-${k}: ${rankMask(k)}`)
+  .join('; ');
+// The glyphs: one tile, repeated along the lines, shifted to a new random
+// offset about 18 times a second while cells scramble, so each cell's
+// glyph keeps changing.
+const glyphs = '#$%*+=@^~|/\\<>{}[]';
+const tileGlyphs = copies(tile.rows).map(() =>
+  copies(tile.cols)
+    .map(() => glyphs[Math.floor(roll() * glyphs.length)])
+    .join(''),
+);
+const noise = copies(80)
+  .map((row) => tileGlyphs[row % tile.rows].repeat(26))
+  .join('\n');
+// Some ranks as a stack of masks.
+const stack = (ranks: number[]) =>
+  ranks.length === levels
+    ? 'none'
+    : ranks.length
+      ? ranks.map((k) => `var(--rank-${k})`).join(', ')
+      : 'linear-gradient(transparent 0 0)';
+const pct = (t: number) => `${((t / hold) * 100).toFixed(3)}%`;
+const step = spread / levels;
+// Rank r leaves (r + 1) steps into the 0.9 s before the move and comes
+// back (levels - r) steps after it, so the last to leave is the first
+// back and the text thins and thickens evenly, never all gone but at the
+// move itself. A cell shows glyphs only for a moment (`flash`) after it
+// leaves and before it comes back, or the whole time it is gone when
+// that is shorter: a few cells at once, never a full screen of them.
+const flash = 4 * step;
+const leaves = (r: number) => -spread + (r + 1) * step;
+const returns = (r: number) => (levels - r) * step;
+const ranksAll = copies(levels);
+const frames = copies(2 * levels + 1).map((n) => {
+  const t = -spread + n * step + 1e-6;
+  const gone = (r: number) => t >= leaves(r) && t < returns(r);
+  const text = stack(ranksAll.filter((r) => !gone(r)));
+  const lit = stack(
+    ranksAll.filter(
+      (r) => gone(r) && (t < leaves(r) + flash || t >= returns(r) - flash),
+    ),
+  );
+  const at = n === levels ? ['0%', '100%'] : [pct(t < 0 ? hold + t : t)];
+  return { at, text, lit };
+});
+const keyframes = (pick: (f: (typeof frames)[number]) => string) =>
+  frames
+    .flatMap((f) => f.at.map((at) => `${at} { mask-image: ${pick(f)}; }`))
+    .join(' ');
+// About 18 offsets a second, over the 0.9 s either side of the move.
+const ticks = Math.round(spread * 18);
+let offset = 0;
+const scramble = [
+  ...copies(ticks).map((n) => n / 18),
+  ...copies(ticks + 1).map((n) => hold - spread + n / 18),
+].map((t) => {
+  const was = offset;
+  while (offset === was) offset = Math.floor(roll() * tile.cols);
+  return `${pct(Math.min(t, hold))} { translate: calc(-${offset} * 1ch) 0; }`;
+});
+const dissolve = [
+  `.dissolve, .glyphs, .lit-frame { mask-size: calc(${tile.cols} * 1ch) calc(${tile.rows} * 1lh); }`,
+  `@keyframes listing-dissolve { ${keyframes((f) => f.text)} }`,
+  `@keyframes listing-glyphs { ${keyframes((f) => f.lit)} }`,
+  `@keyframes listing-scramble { ${scramble.join(' ')} }`,
+].join('\n');
 
 // The mark's shape on the drawing's grid, as a mask: the code lights up
 // inside it.
@@ -80,42 +222,62 @@ const arc = (r: number) =>
 <Sheet as={as} reference={`Ref. ${ref}`}>
   <div class:list={['title', { still }]}>
     <div class='measure'>
-      <Name class='fullname'>
+      <Name class='fullname' data-feeds='name'>
         <span class='first'>{identity.firstName}</span>{' '}
         <span class='last'>{identity.lastName}</span>
       </Name>
-      <p class='dim'>
+      <p class='dim' data-feeds='role'>
         <span>{identity.role}</span>
       </p>
     </div>
-    <div class='drawing' aria-hidden='true'>
-      <div class='listing' style={`--copies: ${still ? 3 : 4}`}>
-        {copies(still ? 3 : 4).map(() => (
-          <p>
-            {still
-              ? plain.map((part) =>
-                  typeof part === 'string' ? <span>{part}</span> : part.code,
-                )
-              : listing.map((part) =>
-                  typeof part === 'string' ? (
-                    <span>{part}</span>
-                  ) : (
-                    part.map((bit, j) => (j % 2 ? <i>{bit}</i> : bit))
-                  ),
-                )}
-          </p>
-        ))}
+    <div class='drawing' aria-hidden='true' style={rankVars}>
+      <div class='scroll'>
+        {/* Before the text, so the page's compression still finds the lit
+            copy's text in the listing just above it. */}
+        {!still && (
+          <div class='glyphs'>
+            <p>{noise}</p>
+          </div>
+        )}
+        <div class='dissolve'>
+          <div class='listing' style={`--copies: ${still ? 3 : 4}`}>
+            {copies(still ? 3 : 4).map(() => (
+              <p>
+                {listing.map((part) => {
+                  if (part.kind === 'string')
+                    return <span data-source={part.source}>{part.bits}</span>;
+                  if (part.kind === 'keyword') return <b>{part.bits}</b>;
+                  // Still, no twinkles: the plain text.
+                  const text = still
+                    ? part.bits.join('')
+                    : part.bits.map((bit, j) => (j % 2 ? <i>{bit}</i> : bit));
+                  return part.kind === 'comment' ? <em>{text}</em> : text;
+                })}
+              </p>
+            ))}
+          </div>
+        </div>
       </div>
       <div class='plate'>
         <div class='glow' style={markMask}>
-          <div class='listing lit' style='--copies: 3'>
-            {copies(3).map(() => (
-              <p>
-                {plain.map((part) =>
-                  typeof part === 'string' ? <span>{part}</span> : part.code,
-                )}
-              </p>
-            ))}
+          <div class='lit-frame'>
+            <div class='listing lit' style='--copies: 3'>
+              {copies(3).map(() => (
+                <p>
+                  {listing.map((part) =>
+                    part.kind === 'string' ? (
+                      <span data-source={part.source}>{part.bits}</span>
+                    ) : part.kind === 'keyword' ? (
+                      <b>{part.bits}</b>
+                    ) : part.kind === 'comment' ? (
+                      <em>{part.bits.join('')}</em>
+                    ) : (
+                      part.bits.join('')
+                    ),
+                  )}
+                </p>
+              ))}
+            </div>
           </div>
         </div>
         <svg viewBox='4 14 266 232'>
@@ -143,17 +305,17 @@ const arc = (r: number) =>
 
   <div class='table'>
     <dl class='cell specs'>
-      <div>
+      <div data-feeds='focus'>
         <dt class='k'>Focus</dt>
         <dd>
           {identity.focus} · {identity.stack.join(', ')}
         </dd>
       </div>
-      <div>
+      <div data-feeds='domains'>
         <dt class='k'>Domains</dt>
         <dd>{identity.domains.join(' · ')}</dd>
       </div>
-      <div>
+      <div data-feeds='location'>
         <dt class='k'>Location</dt>
         <dd>
           {identity.city}, {identity.country}
@@ -161,8 +323,13 @@ const arc = (r: number) =>
         </dd>
       </div>
     </dl>
-    {links.map((link) => (
-      <a class='cell link' href={link.href} target='_blank' rel='me'>
+    {links.map((link, i) => (
+      <a
+        class='cell link'
+        href={link.href}
+        target='_blank'
+        rel='me'
+        data-feeds={`link-${i}`}>
         <span class='k'>{link.caption}</span>{' '}
         <span class='name'>{link.label}</span>
         <span class='sr-only'> (new tab)</span>
@@ -198,6 +365,15 @@ const arc = (r: number) =>
       </span>
     </a>
   </div>
+  {/* Hovering or focusing a cell lights its values in the listing, like a
+      search's matches: one rule per cell, written from `sources`. Not
+      behind a sheet, where the datasheet is inert. */}
+  {!still && (
+    <style
+      is:inline
+      set:html={`${sourceRules} { color: var(--accent); background: color-mix(in srgb, var(--accent) 22%, transparent); }\n${dissolve}`}
+    />
+  )}
   {/* After the links in the DOM (keyboard order), drawn in the title row's
       top right corner. */}
   {!still && (
@@ -252,35 +428,100 @@ const arc = (r: number) =>
     overflow: hidden;
   }
 
+  /* The listing's frame, which stays put while the text scrolls inside
+     it: from above the row (its padding) to the sheet's edge, reaching
+     well left of the drawing (the title clips it to its own box). At least
+     180 characters wide whatever the screen, so a copy runs about 44
+     lines and phones scroll as slowly as a laptop. */
+  .scroll,
+  .lit-frame,
   .listing {
-    position: absolute;
-    /* From above the row (its padding) to the sheet's edge, reaching well
-       left of the drawing: the title clips it to its own box. At least
-       180 characters wide whatever the screen, so a copy runs about 44
-       lines and phones scroll as slowly as a laptop. */
     --listing-w: max(180em, 100vw + 100cqw + var(--pad));
+    position: absolute;
     top: -2.5rem;
     left: calc(100cqw + var(--pad) - var(--listing-w));
     width: var(--listing-w);
-    z-index: -1;
-    word-break: break-all;
     font: 400 0.75rem/1.6 var(--mono);
-    --code: color-mix(in srgb, var(--mute) 24%, var(--sheet));
+  }
+
+  /* Its masks: gone at the left edge, faint behind the name, full on the
+     right. The text is drawn stronger than it shows (the --code colours
+     below) and masked down to faint. */
+  .scroll {
+    height: calc(100cqh + 5rem);
+    z-index: -1;
+    pointer-events: none;
+    mask:
+      linear-gradient(to left, #000, rgb(0 0 0 / 0.2) 60vw, transparent 95vw),
+      linear-gradient(rgb(0 0 0 / 0.55) 0 0);
+    mask-composite: intersect;
+  }
+
+  .listing {
+    word-break: break-all;
+    --code: color-mix(in srgb, var(--mute) 44%, var(--sheet));
     color: var(--code);
-    /* Gone at the left edge, faint behind the name, full on the right. */
-    mask-image: linear-gradient(
-      to left,
-      #000,
-      rgb(0 0 0 / 0.2) 60vw,
-      transparent 95vw
-    );
-    /* Line by line, like a terminal: the scroll runs steadily but the
-       text only moves by whole lines, at once. */
+    /* A steady, continuous scroll. */
     /* One copy per loop, whatever the number printed (--copies, inline). */
-    translate: 0 round(down, var(--listing-scroll) * -100% / var(--copies), 1lh);
-    animation: listing-scroll 50s linear infinite;
+    translate: 0 calc(var(--listing-scroll) * -100% / var(--copies));
+    animation:
+      listing-scroll 50s linear infinite,
+      listing-shift calc(4 * 24s) step-end infinite;
     pointer-events: none;
     user-select: none;
+  }
+
+  /* A quarter of a line sideways every 24 s (a negative indent moves the
+     text along its lines, wrapping round, by whole characters), while
+     the text is scrambled: the frames' masks, written in the frontmatter
+     (`dissolve`). */
+  @keyframes listing-shift {
+    25% {
+      text-indent: calc(-1 * round(var(--listing-w) / 4, 1ch));
+    }
+
+    50% {
+      text-indent: calc(-1 * round(var(--listing-w) / 2, 1ch));
+    }
+
+    75%,
+    100% {
+      text-indent: calc(-1 * round(var(--listing-w) * 3 / 4, 1ch));
+    }
+  }
+
+  /* The dissolve, on frames that stay put, so the glyphs, the text and
+     the lit copy share their cells: a tile of character cells (`tile`,
+     its mask-size written with the frames), each with a rank
+     (--rank-*); the frames (`dissolve` in the frontmatter) stack the
+     ranks whose text shows, and of the cells that scramble. */
+  .dissolve,
+  .lit-frame {
+    animation: listing-dissolve 24s step-end infinite;
+  }
+
+  .dissolve {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* The glyphs, bold and lit like the mark's neon, in the cells that
+     scramble (each frame stacks their ranks). */
+  .glyphs {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    color: color-mix(in srgb, var(--accent) 75%, var(--sheet));
+    font-weight: 700;
+    text-shadow: 0 0 0.3em color-mix(in srgb, var(--accent) 50%, transparent);
+    mask-image: linear-gradient(transparent 0 0);
+    animation: listing-glyphs 24s step-end infinite;
+  }
+
+  .glyphs p {
+    margin: 0;
+    white-space: pre;
+    animation: listing-scramble 24s step-end infinite;
   }
 
   .listing p {
@@ -289,13 +530,43 @@ const arc = (r: number) =>
 
   /* Phones: finer print, still 180 characters to the line. */
   @media (max-width: 40rem) {
+    .scroll,
+    .lit-frame,
     .listing {
       font-size: 0.625rem;
     }
   }
 
+  :is(.dissolve, .lit-frame) .listing {
+    top: 0;
+    left: 0;
+    width: 100%;
+  }
+
+  /* An editor's colours, in the same faint register: strings in the
+     accent, keywords darker, comments paler (their twinkles rest there
+     too, through --code). */
   .listing span {
-    color: color-mix(in srgb, var(--accent) 40%, var(--sheet));
+    color: color-mix(in srgb, var(--accent) 73%, var(--sheet));
+  }
+
+  /* The datasheet's own values fade in and out of their highlight (the
+     rules come after the markup). */
+  .listing span[data-source] {
+    transition:
+      color 0.25s,
+      background-color 0.25s;
+  }
+
+  .listing b {
+    font-weight: inherit;
+    color: color-mix(in srgb, var(--ink) 55%, var(--sheet));
+  }
+
+  .listing em {
+    font-style: normal;
+    --code: color-mix(in srgb, var(--mute) 26%, var(--sheet));
+    color: var(--code);
   }
 
   /* A few characters flash in the accent colour now and then; mixed
@@ -336,11 +607,16 @@ const arc = (r: number) =>
     }
   }
 
-  .still .listing {
+  .still :is(.listing, .dissolve, .lit-frame) {
     animation: none;
   }
 
-  .title:has(~ .pause :checked) :is(.listing, .listing i) {
+  .still :is(.dissolve, .lit-frame) {
+    mask: none;
+  }
+
+  .title:has(~ .pause :checked)
+    :is(.listing, .listing i, .dissolve, .glyphs, .glyphs p, .lit-frame) {
     animation-play-state: paused;
   }
 
@@ -480,10 +756,15 @@ const arc = (r: number) =>
     mask-composite: intersect;
   }
 
-  .lit {
-    /* The plate is centred in the drawing (the listing's frame). */
+  /* The lit copy's frame: the plate is centred in the drawing (the
+     listing's frame). It dissolves with the listing. */
+  .lit-frame {
     top: calc(-2.5rem - (100cqh - 100%) / 2);
     left: calc(100cqw + var(--pad) - var(--listing-w) - (100cqw - 100%) / 2);
+    height: calc(100cqh + 5rem);
+  }
+
+  .lit {
     color: light-dark(
       var(--accent),
       color-mix(in srgb, var(--accent) 35%, #fff)
@@ -494,11 +775,20 @@ const arc = (r: number) =>
       0 0 0.06em currentColor,
       0 0 0.18em var(--accent),
       0 0 0.45em color-mix(in srgb, var(--accent) 45%, transparent);
-    mask-image: none;
   }
 
   .lit span {
     color: var(--ink);
+  }
+
+  /* Inside the mark, keywords stay neon and comments dim. */
+  .lit b {
+    color: inherit;
+  }
+
+  .lit em {
+    color: inherit;
+    opacity: 0.55;
   }
 
   .plate svg {
@@ -1035,6 +1325,7 @@ const arc = (r: number) =>
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .listing span[data-source],
     .link,
     .mini,
     .mini-b,
@@ -1045,8 +1336,19 @@ const arc = (r: number) =>
     }
 
     .listing,
-    .listing i {
+    .listing i,
+    .dissolve,
+    .lit-frame {
       animation: none;
+    }
+
+    .dissolve,
+    .lit-frame {
+      mask: none;
+    }
+
+    .glyphs {
+      display: none;
     }
 
     .pause {
