@@ -13,6 +13,7 @@ cd site
 npm install
 npm run dev       # http://localhost:4321
 npm run check     # type-check
+npm test          # clock math (node --test)
 npm run build     # static site in dist/
 npm run preview   # serve dist/
 ```
