@@ -67,12 +67,11 @@ import { manyclaudes, mcCrescent, mcDisc } from '../../components/manyclaudes';
 
       <nav class='links' aria-label='ManyClaudes'>
         <a class='link' href={manyclaudes.repo} target='_blank'>
-          <span class='k'>Source</span>
-          <span class='name'>GitHub</span>
+          <span class='k'>Source</span> <span class='name'>GitHub</span>
           <span class='sr-only'> (new tab)</span>
         </a>
         <a class='link' href={manyclaudes.release} target='_blank'>
-          <span class='k'>Latest release</span>
+          <span class='k'>Latest release</span>{' '}
           <span class='name'>Download</span>
           <span class='sr-only'> (new tab)</span>
         </a>
@@ -152,11 +151,12 @@ import { manyclaudes, mcCrescent, mcDisc } from '../../components/manyclaudes';
     font-weight: 300;
   }
 
+  /* Wide enough for two lines: a third pushes the notice off the screen. */
   .pitch {
-    max-width: 24ch;
+    max-width: 34ch;
     margin: clamp(0.75rem, 2.5dvh, 1.25rem) 0 0;
     font-size: clamp(1.25rem, 2.4vw, 2rem);
-    line-height: 1.2;
+    line-height: 1.3;
     text-wrap: balance;
   }
 
@@ -340,6 +340,7 @@ import { manyclaudes, mcCrescent, mcDisc } from '../../components/manyclaudes';
     }
 
     .pitch {
+      max-width: none;
       font-size: 1.1875rem;
     }
 
@@ -360,6 +361,28 @@ import { manyclaudes, mcCrescent, mcDisc } from '../../components/manyclaudes';
 
     .link {
       min-height: 4.5rem;
+    }
+  }
+
+  /* Short phones (393 × 659): less air above and below, so the notice
+     under the sheet still fits the screen. */
+  @media (max-width: 34rem) and (max-height: 44rem) {
+    .mc {
+      margin-top: 0;
+    }
+
+    .title {
+      padding-block: 1rem;
+    }
+
+    .fine {
+      margin-top: 0.5rem;
+      font-size: 0.75rem;
+      line-height: 1.35;
+    }
+
+    :global(.mc-world .annex-page) {
+      padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
     }
   }
 

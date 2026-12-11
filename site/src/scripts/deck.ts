@@ -69,7 +69,6 @@ export function mountDeck(): void {
   const dots = [...deck.querySelectorAll<HTMLElement>('[data-dot]')];
   const now = deck.querySelector<HTMLElement>('[data-now]');
   const labels = radios.map((radio) => radio.labels![0].textContent!.trim());
-  let naming = 0;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const tilt = createTilt(reducedMotion);
   let active = slots.findIndex((slot) => !slot.hidden);
@@ -119,17 +118,12 @@ export function mountDeck(): void {
     radios.forEach((radio, i) => (radio.checked = i === next));
     dots.forEach((dot, i) => dot.classList.toggle('is-active', i === next));
     if (hadFocus) radios[next].focus();
-    // Name the new card for a moment (touch screens show only dots), and
-    // for screen readers (aria-live).
+    // Name the new card under the dots, from the first switch on (touch
+    // screens show only dots), and for screen readers (aria-live).
     if (now) {
       now.textContent = labels[next];
       deck.classList.remove('is-hinting');
       deck.classList.add('is-naming');
-      clearTimeout(naming);
-      naming = window.setTimeout(
-        () => deck.classList.remove('is-naming'),
-        1600,
-      );
     }
     // The address names the card chosen, so it can be shared (#id).
     history.replaceState(null, '', `#${ids[next]}`);

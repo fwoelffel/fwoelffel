@@ -33,10 +33,10 @@ const kind = (letter: string, text: string) =>
         {annexes.map((annex) => (
           <li>
             <a class='row' href={annex.href}>
-              <span class='letter'>{annex.letter}</span>
+              <span class='letter'>{annex.letter}</span>{' '}
               <span class='text'>
-                <span class='title'>{annex.title}</span>
-                <span class='kind'>{kind(annex.letter, annex.kind)}</span>
+                <span class='title'>{annex.title}</span>{' '}
+                <span class='kind'>{kind(annex.letter, annex.kind)}</span>{' '}
                 <span class='summary'>{annex.summary}</span>
               </span>
               <span class={`plate plate-${annex.letter}`} aria-hidden='true'>
@@ -174,20 +174,7 @@ const kind = (letter: string, text: string) =>
   .plate-A {
     width: calc(var(--size) * 5 / 7);
     border-radius: 0.5rem;
-    background:
-      repeating-linear-gradient(
-        115deg,
-        transparent 0 0.6rem,
-        rgb(255 255 255 / 0.28) 0.6rem 0.8rem
-      ),
-      linear-gradient(
-        135deg,
-        #1d2b64,
-        #5b3fd1 35%,
-        #26c6da 60%,
-        #f6d365 85%,
-        #fda085
-      );
+    background: var(--holo-foil), var(--holo);
     box-shadow: 0 1rem 1.75rem -0.75rem rgb(0 0 0 / 0.5);
     rotate: -6deg;
   }
@@ -197,7 +184,7 @@ const kind = (letter: string, text: string) =>
     place-items: center;
     width: var(--size);
     border-radius: 22%;
-    background: linear-gradient(#33365a, #15162b);
+    background: var(--mc-tile);
     box-shadow: 0 1rem 1.75rem -0.75rem rgb(0 0 0 / 0.5);
     rotate: 5deg;
   }
@@ -211,11 +198,11 @@ const kind = (letter: string, text: string) =>
   }
 
   .plate-B .crescent {
-    fill: #2a9f94;
+    fill: var(--mc-crescent);
   }
 
   .plate-B .disc {
-    fill: #7c83f7;
+    fill: var(--mc-disc);
   }
 
   /* The clock's dial, in the datasheet's inks. */
@@ -284,6 +271,29 @@ const kind = (letter: string, text: string) =>
 
     .kind {
       font-size: 0.75rem;
+    }
+  }
+
+  /* 320 px phones: narrower letter and preview columns, so the longest
+     title (one word) fits its column and the text never runs under the
+     preview. */
+  @media (max-width: 22.5rem) {
+    .row {
+      --size: 3rem;
+      grid-template-columns: auto minmax(0, 1fr) calc(var(--size) + 1.25rem);
+    }
+
+    .letter {
+      width: 3.25rem;
+      font-size: 2.25rem;
+    }
+
+    .text {
+      padding-inline: 0.875rem 0.5rem;
+    }
+
+    .plate {
+      margin-right: 0.5rem;
     }
   }
 

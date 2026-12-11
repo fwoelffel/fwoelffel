@@ -91,7 +91,7 @@ export function dial(ms: number) {
   const large = set - rise > 180 ? 1 : 0;
   // From the rounded times, so the three figures agree.
   const length = Math.round(sun.set) - Math.round(sun.rise);
-  const dayText = `${Math.floor(length / 60)} h ${pad(length % 60)} min`;
+  const duration = `${Math.floor(length / 60)} h ${pad(length % 60)} min`;
 
   const hand = angle(now);
   const [sx, sy] = at(hand, 160);
@@ -103,10 +103,14 @@ export function dial(ms: number) {
   }).join('');
 
   const noon = angle(sun.noon);
+  // The label goes on the beam's side away from the hand (and the Sun on
+  // it), so the two never cross.
+  const fromNoon = ((((hand - noon) % 360) + 540) % 360) - 180;
+  const side = fromNoon > 0 ? -1 : 1;
   const ray = equinoxNear(ms)
     ? {
         beam: `M${p(noon - 1.4, R.moon + 6)}L${p(noon - 4, R.disc)}A${R.disc} ${R.disc} 0 0 1 ${p(noon + 4, R.disc)}L${p(noon + 1.4, R.moon + 6)}Z`,
-        label: label(noon + 13, 120, 'Former green ray', 0),
+        label: label(noon + side * 13, 120, 'Former green ray', 0),
       }
     : null;
 
@@ -116,7 +120,7 @@ export function dial(ms: number) {
     extLines: `M${p(rise, R.rim + 3)}L${p(rise, 254)}M${p(set, R.rim + 3)}L${p(set, 254)}`,
     dayArc: `M${p(rise + 0.8, 246)}A246 246 0 ${large} 1 ${p(set - 0.8, 246)}`,
     dayLabel: {
-      ...label((rise + set) / 2, 256, dayText, -8),
+      ...label((rise + set) / 2, 256, `Day ${duration}`, -8),
       anchor: 'middle',
     },
     riseLabel: label(rise, 112, `↑ ${hm(sun.rise)}`, -8),
@@ -131,7 +135,7 @@ export function dial(ms: number) {
       date: dateFormat.format(ms),
       rise: hm(sun.rise),
       set: hm(sun.set),
-      day: `${Math.floor(length / 60)}h${pad(length % 60)}`,
+      day: duration,
       moon: sky.name,
       moonDetail: `${sky.lit}% lit · ${round(sky.age)} days since new moon`,
     },

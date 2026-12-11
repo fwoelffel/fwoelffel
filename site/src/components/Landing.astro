@@ -13,6 +13,8 @@ import { clockMark } from './clock-mark';
 import config from '../config.ts?raw';
 import sky from '../scripts/sky.ts?raw';
 import dial from '../scripts/dial.ts?raw';
+import pauseIcon from '@phosphor-icons/core/assets/bold/pause-bold.svg?raw';
+import playIcon from '@phosphor-icons/core/assets/bold/play-bold.svg?raw';
 
 interface Props {
   /** `main` on the home page; a plain `div` behind the cards' sheet. */
@@ -23,6 +25,9 @@ const { as = 'main' } = Astro.props;
 // The page's heading only on the home page: behind a sheet, the sheet's own
 // title is the page's one h1.
 const Name = as === 'main' ? 'h1' : 'p';
+// Behind a sheet the datasheet stands still: its listing neither scrolls nor
+// twinkles, and no pause control is needed.
+const still = as === 'div';
 
 // One character in 60 twinkles: a seeded pick, so every build is the same.
 let seed = 42;
@@ -47,6 +52,16 @@ const listing = [config, sky, dial]
     const flat = part.replace(/\s+/g, ' ');
     return i % 2 ? flat : sprinkle(flat);
   });
+// The same text without the twinkles' markup: for the lit copy (its
+// characters never twinkle) and for a still listing.
+const plain = listing.map((part) =>
+  typeof part === 'string' ? part : { code: part.join('') },
+);
+// Copies printed: the loop moves by one copy, and three always cover the
+// row (up to 2560 px wide), so the scrolling listing needs four. The lit
+// copy only shows inside the plate, which is shorter than a copy: three.
+// Still, three cover the row.
+const copies = (n: number) => Array.from({ length: n }, (_, i) => i);
 
 // The mark's shape on the drawing's grid, as a mask: the code lights up
 // inside it.
@@ -63,11 +78,7 @@ const arc = (r: number) =>
 ---
 
 <Sheet as={as} reference={`Ref. ${ref}`}>
-  <div class='title'>
-    <label class='pause'>
-      <input type='checkbox' />
-      Pause motion
-    </label>
+  <div class:list={['title', { still }]}>
     <div class='measure'>
       <Name class='fullname'>
         <span class='first'>{identity.firstName}</span>{' '}
@@ -78,30 +89,30 @@ const arc = (r: number) =>
       </p>
     </div>
     <div class='drawing' aria-hidden='true'>
-      <div class='listing'>
-        {[1, 2, 3, 4].map(() => (
+      <div class='listing' style={`--copies: ${still ? 3 : 4}`}>
+        {copies(still ? 3 : 4).map(() => (
           <p>
-            {listing.map((part) =>
-              typeof part === 'string' ? (
-                <span>{part}</span>
-              ) : (
-                part.map((bit, j) => (j % 2 ? <i>{bit}</i> : bit))
-              ),
-            )}
-          </p>
-        ))}
-      </div>
-      <div class='plate'>
-        <div class='glow' style={markMask}>
-          <div class='listing lit'>
-            {[1, 2, 3, 4].map(() => (
-              <p>
-                {listing.map((part) =>
+            {still
+              ? plain.map((part) =>
+                  typeof part === 'string' ? <span>{part}</span> : part.code,
+                )
+              : listing.map((part) =>
                   typeof part === 'string' ? (
                     <span>{part}</span>
                   ) : (
                     part.map((bit, j) => (j % 2 ? <i>{bit}</i> : bit))
                   ),
+                )}
+          </p>
+        ))}
+      </div>
+      <div class='plate'>
+        <div class='glow' style={markMask}>
+          <div class='listing lit' style='--copies: 3'>
+            {copies(3).map(() => (
+              <p>
+                {plain.map((part) =>
+                  typeof part === 'string' ? <span>{part}</span> : part.code,
                 )}
               </p>
             ))}
@@ -152,7 +163,7 @@ const arc = (r: number) =>
     </dl>
     {links.map((link) => (
       <a class='cell link' href={link.href} target='_blank' rel='me'>
-        <span class='k'>{link.caption}</span>
+        <span class='k'>{link.caption}</span>{' '}
         <span class='name'>{link.label}</span>
         <span class='sr-only'> (new tab)</span>
       </a>
@@ -175,11 +186,10 @@ const arc = (r: number) =>
         <span class='mini'></span>
       </span>
       <span class='index'>
-        <span class='k'>Appendices</span>
+        <span class='k'>Appendices</span>{' '}
         {annexes.map((annex) => (
           <span class='entry'>
-            <span class='letter'>{annex.letter}</span>
-            {annex.title}
+            <span class='letter'>{annex.letter}</span> {annex.title}{' '}
           </span>
         ))}
       </span>
@@ -188,6 +198,18 @@ const arc = (r: number) =>
       </span>
     </a>
   </div>
+  {/* After the links in the DOM (keyboard order), drawn in the title row's
+      top right corner. */}
+  {!still && (
+    <label class='pause'>
+      <input type='checkbox' />
+      <span class='pause-text'>Pause motion</span>
+      <span class='pause-icon' aria-hidden='true'>
+        <Fragment set:html={pauseIcon} />
+        <Fragment set:html={playIcon} />
+      </span>
+    </label>
+  )}
 </Sheet>
 
 <script>
@@ -205,7 +227,10 @@ const arc = (r: number) =>
   }
 
   /* The name, measured by a dimension line carrying the role. */
+  /* The sheet's rows (title block, title, table), placed by hand: the
+     pause control shares the title's cell. */
   .title {
+    grid-area: 2 / 1;
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
@@ -251,7 +276,8 @@ const arc = (r: number) =>
     );
     /* Line by line, like a terminal: the scroll runs steadily but the
        text only moves by whole lines, at once. */
-    translate: 0 round(down, var(--listing-scroll) * -25%, 1lh);
+    /* One copy per loop, whatever the number printed (--copies, inline). */
+    translate: 0 round(down, var(--listing-scroll) * -100% / var(--copies), 1lh);
     animation: listing-scroll 50s linear infinite;
     pointer-events: none;
     user-select: none;
@@ -310,15 +336,21 @@ const arc = (r: number) =>
     }
   }
 
-  .title:has(.pause :checked) :is(.listing, .listing i) {
+  .still .listing {
+    animation: none;
+  }
+
+  .title:has(~ .pause :checked) :is(.listing, .listing i) {
     animation-play-state: paused;
   }
 
-  /* In the row's top right corner, a 44 px target. */
+  /* In the title row's top right corner (the sheet's second grid row),
+     a 44 px target. */
   .pause {
-    position: absolute;
-    top: 0;
-    right: 0;
+    grid-area: 2 / 1;
+    justify-self: end;
+    align-self: start;
+    z-index: 2;
     padding: 0 var(--pad);
     background: var(--sheet);
     display: flex;
@@ -335,6 +367,67 @@ const arc = (r: number) =>
   .pause input {
     margin: 0;
     accent-color: var(--accent);
+  }
+
+  .pause-icon {
+    display: none;
+  }
+
+  /* Narrow screens: the name takes the row's width, so the control shrinks
+     to an icon in the corner (pause, or play once paused), clear of the
+     name's lowercase letters. */
+  @media (max-width: 24rem) {
+    .pause {
+      position: relative;
+      justify-content: end;
+      align-items: start;
+      width: 2.75rem;
+      padding: 0.5rem;
+      background: none;
+    }
+
+    .pause input {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .pause-text {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .pause-icon {
+      display: block;
+      width: 1rem;
+      color: var(--mute);
+    }
+
+    .pause-icon :global(svg) {
+      display: block;
+      width: 100%;
+      fill: currentColor;
+    }
+
+    .pause-icon :global(svg + svg),
+    .pause:has(:checked) .pause-icon :global(svg:first-child) {
+      display: none;
+    }
+
+    .pause:has(:checked) .pause-icon :global(svg + svg) {
+      display: block;
+      color: var(--accent);
+    }
+
+    .pause:has(:focus-visible) {
+      outline: 3px solid var(--focus);
+      outline-offset: -3px;
+    }
   }
 
   @property --listing-scroll {
@@ -408,10 +501,6 @@ const arc = (r: number) =>
     color: var(--ink);
   }
 
-  .lit i {
-    animation: none;
-  }
-
   .plate svg {
     position: relative;
     display: block;
@@ -461,9 +550,12 @@ const arc = (r: number) =>
     stroke: var(--grid);
   }
 
-  /* A soft outline: the lit code draws the mark, the line only frames it. */
+  /* The mark's outline, dashed in the accent over a faint tint of it: the
+     shape reads first, the lit code inside it second. */
   .drawing .ink {
-    stroke: color-mix(in srgb, var(--mute) 30%, var(--sheet));
+    fill: color-mix(in srgb, var(--accent) 9%, transparent);
+    stroke: color-mix(in srgb, var(--accent) 75%, var(--sheet));
+    stroke-width: 1.25px;
     stroke-dasharray: 4 3;
   }
 
@@ -550,6 +642,7 @@ const arc = (r: number) =>
 
   /* Specification table along the bottom. */
   .table {
+    grid-area: 3 / 1;
     display: grid;
     grid-template-columns: 1fr 1fr;
     border-top: var(--rule);
@@ -696,7 +789,7 @@ const arc = (r: number) =>
     width: 70%;
     aspect-ratio: 1;
     border-radius: 22%;
-    background: linear-gradient(#33365a, #15162b);
+    background: var(--mc-tile);
     box-shadow:
       0 0 0 1.5px var(--inv),
       0 0.75rem 1.5rem -0.75rem rgb(0 0 0 / 0.5);
@@ -713,11 +806,11 @@ const arc = (r: number) =>
   }
 
   .mini-b .crescent {
-    fill: #2a9f94;
+    fill: var(--mc-crescent);
   }
 
   .mini-b .disc {
-    fill: #7c83f7;
+    fill: var(--mc-disc);
   }
 
   .annex:hover .mini-b {
@@ -775,14 +868,7 @@ const arc = (r: number) =>
     height: 92%;
     aspect-ratio: 5 / 7;
     border-radius: 0.5rem;
-    background: linear-gradient(
-      135deg,
-      #1d2b64,
-      #5b3fd1 35%,
-      #26c6da 60%,
-      #f6d365 85%,
-      #fda085
-    );
+    background: var(--holo);
     box-shadow: 0 1rem 1.75rem -0.75rem rgb(0 0 0 / 0.5);
     rotate: -6deg;
     transition:
@@ -794,11 +880,7 @@ const arc = (r: number) =>
     content: '';
     position: absolute;
     inset: -50%;
-    background: repeating-linear-gradient(
-      115deg,
-      transparent 0 0.6rem,
-      rgb(255 255 255 / 0.28) 0.6rem 0.8rem
-    );
+    background: var(--holo-foil);
     transition: translate 0.6s;
   }
 
@@ -867,6 +949,35 @@ const arc = (r: number) =>
 
     .dim {
       margin-top: 0.5rem;
+    }
+  }
+
+  /* Small phones (320 × 568): a little less air everywhere, so the whole
+     sheet still fits without scrolling. */
+  @media (max-width: 24rem) and (max-height: 40rem) {
+    .title {
+      padding-block: 0.5rem;
+    }
+
+    .dim {
+      margin-top: 0.5rem;
+    }
+
+    .specs {
+      gap: 0.25rem 0.75rem;
+    }
+
+    .cell {
+      padding-block: 0.75rem;
+    }
+
+    .link {
+      min-height: 0;
+      gap: 0.5rem;
+    }
+
+    .index {
+      gap: 0.2rem;
     }
   }
 

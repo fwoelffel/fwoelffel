@@ -270,8 +270,10 @@ const many = variants.length > 1;
     scale: 1.3;
   }
 
-  /* Mouse or trackpad: the segmented control instead of the dots. */
-  @media (hover: hover) and (pointer: fine) {
+  /* Mouse or trackpad: the segmented control instead of the dots. Not in
+     a window under 25rem wide, where the pills would wrap to three rows
+     and reach the card: the dots (and the name after a switch) there. */
+  @media (hover: hover) and (pointer: fine) and (min-width: 25rem) {
     .deck.many[data-js] {
       gap: 0.75rem;
       --card-reserve: 3.5rem;
@@ -284,7 +286,7 @@ const many = variants.length > 1;
 
   /* Narrow mouse/trackpad window: the selector takes two balanced rows
      (the first half, then the rest after a full-width break). */
-  @media (hover: hover) and (pointer: fine) and (max-width: 36rem) {
+  @media (hover: hover) and (pointer: fine) and (25rem <= width <= 36rem) {
     .deck.many[data-js] {
       --card-reserve: 5.7rem;
     }
@@ -303,7 +305,7 @@ const many = variants.length > 1;
   /* Touch screens: the radios stay for screen readers, visually hidden,
      until they hold keyboard focus (a tablet with a keyboard): then the
      segmented control shows in place of the dots. */
-  @media not all and (hover: hover) and (pointer: fine) {
+  @media not all and (hover: hover) and (pointer: fine) and (min-width: 25rem) {
     .many[data-js] .switcher:not(:has(:focus-visible)) {
       position: absolute;
       width: 1px;
@@ -371,10 +373,10 @@ const many = variants.length > 1;
     }
   }
 
-  /* The name of the card just dealt, for a moment after each switch, where
-     the hint goes (src/scripts/deck.ts sets .is-naming). On mouse or
-     trackpad the selector already shows it: there it is for screen
-     readers only (aria-live). */
+  /* The name of the card shown, from the first switch on, where the hint
+     goes (src/scripts/deck.ts sets .is-naming), so the dots are never
+     anonymous for long. On mouse or trackpad the selector already shows
+     it: there it is for screen readers only (aria-live). */
   .now {
     position: absolute;
     top: 100%;
@@ -390,7 +392,7 @@ const many = variants.length > 1;
     opacity: 0;
   }
 
-  .deck.is-naming .now {
+  .deck.is-naming:not(.is-hinting) .now {
     opacity: 0.85;
   }
 
@@ -400,7 +402,7 @@ const many = variants.length > 1;
     }
   }
 
-  @media (hover: hover) and (pointer: fine) {
+  @media (hover: hover) and (pointer: fine) and (min-width: 25rem) {
     .now {
       width: 1px;
       height: 1px;
@@ -414,11 +416,13 @@ const many = variants.length > 1;
     display: block;
   }
 
+  /* The hit area reaches above and below the pill: 44px tall, for the
+     same look. */
   .switcher input {
     position: absolute;
-    inset: 0;
+    inset: calc((100% - max(100%, 2.75rem)) / 2) 0;
     width: 100%;
-    height: 100%;
+    height: max(100%, 2.75rem);
     margin: 0;
     opacity: 0;
     cursor: pointer;

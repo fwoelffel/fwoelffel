@@ -57,6 +57,9 @@ const markViewBox = `${markBox.x} ${markBox.y} ${markBox.width} ${markBox.height
     --pad: clamp(1rem, 1.8vw, 1.625rem);
     --rule: 1.5px solid var(--ink);
     display: grid;
+    /* One column that never grows past the sheet: a row too wide for it
+       overflows inside instead of pushing the frame. */
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto 1fr auto;
     min-height: calc(100dvh - 2 * var(--m));
     margin: max(var(--m), env(safe-area-inset-top))
@@ -149,17 +152,16 @@ const markViewBox = `${markBox.x} ${markBox.y} ${markBox.width} ${markBox.height
       display: none;
     }
 
-    /* Room for the theme button: tighter cells, the bare hash. */
+    /* Room for the theme button: tighter cells. The hash keeps its
+       “Rev.”, so it reads as a revision, not as noise. */
     .bar > span:not(.logo) {
       padding: 0 0.75rem;
     }
+  }
 
-    .rev-k {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
+  @media (max-width: 22.5rem) {
+    .bar > span:not(.logo) {
+      padding: 0 0.5rem;
     }
   }
 

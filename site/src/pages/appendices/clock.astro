@@ -6,13 +6,13 @@
 import Base from '../../layouts/Base.astro';
 import AnnexSheet from '../../components/AnnexSheet.astro';
 import Clock from '../../components/Clock.astro';
-import { identity } from '../../config';
+import { annexes, identity } from '../../config';
 import { annexData } from '../../components/structured-data';
 import { sheetTheme } from '../../styles/theme-colors';
 ---
 
 <Base
-  title={`Astronomical clock · ${identity.fullName}`}
+  title={`${annexes.find((a) => a.href === '/appendices/clock')!.title} · ${identity.fullName}`}
   description='The Sun, the Moon and the green ray of Strasbourg Cathedral, drawn as a clock and computed in your browser.'
   themeColor={sheetTheme}
   sheet

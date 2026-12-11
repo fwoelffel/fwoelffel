@@ -13,6 +13,24 @@
   --inv-mute: light-dark(#a9b8af, #4f5c55);
   --focus: var(--accent);
   --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  /* The appendices' previews (the landing's cell, the index's plates), in
+     their own worlds' colours: the same in light and dark. */
+  --holo: linear-gradient(
+    135deg,
+    #1d2b64,
+    #5b3fd1 35%,
+    #26c6da 60%,
+    #f6d365 85%,
+    #fda085
+  );
+  --holo-foil: repeating-linear-gradient(
+    115deg,
+    transparent 0 0.6rem,
+    rgb(255 255 255 / 0.28) 0.6rem 0.8rem
+  );
+  --mc-tile: linear-gradient(#33365a, #15162b);
+  --mc-crescent: #2a9f94;
+  --mc-disc: #7c83f7;
 }
 
 body {

@@ -29,6 +29,9 @@ export function initClock() {
   const pause = el<HTMLButtonElement>('pause');
 
   let offset = 0; // days
+  // The equinox's offset in days, from today.
+  const toEquinox = (now: number) =>
+    Math.round((greenRay(now).equinox.ms - now) / DAY);
   let paused = false;
   let timer = 0;
 
@@ -69,6 +72,9 @@ export function initClock() {
     text('eqName', ray.equinox.name);
     text('countdown', ray.countdown);
     text('eqWhen', ray.when);
+    // The button turns back once the dial shows the equinox.
+    const atEquinox = offset !== 0 && offset === toEquinox(now);
+    text('toEquinox', atEquinox ? 'Back to today' : 'Show it on the dial');
     const shift = offset
       ? `${offset > 0 ? '+' : '−'}${Math.abs(offset)} d`
       : 'today';
@@ -104,8 +110,8 @@ export function initClock() {
   slider.addEventListener('input', () => setOffset(Number(slider.value)));
   el('today').addEventListener('click', () => setOffset(0));
   el('toEquinox').addEventListener('click', () => {
-    const { equinox } = greenRay(Date.now());
-    setOffset(Math.round((equinox.ms - Date.now()) / DAY));
+    const days = toEquinox(Date.now());
+    setOffset(offset !== 0 && offset === days ? 0 : days);
   });
   pause.addEventListener('click', () => {
     paused = !paused;
