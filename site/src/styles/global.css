@@ -4,6 +4,18 @@
 
 :root {
   --body: var(--font-body);
+  /* Palettes are light-dark() pairs: they follow the system's scheme unless
+     the visitor picked one (data-theme, set by Base.astro and the datasheet's
+     theme button, src/scripts/theme.ts). */
+  color-scheme: light dark;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }
 
 *,
