@@ -381,7 +381,10 @@ const arc = (r: number) =>
     /* The plate is centred in the drawing (the listing's frame). */
     top: calc(-2.5rem - (100cqh - 100%) / 2);
     left: calc(-100vw - (100cqw - 100%) / 2);
-    color: var(--accent);
+    color: light-dark(
+      var(--accent),
+      color-mix(in srgb, var(--accent) 35%, #fff)
+    );
     /* Neon held close to the glyphs: a hot core, a tight halo and a
        faint one, no wash on the paper around them. */
     text-shadow:
@@ -397,12 +400,6 @@ const arc = (r: number) =>
 
   .lit i {
     animation: none;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    .lit {
-      color: color-mix(in srgb, var(--accent) 35%, #fff);
-    }
   }
 
   .plate svg {

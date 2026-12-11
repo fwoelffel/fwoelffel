@@ -2,28 +2,18 @@
    .deck-world box (the sheet on /appendices/cards), so it never leaks into the
    datasheet drawn behind the sheet. */
 .deck-world {
-  --s1: #e9ecff;
-  --s2: #c3c9ea;
-  --ink: #2a2f55;
-  --line: rgb(42 47 85 / 0.35);
-  --stars: 0;
-  --focus: #2a2f55;
+  --s1: light-dark(#e9ecff, #1b2150);
+  --s2: light-dark(#c3c9ea, #06070f);
+  --ink: light-dark(#2a2f55, #c9d0ff);
+  --line: light-dark(rgb(42 47 85 / 0.35), rgb(255 255 255 / 0.28));
+  /* The starfield's stars: dark theme only. */
+  --star: light-dark(transparent, rgb(255 255 255 / 0.55));
+  --focus: light-dark(#2a2f55, #ffb300);
   --display: var(--font-display);
   /* Smallest card text that carries meaning: 0.62 of the card unit, never
      under 11px (on a small phone the card unit drops to ~13px). The em
      resolves where it is used, so set it as a font-size. */
   --fine: max(0.62em, 0.6875rem);
-}
-
-@media (prefers-color-scheme: dark) {
-  .deck-world {
-    --s1: #1b2150;
-    --s2: #06070f;
-    --ink: #c9d0ff;
-    --line: rgb(255 255 255 / 0.28);
-    --stars: 0.55;
-    --focus: #ffb300;
-  }
 }
 
 .deck-world {
@@ -42,12 +32,11 @@
   z-index: -1;
   inset: 0;
   pointer-events: none;
-  opacity: var(--stars);
   background-image:
-    radial-gradient(1px 1px at 20px 30px, #fff, transparent),
-    radial-gradient(1px 1px at 90px 120px, #fff, transparent),
-    radial-gradient(1.5px 1.5px at 150px 60px, #fff, transparent),
-    radial-gradient(1px 1px at 60px 170px, #fff, transparent);
+    radial-gradient(1px 1px at 20px 30px, var(--star), transparent),
+    radial-gradient(1px 1px at 90px 120px, var(--star), transparent),
+    radial-gradient(1.5px 1.5px at 150px 60px, var(--star), transparent),
+    radial-gradient(1px 1px at 60px 170px, var(--star), transparent);
   background-size: 180px 200px;
 }
 

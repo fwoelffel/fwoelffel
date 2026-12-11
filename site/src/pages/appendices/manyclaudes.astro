@@ -85,33 +85,20 @@ import { manyclaudes, mcCrescent, mcDisc } from '../../components/manyclaudes';
 <style>
   /* The app's palette: whiteprint (light), cyanotype (dark). */
   :global(.mc-world) {
-    --paper: #e9ebfa;
-    --panel: #f5f6fd;
-    --line: rgb(74 81 201 / 0.13);
-    --ink: #1c1e3a;
-    --mute: #4d5180;
-    --accent: #4a51c9;
-    --teal: #1d7a71;
-    --hover: #e6e8fb;
+    --paper: light-dark(#e9ebfa, #171933);
+    --panel: light-dark(#f5f6fd, #1e2142);
+    --line: light-dark(rgb(74 81 201 / 0.13), rgb(124 131 247 / 0.14));
+    --ink: light-dark(#1c1e3a, #e6e8ff);
+    --mute: light-dark(#4d5180, #a2a6d8);
+    --accent: light-dark(#4a51c9, #8c92ff);
+    --teal: light-dark(#1d7a71, #35bcae);
+    --hover: light-dark(#e6e8fb, #262a52);
     --focus: var(--accent);
     background-color: var(--paper);
     background-image:
       linear-gradient(var(--line) 1px, transparent 1px),
       linear-gradient(90deg, var(--line) 1px, transparent 1px);
     background-size: 2.5rem 2.5rem;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    :global(.mc-world) {
-      --paper: #171933;
-      --panel: #1e2142;
-      --line: rgb(124 131 247 / 0.14);
-      --ink: #e6e8ff;
-      --mute: #a2a6d8;
-      --accent: #8c92ff;
-      --teal: #35bcae;
-      --hover: #262a52;
-    }
   }
 
   :global(.mc-world ::selection) {

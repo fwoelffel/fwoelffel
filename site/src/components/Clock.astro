@@ -577,23 +577,13 @@ const builtOn = new Intl.DateTimeFormat('en-GB', {
     stroke: var(--ink);
   }
 
+  /* Dark scheme: the lit side stays the light one. */
   .moon-dark {
-    fill: var(--ink);
+    fill: light-dark(var(--ink), var(--ground));
   }
 
   .moon-lit {
-    fill: var(--sheet);
-  }
-
-  /* Dark scheme: the lit side stays the light one. */
-  @media (prefers-color-scheme: dark) {
-    .moon-dark {
-      fill: var(--ground);
-    }
-
-    .moon-lit {
-      fill: var(--ink);
-    }
+    fill: light-dark(var(--sheet), var(--ink));
   }
 
   .moon-rim {

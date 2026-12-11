@@ -54,12 +54,28 @@ const canonical = new URL(
       name='theme-color'
       content={themeColor.light}
       media='(prefers-color-scheme: light)'
+      data-scheme='light'
     />
     <meta
       name='theme-color'
       content={themeColor.dark}
       media='(prefers-color-scheme: dark)'
+      data-scheme='dark'
     />
+    <script is:inline>
+      // The visitor's pick of light or dark (src/scripts/theme.ts), before
+      // the first paint; without one, the system's scheme.
+      try {
+        const theme = localStorage.getItem('theme');
+        if (theme === 'light' || theme === 'dark') {
+          document.documentElement.dataset.theme = theme;
+          for (const meta of document.querySelectorAll(
+            'meta[name=theme-color]',
+          ))
+            meta.media = meta.dataset.scheme === theme ? 'all' : 'not all';
+        }
+      } catch {}
+    </script>
     <title>{title}</title>
     <Font cssVariable='--font-body' preload={weights(preload.body)} />
     <Font cssVariable='--font-display' preload={weights(preload.display)} />

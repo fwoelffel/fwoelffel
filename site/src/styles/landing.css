@@ -1,33 +1,18 @@
 /* The home page's world: an engineer's datasheet on graph paper. */
 
 :root {
-  --ground: #e4e8e3;
-  --grid: #cfd6cf;
-  --sheet: #f6f7f4;
-  --ink: #1b2420;
-  --mute: #5a6860;
-  --accent: #1f7a5a;
-  --hover: #ebeee9;
-  --inv: #1b2420;
-  --inv-ink: #f6f7f4;
-  --inv-mute: #a9b8af;
+  --ground: light-dark(#e4e8e3, #0f1412);
+  --grid: light-dark(#cfd6cf, #1c2420);
+  --sheet: light-dark(#f6f7f4, #161d1a);
+  --ink: light-dark(#1b2420, #e3e9e5);
+  --mute: light-dark(#5a6860, #8d9b93);
+  --accent: light-dark(#1f7a5a, #5cc59c);
+  --hover: light-dark(#ebeee9, #1d2622);
+  --inv: light-dark(#1b2420, #e3e9e5);
+  --inv-ink: light-dark(#f6f7f4, #161d1a);
+  --inv-mute: light-dark(#a9b8af, #4f5c55);
   --focus: var(--accent);
   --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --ground: #0f1412;
-    --grid: #1c2420;
-    --sheet: #161d1a;
-    --ink: #e3e9e5;
-    --mute: #8d9b93;
-    --accent: #5cc59c;
-    --hover: #1d2622;
-    --inv: #e3e9e5;
-    --inv-ink: #161d1a;
-    --inv-mute: #4f5c55;
-  }
 }
 
 body {

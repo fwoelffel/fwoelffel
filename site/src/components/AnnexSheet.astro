@@ -65,14 +65,8 @@ const closes = back.href === '/';
   .veil {
     position: fixed;
     inset: 0;
-    background: rgb(15 20 18 / 0.45);
+    background: light-dark(rgb(15 20 18 / 0.45), rgb(0 0 0 / 0.55));
     view-transition-name: veil;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    .veil {
-      background: rgb(0 0 0 / 0.55);
-    }
   }
 
   .annex-sheet {

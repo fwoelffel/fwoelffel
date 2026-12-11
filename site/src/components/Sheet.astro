@@ -2,7 +2,8 @@
 /**
  * The datasheet's frame: a ruled sheet on graph paper (src/styles/
  * landing.css) with its title block along the top (FW mark, host, a
- * reference cell, the build's revision). The page's own rows go in the slot,
+ * reference cell, the build's revision, the theme button). The page's own
+ * rows go in the slot,
  * under the title block: the sheet is a grid of auto, 1fr, auto rows.
  * Used by the home page (Landing.astro) and the 404 page.
  */
@@ -30,10 +31,25 @@ const markViewBox = `${markBox.x} ${markBox.y} ${markBox.width} ${markBox.height
     </span>
     <span>{identity.host}</span>
     <span class='ref'>{reference}</span>
-    <span class='rev'>Rev. {__REVISION__}</span>
+    <span class='rev'>
+      <span class='rev-k'>Rev.&nbsp;</span>
+      {__REVISION__}
+    </span>
+    {/* Shown by its script (src/scripts/theme.ts): no use without it. */}
+    <button class='theme' type='button' data-theme-toggle hidden>
+      <svg viewBox='0 0 24 24' aria-hidden='true'>
+        <circle cx='12' cy='12' r='8.25'></circle>
+        <path d='M12 3.75a8.25 8.25 0 0 1 0 16.5z'></path>
+      </svg>
+    </button>
   </header>
   <slot />
 </Tag>
+
+<script>
+  import { initTheme } from '../scripts/theme';
+  initTheme();
+</script>
 
 <style>
   .sheet {
@@ -57,7 +73,7 @@ const markViewBox = `${markBox.x} ${markBox.y} ${markBox.width} ${markBox.height
   .bar {
     --bar-h: 3.5rem;
     display: grid;
-    grid-template-columns: auto 1fr auto auto;
+    grid-template-columns: auto 1fr auto auto auto;
     border-bottom: var(--rule);
     font: 400 0.875rem/1.2 var(--mono);
   }
@@ -87,14 +103,63 @@ const markViewBox = `${markBox.x} ${markBox.y} ${markBox.width} ${markBox.height
     border-right: 0;
   }
 
+  /* Light or dark: the title block's last cell, square like the logo's. */
+  .theme {
+    display: grid;
+    place-items: center;
+    width: var(--bar-h);
+    min-height: var(--bar-h);
+    padding: 0;
+    border: 0;
+    border-left: var(--rule);
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .theme[hidden] {
+    display: none;
+  }
+
+  .theme svg {
+    width: 1.375rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+  }
+
+  .theme path {
+    fill: currentColor;
+    stroke: none;
+  }
+
+  @media (hover: hover) {
+    .theme:hover {
+      background: var(--hover);
+    }
+  }
+
   @media (max-width: 30rem) {
     .bar {
-      grid-template-columns: auto 1fr auto;
+      grid-template-columns: auto 1fr auto auto;
       font-size: 0.75rem;
     }
 
     .bar .ref {
       display: none;
+    }
+
+    /* Room for the theme button: tighter cells, the bare hash. */
+    .bar > span:not(.logo) {
+      padding: 0 0.75rem;
+    }
+
+    .rev-k {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
     }
   }
 
