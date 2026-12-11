@@ -14,6 +14,7 @@
 import Card from './card/Card.astro';
 import IconSprite from './card/IconSprite.astro';
 import { identity } from '../config';
+import { findCard } from '../scripts/deck';
 import { collectorNumber, variants } from '../variants';
 
 const many = variants.length > 1;
@@ -83,6 +84,8 @@ const many = variants.length > 1;
         : 'Click the card to flip it'}
     </span>
   </p>
+  {/* The same hash rule as src/scripts/deck.ts, written out from its source. */}
+  <script is:inline set:html={`const findCard = ${findCard};`} />
   <script is:inline>
     {
       const deck = document.currentScript.parentElement;
@@ -91,19 +94,8 @@ const many = variants.length > 1;
       // A reload always deals another card, even with a hash.
       const reload =
         performance.getEntriesByType('navigation')[0]?.type === 'reload';
-      // The hash names a card, forgiving case, accents and a typo'd ending
-      // (same rule as findCard in src/scripts/deck.ts).
-      let h = location.hash.slice(1);
-      try {
-        h = decodeURIComponent(h);
-      } catch {}
-      h = h
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .toLowerCase();
-      let i = reload ? -1 : ids.indexOf(h);
-      if (i < 0 && !reload && h.length >= 3)
-        i = ids.findIndex((id) => h.startsWith(id) || id.startsWith(h));
+      // The card the hash names (findCard, defined just above).
+      let i = reload ? -1 : findCard(ids, location.hash);
       if (i >= 0 && location.hash !== '#' + ids[i])
         history.replaceState(null, '', '#' + ids[i]);
       if (i < 0) {
