@@ -33,13 +33,12 @@ const { class: className, inline, ...rest } = Astro.props;
           <Icon name={link.icon} />
         </i>
         <span>
-          <b>{link.label}</b>
-          <small>{link.caption}</small>
+          <b>{link.label}</b> <small>{link.caption}</small>
         </span>
         <em>
           <Icon name='arrow' />
         </em>
-        <span class='sr-only'>(new tab)</span>
+        <span class='sr-only'> (new tab)</span>
       </a>
     </li>
   ))}

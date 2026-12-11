@@ -303,7 +303,8 @@ const { fears, loves, fuel, talent } = creature;
 
   .flavor {
     margin: 0;
-    padding: 0.45em 0.65em;
+    /* Never under 8px of air beside the 11px text on small cards. */
+    padding: 0.45em max(0.65em, 0.5rem);
     border: 1px solid var(--creature-line);
     border-radius: 0.3em;
     font-size: var(--fine);

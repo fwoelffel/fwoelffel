@@ -9,6 +9,10 @@
  */
 import { dial, greenRay, hours, R, ticks } from '../scripts/dial';
 import { place } from '../scripts/sky';
+import { annexes } from '../config';
+
+// The appendix's one name, as the landing and the index give it.
+const title = annexes.find((a) => a.href === '/appendices/clock')!.title;
 
 const built = Date.now();
 const d = dial(built);
@@ -24,7 +28,7 @@ const builtOn = new Intl.DateTimeFormat('en-GB', {
 <div class='clock' data-clock>
   <header class='head'>
     <p class='k'>Drawing C-1 · Strasbourg</p>
-    <h1>Astronomical clock</h1>
+    <h1>{title}</h1>
     <p class='lede'>
       The Sun and the Moon over Strasbourg, drawn on a 24-hour dial. Everything
       is computed in your browser.
@@ -129,7 +133,7 @@ const builtOn = new Intl.DateTimeFormat('en-GB', {
               cy={d.sun.y}
               r='14'
               data-k='sun'></circle>
-            <circle class='moon-dark' r={R.moon}></circle>
+            <circle class='moon-dark' r={R.moon} fill='url(#night)'></circle>
             <path class='moon-lit' d={d.moon} data-k='moon'></path>
             <circle class='moon-rim' r={R.moon}></circle>
           </svg>
@@ -283,6 +287,12 @@ const builtOn = new Intl.DateTimeFormat('en-GB', {
     padding: clamp(0.5rem, 3dvh, 2rem) 0 clamp(1rem, 3dvh, 2rem);
   }
 
+  /* Straight on the graph paper: a shade deeper than the cells' labels,
+     so it keeps AA where a grid line runs under it. */
+  .head .k {
+    color: color-mix(in srgb, var(--mute) 70%, var(--ink));
+  }
+
   h1 {
     margin: 0;
     font-size: clamp(2.25rem, 6vw, 3.75rem);
@@ -392,8 +402,9 @@ const builtOn = new Intl.DateTimeFormat('en-GB', {
     background: color-mix(in srgb, var(--accent) 9%, var(--sheet));
   }
 
+  /* The accent, a shade deeper: AA on the green panel at this size. */
   .green .k {
-    color: var(--accent);
+    color: color-mix(in srgb, var(--accent) 80%, var(--ink));
   }
 
   .story {
@@ -578,10 +589,6 @@ const builtOn = new Intl.DateTimeFormat('en-GB', {
   }
 
   /* Dark scheme: the lit side stays the light one. */
-  .moon-dark {
-    fill: light-dark(var(--ink), var(--ground));
-  }
-
   .moon-lit {
     fill: light-dark(var(--sheet), var(--ink));
   }

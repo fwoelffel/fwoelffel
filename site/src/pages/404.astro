@@ -49,16 +49,24 @@ import { landingTheme } from '../styles/theme-colors';
       </div>
     </div>
 
-    <a class='home' href='/'>
-      <span class='k'>Return to</span>
+    <a class='home' href='/' data-home>
+      <span class='k'>Return to</span>{' '}
       <span class='name'>
         <span class='arrow' aria-hidden='true'>
           ←
         </span>{' '}
-        Home page
+        <span data-home-name>Home page</span>
       </span>
     </a>
   </Sheet>
+  {/* A broken link under /appendices/ leads back to their index, one level
+      up, not all the way home. Without JavaScript: home. */}
+  <script is:inline>
+    if (/^\/appendices\/./.test(location.pathname)) {
+      document.querySelector('[data-home]').href = '/appendices';
+      document.querySelector('[data-home-name]').textContent = 'Appendices';
+    }
+  </script>
 </Base>
 
 <style>
@@ -237,6 +245,18 @@ import { landingTheme } from '../styles/theme-colors';
     .home {
       min-height: 0;
       padding-block: 0.875rem;
+    }
+  }
+
+  /* 320 px phones: the drawing is hidden there anyway; the message takes
+     the row's whole width, so the sheet keeps its frame. */
+  @media (max-width: 22.5rem) {
+    .title {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .drawing {
+      display: none;
     }
   }
 

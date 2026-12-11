@@ -177,10 +177,10 @@ const glyphs: Record<(typeof arcane.cost)[number], string> = {
     --portrait-h: 100%;
   }
 
-  /* Frame the face with its forehead: the square photo is cropped to a
-     landscape box. */
+  /* Frame the whole head: the square photo is cropped to a landscape box
+     (a wide one on phones), so the crop starts near the top of the photo. */
   .art :global(img) {
-    object-position: 50% 28%;
+    object-position: 50% 2%;
   }
 
   .type {
