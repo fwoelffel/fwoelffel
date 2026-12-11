@@ -10,6 +10,9 @@ import { annexes, identity, links } from '../config';
 import { markPath } from './mark';
 import { mcCrescent, mcDisc } from './manyclaudes';
 import { clockMark } from './clock-mark';
+import config from '../config.ts?raw';
+import sky from '../scripts/sky.ts?raw';
+import dial from '../scripts/dial.ts?raw';
 
 interface Props {
   /** `main` on the home page; a plain `div` behind the cards' sheet. */
@@ -21,6 +24,36 @@ const { as = 'main' } = Astro.props;
 // title is the page's one h1.
 const Name = as === 'main' ? 'h1' : 'p';
 
+// One character in 60 twinkles: a seeded pick, so every build is the same.
+let seed = 42;
+const sprinkle = (code: string) => {
+  const bits = [''];
+  for (const c of code) {
+    seed = (seed * 16807) % 2147483647;
+    if (c !== ' ' && seed / 2147483647 < 1 / 60) bits.push(c, '');
+    else bits[bits.length - 1] += c;
+  }
+  return bits;
+};
+
+// The site's own source as one dense wall (whitespace collapsed): its
+// strings stay strings (accent colour), the code between them becomes
+// [code, twinkle, code, …]. Printed four times: the loop moves by one copy, and three always
+// cover the row, even on a 2560 px screen where a copy is short.
+const listing = [config, sky, dial]
+  .join('\n')
+  .split(/('[^'\n]*'|`[^`\n]*`)/)
+  .map((part, i) => {
+    const flat = part.replace(/\s+/g, ' ');
+    return i % 2 ? flat : sprinkle(flat);
+  });
+
+// The mark's shape on the drawing's grid, as a mask: the code lights up
+// inside it.
+const markMask = `--mark-mask: url("data:image/svg+xml,${encodeURIComponent(
+  `<svg xmlns='http://www.w3.org/2000/svg' viewBox='4 14 266 232'><path d='${markPath}'/></svg>`,
+)}")`;
+
 const ref = `${identity.initials}-${new Date().getFullYear()}`;
 // The drawing's angle mark: where the W's left diagonal meets the baseline.
 const foot = { x: 62.21, y: 212 };
@@ -31,6 +64,10 @@ const arc = (r: number) =>
 
 <Sheet as={as} reference={`Ref. ${ref}`}>
   <div class='title'>
+    <label class='pause'>
+      <input type='checkbox' />
+      Pause motion
+    </label>
     <div class='measure'>
       <Name class='fullname'>
         <span class='first'>{identity.firstName}</span>{' '}
@@ -41,7 +78,35 @@ const arc = (r: number) =>
       </p>
     </div>
     <div class='drawing' aria-hidden='true'>
+      <div class='listing'>
+        {[1, 2, 3, 4].map(() => (
+          <p>
+            {listing.map((part) =>
+              typeof part === 'string' ? (
+                <span>{part}</span>
+              ) : (
+                part.map((bit, j) => (j % 2 ? <i>{bit}</i> : bit))
+              ),
+            )}
+          </p>
+        ))}
+      </div>
       <div class='plate'>
+        <div class='glow' style={markMask}>
+          <div class='listing lit'>
+            {[1, 2, 3, 4].map(() => (
+              <p>
+                {listing.map((part) =>
+                  typeof part === 'string' ? (
+                    <span>{part}</span>
+                  ) : (
+                    part.map((bit, j) => (j % 2 ? <i>{bit}</i> : bit))
+                  ),
+                )}
+              </p>
+            ))}
+          </div>
+        </div>
         <svg viewBox='4 14 266 232'>
           <path class='axis' d='M128 24V224'></path>
           <path
@@ -125,6 +190,11 @@ const arc = (r: number) =>
   </div>
 </Sheet>
 
+<script>
+  import { initGlow } from '../scripts/glow';
+  initGlow();
+</script>
+
 <style>
   .k {
     display: block;
@@ -144,7 +214,129 @@ const arc = (r: number) =>
   }
 
   .measure {
+    position: relative;
+    z-index: 1;
     width: fit-content;
+  }
+
+  /* The site's source, behind the whole row, scrolling in a loop, lit
+     inside the mark. The checkbox pauses it without JavaScript (WCAG 2.2.2). */
+  .title {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+
+  .listing {
+    position: absolute;
+    /* From above the row (its padding) and well left of the drawing,
+       across to the sheet's edge: the title clips it to its own box. */
+    top: -2.5rem;
+    left: -100vw;
+    width: calc(100vw + 100cqw + var(--pad));
+    z-index: -1;
+    word-break: break-all;
+    font: 400 0.75rem/1.6 var(--mono);
+    --code: color-mix(in srgb, var(--mute) 24%, var(--sheet));
+    color: var(--code);
+    /* Gone at the left edge, faint behind the name, full on the right. */
+    mask-image: linear-gradient(
+      to left,
+      #000,
+      rgb(0 0 0 / 0.2) 60vw,
+      transparent 95vw
+    );
+    /* Line by line, like a terminal: the scroll runs steadily but the
+       text only moves by whole lines, at once. */
+    translate: 0 round(down, var(--listing-scroll) * -25%, 1lh);
+    animation: listing-scroll 50s linear infinite;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .listing p {
+    margin: 0;
+  }
+
+  .listing span {
+    color: color-mix(in srgb, var(--accent) 40%, var(--sheet));
+  }
+
+  /* A few characters flash in the accent colour now and then; mixed
+     periods and offsets keep it from reading as a pattern. */
+  .listing i {
+    font-style: normal;
+    animation: listing-twinkle 9s infinite;
+  }
+
+  .listing i:nth-of-type(2n) {
+    animation-duration: 13s;
+  }
+
+  .listing i:nth-of-type(3n) {
+    animation-delay: -4s;
+  }
+
+  .listing i:nth-of-type(5n) {
+    animation-delay: -7s;
+  }
+
+  .listing i:nth-of-type(7n) {
+    animation-duration: 6s;
+  }
+
+  /* Lit for about a fifth of each period (1.2 to 2.6 s). */
+  @keyframes listing-twinkle {
+    82%,
+    96% {
+      color: var(--accent);
+      text-shadow: 0 0 0.3em var(--accent);
+    }
+
+    0%,
+    76%,
+    100% {
+      color: var(--code);
+    }
+  }
+
+  .title:has(.pause :checked) :is(.listing, .listing i) {
+    animation-play-state: paused;
+  }
+
+  /* In the row's top right corner, a 44 px target. */
+  .pause {
+    position: absolute;
+    top: 0;
+    right: 0;
+    padding: 0 var(--pad);
+    background: var(--sheet);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    font: 400 0.8125rem/1 var(--mono);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--mute);
+    cursor: pointer;
+  }
+
+  .pause input {
+    margin: 0;
+    accent-color: var(--accent);
+  }
+
+  @property --listing-scroll {
+    syntax: '<number>';
+    inherits: false;
+    initial-value: 0;
+  }
+
+  @keyframes listing-scroll {
+    to {
+      --listing-scroll: 1;
+    }
   }
 
   /* The mark drawn as the sheet's part, in outline, with its dimensions as
@@ -174,7 +366,47 @@ const arc = (r: number) =>
       var(--mark-r);
   }
 
+  /* The mark's inside: a lit copy of the listing, at the same place. */
+  .glow {
+    position: absolute;
+    inset: 0;
+    /* The mark's shape, crossed by faint scanlines, like a CRT. */
+    mask:
+      var(--mark-mask) 0 0 / 100% 100% no-repeat,
+      repeating-linear-gradient(#000 0 2px, rgb(0 0 0 / 0.55) 2px 3px);
+    mask-composite: intersect;
+  }
+
+  .lit {
+    /* The plate is centred in the drawing (the listing's frame). */
+    top: calc(-2.5rem - (100cqh - 100%) / 2);
+    left: calc(-100vw - (100cqw - 100%) / 2);
+    color: var(--accent);
+    /* Neon held close to the glyphs: a hot core, a tight halo and a
+       faint one, no wash on the paper around them. */
+    text-shadow:
+      0 0 0.06em currentColor,
+      0 0 0.18em var(--accent),
+      0 0 0.45em color-mix(in srgb, var(--accent) 45%, transparent);
+    mask-image: none;
+  }
+
+  .lit span {
+    color: var(--ink);
+  }
+
+  .lit i {
+    animation: none;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .lit {
+      color: color-mix(in srgb, var(--accent) 35%, #fff);
+    }
+  }
+
   .plate svg {
+    position: relative;
     display: block;
     width: 100%;
     height: 100%;
@@ -199,9 +431,10 @@ const arc = (r: number) =>
     initial-value: 6;
   }
 
+  /* Hidden, not removed: the lit listing keeps step with the other. */
   @container (max-width: 18.5rem) or (max-height: 16rem) {
     .plate {
-      display: none;
+      visibility: hidden;
     }
   }
 
@@ -221,9 +454,10 @@ const arc = (r: number) =>
     stroke: var(--grid);
   }
 
+  /* A soft outline: the lit code draws the mark, the line only frames it. */
   .drawing .ink {
-    stroke: var(--ink);
-    stroke-width: 1.5px;
+    stroke: color-mix(in srgb, var(--mute) 30%, var(--sheet));
+    stroke-dasharray: 4 3;
   }
 
   .drawing .accent-line {
@@ -690,6 +924,15 @@ const arc = (r: number) =>
     .go,
     .mini::after {
       transition: none;
+    }
+
+    .listing,
+    .listing i {
+      animation: none;
+    }
+
+    .pause {
+      display: none;
     }
   }
 </style>
