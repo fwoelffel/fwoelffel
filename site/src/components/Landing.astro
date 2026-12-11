@@ -229,11 +229,14 @@ const arc = (r: number) =>
 
   .listing {
     position: absolute;
-    /* From above the row (its padding) and well left of the drawing,
-       across to the sheet's edge: the title clips it to its own box. */
+    /* From above the row (its padding) to the sheet's edge, reaching well
+       left of the drawing: the title clips it to its own box. At least
+       180 characters wide whatever the screen, so a copy runs about 44
+       lines and phones scroll as slowly as a laptop. */
+    --listing-w: max(180em, 100vw + 100cqw + var(--pad));
     top: -2.5rem;
-    left: -100vw;
-    width: calc(100vw + 100cqw + var(--pad));
+    left: calc(100cqw + var(--pad) - var(--listing-w));
+    width: var(--listing-w);
     z-index: -1;
     word-break: break-all;
     font: 400 0.75rem/1.6 var(--mono);
@@ -256,6 +259,13 @@ const arc = (r: number) =>
 
   .listing p {
     margin: 0;
+  }
+
+  /* Phones: finer print, still 180 characters to the line. */
+  @media (max-width: 40rem) {
+    .listing {
+      font-size: 0.625rem;
+    }
   }
 
   .listing span {
@@ -380,7 +390,7 @@ const arc = (r: number) =>
   .lit {
     /* The plate is centred in the drawing (the listing's frame). */
     top: calc(-2.5rem - (100cqh - 100%) / 2);
-    left: calc(-100vw - (100cqw - 100%) / 2);
+    left: calc(100cqw + var(--pad) - var(--listing-w) - (100cqw - 100%) / 2);
     color: light-dark(
       var(--accent),
       color-mix(in srgb, var(--accent) 35%, #fff)
