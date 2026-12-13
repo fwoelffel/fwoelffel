@@ -91,9 +91,10 @@ export function createTilt(reducedMotion: MediaQueryList): Tilt {
   }
 
   function tick(now: number): void {
-    // Keyboard users inside the card count as active: no drift under focus.
-    if (card.contains(document.activeElement)) lastInput = now;
-    const idle = now - lastInput > IDLE_AFTER;
+    // Keyboard users inside the card count as active: no drift under focus,
+    // but the loop still stops once the card has caught up with its target.
+    const focused = card.contains(document.activeElement);
+    const idle = !focused && now - lastInput > IDLE_AFTER;
     let settled = false;
     if (idle) {
       driftStart ??= now;
@@ -110,6 +111,10 @@ export function createTilt(reducedMotion: MediaQueryList): Tilt {
       }
     } else {
       driftStart = null;
+      settled =
+        focused &&
+        Math.abs(current.x - target.x) < SETTLED &&
+        Math.abs(current.y - target.y) < SETTLED;
     }
     // Frame-rate independent easing: snappy under a finger, lazy when idle.
     const dt = Math.min(now - (lastFrame || now), MAX_FRAME_GAP);
