@@ -13,10 +13,31 @@ export const place = {
   timeZone: 'Europe/Paris',
 } as const;
 
-export const DAY = 864e5;
+export const SECOND = 1000; // ms
+export const MINUTE = 60 * SECOND;
+export const MINUTES_PER_HOUR = 60;
+export const MINUTES_PER_DAY = 1440;
+export const DAY = MINUTES_PER_DAY * MINUTE; // ms
 const RAD = Math.PI / 180;
-const SYNODIC = 29.530588853; // days
+const NOON_HOUR = 12;
+const NOON = NOON_HOUR * MINUTES_PER_HOUR; // local minutes
+/** Days in NOAA's fractional year (it ignores leap days). */
+const YEAR_DAYS = 365;
+/** Minutes of time per radian: the equation of time comes out in radians. */
+const MINUTES_PER_RADIAN = MINUTES_PER_DAY / (2 * Math.PI);
+/** The Earth turns one degree of longitude in four minutes. */
+const MINUTES_PER_DEGREE = MINUTES_PER_DAY / 360;
+/** The Sun's centre at sunrise or sunset: 90° from the zenith, plus
+ * atmospheric refraction (34') and the Sun's apparent radius (16'). */
+const SUNRISE_ZENITH = 90.833; // degrees
+const SYNODIC = 29.530588853; // days, mean new moon to new moon
 const NEW_MOON = Date.UTC(2000, 0, 6, 18, 14); // a reference new moon
+const PHASE_COUNT = 8; // named phases, from new moon round to new moon
+/** Julian day of the Unix epoch (1970-01-01 00:00 UTC). */
+const UNIX_EPOCH_JD = 2440587.5;
+/** Meeus counts from the year 2000, in millennia. */
+const MEEUS_EPOCH_YEAR = 2000;
+const YEARS_PER_MILLENNIUM = 1000;
 
 const partsFormat = new Intl.DateTimeFormat('en-GB', {
   timeZone: place.timeZone,
@@ -50,22 +71,26 @@ export function localTime(ms: number): LocalTime {
 export function utcOffset(ms: number) {
   const t = localTime(ms);
   const wall = Date.UTC(t.year, t.month - 1, t.day, t.hour, t.minute, t.second);
-  return Math.round((wall - Math.floor(ms / 1000) * 1000) / 6e4);
+  // The wall clock has no milliseconds: drop them from the instant too.
+  return Math.round((wall - Math.floor(ms / SECOND) * SECOND) / MINUTE);
 }
 
 /** The same wall-clock time a number of days away, across DST changes. */
 export function addDays(ms: number, days: number) {
   const t = ms + days * DAY;
-  return t + (utcOffset(ms) - utcOffset(t)) * 6e4;
+  return t + (utcOffset(ms) - utcOffset(t)) * MINUTE;
 }
 
 /** Sunrise, sunset and solar noon on a local date, in local minutes. */
 export function sunTimes({ year, month, day }: LocalTime) {
   const dayOfYear =
+    // From 0 January (31 December): 1 January is day 1.
     (Date.UTC(year, month - 1, day) - Date.UTC(year, 0, 0)) / DAY;
-  const g = ((2 * Math.PI) / 365) * (dayOfYear - 1);
+  // NOAA's fractional year (radians) and its Fourier series, coefficients
+  // as published in NOAA's "General Solar Position Calculations".
+  const g = ((2 * Math.PI) / YEAR_DAYS) * (dayOfYear - 1);
   const eqTime =
-    229.18 *
+    MINUTES_PER_RADIAN *
     (0.000075 +
       0.001868 * Math.cos(g) -
       0.032077 * Math.sin(g) -
@@ -81,13 +106,14 @@ export function sunTimes({ year, month, day }: LocalTime) {
     0.00148 * Math.sin(3 * g);
   const lat = place.lat * RAD;
   const cosH =
-    (Math.cos(90.833 * RAD) - Math.sin(lat) * Math.sin(decl)) /
+    (Math.cos(SUNRISE_ZENITH * RAD) - Math.sin(lat) * Math.sin(decl)) /
     (Math.cos(lat) * Math.cos(decl));
   const hourAngle = Math.acos(Math.max(-1, Math.min(1, cosH))) / RAD;
   // The local offset that day (CET or CEST), read at noon UTC.
-  const noonUtc = localTime(Date.UTC(year, month - 1, day, 12));
-  const offset = (noonUtc.hour - 12) * 60 + noonUtc.minute;
-  const at = (ha: number) => 720 - 4 * (place.lon + ha) - eqTime + offset;
+  const noonUtc = localTime(Date.UTC(year, month - 1, day, NOON_HOUR));
+  const offset = (noonUtc.hour - NOON_HOUR) * MINUTES_PER_HOUR + noonUtc.minute;
+  const at = (ha: number) =>
+    NOON - MINUTES_PER_DEGREE * (place.lon + ha) - eqTime + offset;
   return { rise: at(hourAngle), set: at(-hourAngle), noon: at(0) };
 }
 
@@ -109,8 +135,9 @@ export function moon(ms: number) {
   return {
     phase,
     age,
-    lit: Math.round(((1 - Math.cos(2 * Math.PI * phase)) / 2) * 100),
-    name: phases[Math.floor(phase * 8 + 0.5) % 8],
+    lit: Math.round(((1 - Math.cos(2 * Math.PI * phase)) / 2) * 100), // %
+    // The nearest named phase: each one is centred on its eighth.
+    name: phases[Math.round(phase * PHASE_COUNT) % PHASE_COUNT],
   };
 }
 
@@ -120,7 +147,9 @@ export interface Equinox {
 }
 
 function equinoxesOf(year: number): Equinox[] {
-  const y = (year - 2000) / 1000;
+  // Meeus, Astronomical Algorithms, table 27.B (years 1000 to 3000):
+  // Julian ephemeris days of the mean equinoxes.
+  const y = (year - MEEUS_EPOCH_YEAR) / YEARS_PER_MILLENNIUM;
   const march =
     2451623.80984 +
     365242.37404 * y +
@@ -133,7 +162,7 @@ function equinoxesOf(year: number): Equinox[] {
     0.11575 * y ** 2 +
     0.00337 * y ** 3 +
     0.00078 * y ** 4;
-  const ms = (jde: number) => (jde - 2440587.5) * DAY;
+  const ms = (jde: number) => (jde - UNIX_EPOCH_JD) * DAY;
   return [
     { name: 'spring equinox', ms: ms(march) },
     { name: 'autumn equinox', ms: ms(september) },
@@ -147,7 +176,7 @@ function equinoxesAround(ms: number) {
 }
 
 /** The green ray showed for a few days on either side of an equinox. */
-const RAY_WINDOW = 3.5 * DAY;
+const RAY_WINDOW = 3.5 * DAY; // either side of the equinox
 
 /** The equinox within the ray's window of an instant, if any. */
 export function equinoxNear(ms: number) {

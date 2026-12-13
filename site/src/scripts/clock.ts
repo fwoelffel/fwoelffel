@@ -6,7 +6,7 @@
  * 2.2.2), and nothing runs while the tab is hidden.
  */
 import { dial, greenRay } from './dial';
-import { addDays, DAY } from './sky';
+import { addDays, DAY, SECOND } from './sky';
 
 export function initClock() {
   const root = document.querySelector<HTMLElement>('[data-clock]');
@@ -92,15 +92,17 @@ export function initClock() {
   function start() {
     stop();
     if (paused || document.hidden) return;
+    const untilNextSecond = () => SECOND - (Date.now() % SECOND);
     const loop = () => {
       render();
-      timer = window.setTimeout(loop, 1000 - (Date.now() % 1000));
+      timer = window.setTimeout(loop, untilNextSecond());
     };
-    timer = window.setTimeout(loop, 1000 - (Date.now() % 1000));
+    timer = window.setTimeout(loop, untilNextSecond());
   }
 
   const setOffset = (days: number) => {
-    offset = Math.max(-190, Math.min(190, days));
+    // The slider's range (Clock.astro) is the only one.
+    offset = Math.max(Number(slider.min), Math.min(Number(slider.max), days));
     slider.value = String(offset);
     render();
   };
