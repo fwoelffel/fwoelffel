@@ -115,4 +115,11 @@ export const annexes: Annex[] = [
       'The Sun and the Moon over Strasbourg, and the cathedral’s lost green ray.',
     href: '/appendices/clock',
   },
+  {
+    letter: 'D',
+    title: 'Mileage',
+    kind: 'Running stats · Strava',
+    summary: 'Twelve months of running, counted in bananas and cheeseburgers.',
+    href: '/appendices/mileage',
+  },
 ];

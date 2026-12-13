@@ -77,6 +77,10 @@
   --mc-tile: linear-gradient(#33365a, #15162b);
   --mc-crescent: #2a9f94;
   --mc-disc: #7c83f7;
+  --run-map: #fbfcf7;
+  --run-open: #ffe28c;
+  --run-contour: rgb(176 98 40 / 0.55);
+  --run-course: #bd1a82;
 }
 
 body {
