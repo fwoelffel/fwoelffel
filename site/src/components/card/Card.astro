@@ -44,6 +44,8 @@ const { variant, label, intro = false } = Astro.props;
 
 <style>
   .card {
+    /* the faces swap as the intro passes 90deg */
+    --card-face-swap: 0.25s;
     /* Fits the visible viewport on any phone, portrait or landscape
        (100dvh excludes Safari's toolbars), minus whatever sits under the
        card (--card-reserve, set by the deck) and above it (--card-chrome,
@@ -97,7 +99,7 @@ const { variant, label, intro = false } = Astro.props;
     translate: -50% -50%;
     /* In front of the faces, even while the card tilts. */
     transform: translateZ(3em);
-    min-height: 2.75rem;
+    min-height: var(--touch);
     padding: 0.5rem 1rem;
     border: 0;
     border-radius: 999px;
@@ -178,7 +180,7 @@ const { variant, label, intro = false } = Astro.props;
      0.15s + 0.1s. */
   @media (prefers-reduced-motion: no-preference) {
     .flipper {
-      transition: transform 0.95s cubic-bezier(0.2, 0.8, 0.2, 1);
+      transition: transform 0.95s var(--ease-arrive);
     }
 
     .face {
@@ -186,15 +188,15 @@ const { variant, label, intro = false } = Astro.props;
     }
 
     .card.is-intro .flipper {
-      animation: card-intro 0.75s 0.15s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+      animation: card-intro 0.75s 0.15s var(--ease-arrive) backwards;
     }
 
     .card.is-intro .front {
-      animation: card-face-swap 0.25s step-end;
+      animation: card-face-swap var(--card-face-swap) step-end;
     }
 
     .card.is-intro .back {
-      animation: card-face-swap-back 0.25s step-end;
+      animation: card-face-swap-back var(--card-face-swap) step-end;
     }
   }
 

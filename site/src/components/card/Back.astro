@@ -46,6 +46,7 @@ import Frame from './Frame.astro';
 
 <style>
   .inner {
+    --back-edge: 1.1em; /* fine print's distance from the top and bottom */
     position: relative;
     height: 100%;
     border-radius: var(--back-radius, 0.6em);
@@ -63,7 +64,7 @@ import Frame from './Frame.astro';
     align-items: center;
     gap: 0.6em;
     margin: 0;
-    font: 600 max(1em, 0.75rem) var(--display);
+    font: 600 max(1em, var(--deck-min-label)) var(--display);
     letter-spacing: 0.3em;
     text-transform: uppercase;
     color: var(--back-ink);
@@ -88,7 +89,7 @@ import Frame from './Frame.astro';
   }
 
   .about {
-    top: 1.1em;
+    top: var(--back-edge);
     text-transform: uppercase;
     text-wrap: balance;
   }
@@ -99,7 +100,7 @@ import Frame from './Frame.astro';
   }
 
   .legend {
-    bottom: 1.1em;
+    bottom: var(--back-edge);
   }
 
   .legend p {

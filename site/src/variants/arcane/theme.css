@@ -7,6 +7,9 @@
   --arcane-pale: #f3dfa6;
   --arcane-plate: linear-gradient(#f4ead2, #d3c095);
 
+  /* Where the light falls on the round gems and the link badges. */
+  --arcane-light: circle at 35% 30%;
+
   /* Dark stone border. */
   --frame-bg:
     repeating-radial-gradient(
@@ -45,7 +48,7 @@
   --link-radius: 0.4em;
   --link-color: var(--arcane-ink);
   --link-focus: #5b2d8c;
-  --link-badge-bg: radial-gradient(circle at 35% 30%, #4a3a63, #17121f);
+  --link-badge-bg: radial-gradient(var(--arcane-light), #4a3a63, #17121f);
   --link-badge-color: var(--arcane-pale);
 
   /* Etched foil: thin diagonal rainbow bands over a fine engraving. */

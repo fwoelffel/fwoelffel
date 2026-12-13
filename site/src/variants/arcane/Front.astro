@@ -121,7 +121,7 @@ const glyphs: Record<(typeof arcane.cost)[number], string> = {
   /* The role, right under the name, inside the title plate. */
   .role {
     margin: 0;
-    font: 600 max(0.72em, 0.6875rem)/1.2 var(--display);
+    font: 600 max(0.72em, var(--deck-min-text))/1.2 var(--display);
     letter-spacing: 0.04em;
     opacity: 0.85;
   }
@@ -147,15 +147,15 @@ const glyphs: Record<(typeof arcane.cost)[number], string> = {
   }
 
   .gear {
-    background: radial-gradient(circle at 35% 30%, #c79a5a, #6e4a1f);
+    background: radial-gradient(var(--arcane-light), #c79a5a, #6e4a1f);
   }
 
   .code {
-    background: radial-gradient(circle at 35% 30%, #5cc7c0, #1d5f66);
+    background: radial-gradient(var(--arcane-light), #5cc7c0, #1d5f66);
   }
 
   .bean {
-    background: radial-gradient(circle at 35% 30%, #a0705a, #3f2418);
+    background: radial-gradient(var(--arcane-light), #a0705a, #3f2418);
   }
 
   /* Art box: the live avatar, cropped to a landscape picture. */
@@ -185,7 +185,7 @@ const glyphs: Record<(typeof arcane.cost)[number], string> = {
 
   .type {
     min-height: 1.8em;
-    font: 600 max(0.95em, 0.6875rem) var(--display);
+    font: 600 max(0.95em, var(--deck-min-text)) var(--display);
     letter-spacing: 0.03em;
   }
 
@@ -232,7 +232,7 @@ const glyphs: Record<(typeof arcane.cost)[number], string> = {
   }
 
   .keywords {
-    font: 700 max(1em, 0.6875rem)/1.1 var(--display);
+    font: 700 max(1em, var(--deck-min-text))/1.1 var(--display);
     letter-spacing: 0.03em;
   }
 
@@ -242,7 +242,7 @@ const glyphs: Record<(typeof arcane.cost)[number], string> = {
   }
 
   .abilities :global(small) {
-    font-size: max(0.85em, 0.6875rem);
+    font-size: max(0.85em, var(--deck-min-text));
     font-style: italic;
   }
 
@@ -253,7 +253,7 @@ const glyphs: Record<(typeof arcane.cost)[number], string> = {
   .flavor {
     padding-top: 0.35em;
     border-top: 1px solid rgb(90 55 20 / 0.35);
-    font-size: max(0.8em, 0.6875rem);
+    font-size: max(0.8em, var(--deck-min-text));
     font-style: italic;
     line-height: 1.25;
   }
@@ -271,7 +271,7 @@ const glyphs: Record<(typeof arcane.cost)[number], string> = {
   }
 
   .foot > span {
-    font-size: max(1em, 0.6875rem);
+    font-size: max(1em, var(--deck-min-text));
     white-space: nowrap;
     opacity: 0.8;
   }

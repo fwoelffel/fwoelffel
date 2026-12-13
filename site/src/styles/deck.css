@@ -2,6 +2,8 @@
    .deck-world box (the sheet on /appendices/cards), so it never leaks into the
    datasheet drawn behind the sheet. */
 .deck-world {
+  --deck-min-text: 0.6875rem; /* 11px: the smallest text that carries meaning */
+  --deck-min-label: 0.75rem; /* 12px: the smallest bold label on the card */
   --s1: light-dark(#e9ecff, #1b2150);
   --s2: light-dark(#c3c9ea, #06070f);
   --ink: light-dark(#2a2f55, #c9d0ff);
@@ -13,7 +15,7 @@
   /* Smallest card text that carries meaning: 0.62 of the card unit, never
      under 11px (on a small phone the card unit drops to ~13px). The em
      resolves where it is used, so set it as a font-size. */
-  --fine: max(0.62em, 0.6875rem);
+  --fine: max(0.62em, var(--deck-min-text));
 }
 
 .deck-world {

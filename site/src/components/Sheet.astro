@@ -142,6 +142,7 @@ const markViewBox = `${markBox.x} ${markBox.y} ${markBox.width} ${markBox.height
     }
   }
 
+  /* Narrow phones: no reference cell, tighter cells. */
   @media (max-width: 30rem) {
     .bar {
       grid-template-columns: auto 1fr auto auto;
@@ -159,15 +160,17 @@ const markViewBox = `${markBox.x} ${markBox.y} ${markBox.width} ${markBox.height
     }
   }
 
+  /* The narrowest phones (360 px and less): tighter still. */
   @media (max-width: 22.5rem) {
     .bar > span:not(.logo) {
       padding: 0 0.5rem;
     }
   }
 
+  /* Short screens: a lower title block, its cells still 44 px targets. */
   @media (max-height: 44rem) {
     .bar {
-      --bar-h: 2.75rem;
+      --bar-h: var(--touch);
     }
   }
 </style>

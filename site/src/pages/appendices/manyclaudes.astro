@@ -84,6 +84,12 @@ import { manyclaudes, mcCrescent, mcDisc } from '../../components/manyclaudes';
 <style>
   /* The app's palette: whiteprint (light), cyanotype (dark). */
   :global(.mc-world) {
+    /* The sheet's width, which the notice under it keeps. */
+    --mc-width: 68rem;
+    /* Body copy: the pitch's second paragraph and the privacy notes. */
+    --mc-copy-size: clamp(1rem, 1.3vw, 1.125rem);
+    /* The symbol's strokes, the disc and the crescent. */
+    --mc-symbol-stroke: 1.75px;
     --paper: light-dark(#e9ebfa, #171933);
     --panel: light-dark(#f5f6fd, #1e2142);
     --line: light-dark(rgb(74 81 201 / 0.13), rgb(124 131 247 / 0.14));
@@ -97,7 +103,7 @@ import { manyclaudes, mcCrescent, mcDisc } from '../../components/manyclaudes';
     background-image:
       linear-gradient(var(--line) 1px, transparent 1px),
       linear-gradient(90deg, var(--line) 1px, transparent 1px);
-    background-size: 2.5rem 2.5rem;
+    background-size: var(--datasheet-grid) var(--datasheet-grid);
   }
 
   :global(.mc-world ::selection) {
@@ -110,7 +116,7 @@ import { manyclaudes, mcCrescent, mcDisc } from '../../components/manyclaudes';
     --pad: clamp(1rem, 1.8vw, 1.625rem);
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    max-width: 68rem;
+    max-width: var(--mc-width);
     margin: clamp(0.5rem, 3dvh, 2rem) auto 0;
     border: var(--rule);
     background: var(--panel);
@@ -164,7 +170,7 @@ import { manyclaudes, mcCrescent, mcDisc } from '../../components/manyclaudes';
     max-width: 46ch;
     margin: 0.75rem 0 0;
     color: var(--mute);
-    font-size: clamp(1rem, 1.3vw, 1.125rem);
+    font-size: var(--mc-copy-size);
     line-height: 1.4;
   }
 
@@ -188,12 +194,12 @@ import { manyclaudes, mcCrescent, mcDisc } from '../../components/manyclaudes';
 
   .drawing .disc {
     stroke: var(--accent);
-    stroke-width: 1.75px;
+    stroke-width: var(--mc-symbol-stroke);
   }
 
   .drawing .crescent {
     stroke: var(--teal);
-    stroke-width: 1.75px;
+    stroke-width: var(--mc-symbol-stroke);
   }
 
   /* Specification table. */
@@ -246,7 +252,7 @@ import { manyclaudes, mcCrescent, mcDisc } from '../../components/manyclaudes';
   .privacy li {
     max-width: 44ch;
     padding-left: 1.25rem;
-    font-size: clamp(1rem, 1.3vw, 1.125rem);
+    font-size: var(--mc-copy-size);
     line-height: 1.35;
     background: linear-gradient(var(--teal), var(--teal)) 0 0.55em / 0.5rem
       1.5px no-repeat;
@@ -302,12 +308,13 @@ import { manyclaudes, mcCrescent, mcDisc } from '../../components/manyclaudes';
   }
 
   .fine {
-    max-width: 68rem;
+    max-width: var(--mc-width);
     margin: 0.875rem auto 0;
     font-size: 0.8125rem;
     color: var(--mute);
   }
 
+  /* Narrow: the specs and the privacy notes stack. */
   @media (max-width: 48rem) {
     .specs,
     .privacy {
@@ -320,6 +327,7 @@ import { manyclaudes, mcCrescent, mcDisc } from '../../components/manyclaudes';
     }
   }
 
+  /* Phones: no symbol, one column. */
   @media (max-width: 34rem) {
     .title {
       grid-template-columns: minmax(0, 1fr);

@@ -13,6 +13,52 @@
   --inv-mute: light-dark(#a9b8af, #4f5c55);
   --focus: var(--accent);
   --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  /* The graph paper's square (half as big on phones). */
+  --datasheet-grid: 2.5rem;
+  /* The mono labels (“Focus”, “Pause motion”…): size and tracking. */
+  --datasheet-label-size: 0.8125rem;
+  --datasheet-label-tracking: 0.04em;
+  /* The title row (the name or the error and its dimension line), shared
+     by the home page and the 404: its padding, and on short screens. */
+  --datasheet-title-pad: clamp(1.25rem, 4dvh, 2.5rem);
+  --datasheet-title-pad-short: 0.75rem;
+  /* The name's size to span the screen: about 4.1 em wide, with 5rem left
+     for the sheet's margins; capped by the screen's height. */
+  --datasheet-name-fit: calc((100vw - 5rem) / 4.1);
+  --datasheet-name-size: clamp(
+    3rem,
+    min(var(--datasheet-name-fit), 23dvh),
+    15rem
+  );
+  --datasheet-name-size-short: clamp(
+    2.5rem,
+    min(var(--datasheet-name-fit), 17dvh),
+    15rem
+  );
+  /* The name's lines set tight, and its letters. */
+  --datasheet-name-leading: 0.86;
+  --datasheet-name-tracking: -0.045em;
+  /* The dimension line under the name: gap to its text, space above it
+     (and on short screens), padding, text size, shortest line each side. */
+  --datasheet-dim-gap: 0.75rem;
+  --datasheet-dim-space: clamp(1rem, 3dvh, 1.75rem);
+  --datasheet-dim-space-short: 0.75rem;
+  --datasheet-dim-pad: 0.15rem;
+  --datasheet-dim-size: clamp(1.0625rem, 1.5vw, 1.375rem);
+  --datasheet-dim-min: 1rem;
+  /* The link cells: least height, gap from label to name, name's size and
+     tracking. */
+  --datasheet-link-min: 5.5rem;
+  --datasheet-link-gap: 0.75rem;
+  --datasheet-link-size: clamp(1.375rem, 2.8vw, 2.5rem);
+  --datasheet-link-tracking: -0.02em;
+  /* A cell's focus ring, drawn inside it, clear of its rules. */
+  --datasheet-focus-inset: -5px;
+  /* The drawing: its viewBox's origin (drawingBox in mark.ts), in grid
+     units, and its centre line's dash (long dash, dot). */
+  --datasheet-origin-x: 4;
+  --datasheet-origin-y: 14;
+  --datasheet-axis-dash: 14 3 2 3;
   /* The appendices' previews (the landing's cell, the index's plates), in
      their own worlds' colours: the same in light and dark. */
   --holo: linear-gradient(
@@ -41,11 +87,13 @@ body {
   background-image:
     linear-gradient(var(--grid) 1px, transparent 1px),
     linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-  background-size: 2.5rem 2.5rem;
+  background-size: var(--datasheet-grid) var(--datasheet-grid);
 }
 
+/* Phones: a finer grid. */
 @media (max-width: 40rem) {
   body {
-    background-size: 1.25rem 1.25rem;
+    background-size: calc(var(--datasheet-grid) / 2)
+      calc(var(--datasheet-grid) / 2);
   }
 }

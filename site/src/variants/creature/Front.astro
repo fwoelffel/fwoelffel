@@ -110,7 +110,7 @@ const { fears, loves, fuel, talent } = creature;
     letter-spacing: 0.12em;
     text-transform: uppercase;
     background: var(--creature-ink);
-    color: #e9fff6;
+    color: var(--creature-mint-ink);
   }
 
   .name {
@@ -121,7 +121,7 @@ const { fears, loves, fuel, talent } = creature;
 
   .role {
     margin: 0.15em 0 0;
-    font: 600 max(0.72em, 0.6875rem)/1.15 var(--display);
+    font: 600 max(0.72em, var(--deck-min-text))/1.15 var(--display);
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--creature-ink);
@@ -134,7 +134,7 @@ const { fears, loves, fuel, talent } = creature;
   }
 
   .hp small {
-    font-size: max(0.45em, 0.6875rem);
+    font-size: max(0.45em, var(--deck-min-text));
     margin-right: 0.1em;
     letter-spacing: 0.08em;
   }
@@ -177,7 +177,7 @@ const { fears, loves, fuel, talent } = creature;
 
   .talent {
     margin: 0;
-    font-size: max(0.66em, 0.6875rem);
+    font-size: max(0.66em, var(--deck-min-text));
     line-height: 1.3;
   }
 
@@ -213,20 +213,20 @@ const { fears, loves, fuel, talent } = creature;
     content: '<>' / '';
     display: grid;
     place-items: center;
-    width: 1.65em;
-    height: 1.85em;
+    width: var(--creature-token-w);
+    height: var(--creature-token-h);
     flex: none;
-    clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+    clip-path: var(--creature-hex);
     font: 700 0.95em var(--display);
     color: #fff;
     background: var(--creature-token);
   }
 
   .attacks :global(i) {
-    width: 1.65em;
-    height: 1.85em;
+    width: var(--creature-token-w);
+    height: var(--creature-token-h);
     margin-right: 0.45em;
-    clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+    clip-path: var(--creature-hex);
   }
 
   .attacks :global(b) {
@@ -236,7 +236,7 @@ const { fears, loves, fuel, talent } = creature;
   }
 
   .attacks :global(small) {
-    font-size: max(0.68em, 0.6875rem);
+    font-size: max(0.68em, var(--deck-min-text));
     opacity: 1;
     color: var(--creature-ink);
   }
@@ -271,7 +271,7 @@ const { fears, loves, fuel, talent } = creature;
   }
 
   .traits b {
-    font: 700 max(0.85em, 0.6875rem) var(--display);
+    font: 700 max(0.85em, var(--deck-min-text)) var(--display);
   }
 
   .cups {
@@ -286,7 +286,7 @@ const { fears, loves, fuel, talent } = creature;
     width: 0.7em;
     height: 0.6em;
     border-radius: 0.08em 0.08em 0.32em 0.32em;
-    background: #6d4c41;
+    background: var(--creature-coffee);
   }
 
   .cups i::after {
@@ -296,7 +296,7 @@ const { fears, loves, fuel, talent } = creature;
     top: 0.1em;
     width: 0.2em;
     height: 0.26em;
-    border: 0.08em solid #6d4c41;
+    border: 0.08em solid var(--creature-coffee);
     border-left: 0;
     border-radius: 0 0.2em 0.2em 0;
   }
@@ -317,7 +317,7 @@ const { fears, loves, fuel, talent } = creature;
   .foot {
     display: flex;
     justify-content: space-between;
-    font: 600 max(0.55em, 0.6875rem) var(--display);
+    font: 600 max(0.55em, var(--deck-min-text)) var(--display);
     letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--creature-soft);

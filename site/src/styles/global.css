@@ -8,6 +8,19 @@
      the visitor picked one (data-theme, set by Base.astro and the datasheet's
      theme button, src/scripts/theme.ts). */
   color-scheme: light dark;
+  /* Motion, shared by every page: things arriving slow down into place,
+     things leaving speed up out of view. */
+  --ease-arrive: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-leave: cubic-bezier(0.4, 0, 1, 1);
+  /* Page transitions: a sheet slides in, or out; a page turns between two
+     sheets, sliding by --page-shift of its width as it fades. */
+  --sheet-in-time: 0.45s;
+  --sheet-out-time: 0.3s;
+  --page-shift: 8%;
+  /* Touch targets: at least 44 px. */
+  --touch: 2.75rem;
+  /* Focus ring: its width, and its gap from the element. */
+  --focus-ring: 3px;
 }
 
 :root[data-theme='light'] {
@@ -37,8 +50,8 @@ body {
 }
 
 :focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 3px;
+  outline: var(--focus-ring) solid var(--focus);
+  outline-offset: var(--focus-ring);
 }
 
 .sr-only {
@@ -59,16 +72,16 @@ body {
 }
 
 ::view-transition-group(landing) {
-  animation-duration: 0.45s;
-  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation-duration: var(--sheet-in-time);
+  animation-timing-function: var(--ease-arrive);
 }
 
 ::view-transition-new(annex-sheet):only-child {
-  animation: sheet-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: sheet-in var(--sheet-in-time) var(--ease-arrive);
 }
 
 ::view-transition-old(annex-sheet):only-child {
-  animation: sheet-out 0.3s cubic-bezier(0.4, 0, 1, 1) forwards;
+  animation: sheet-out var(--sheet-out-time) var(--ease-leave) forwards;
 }
 
 /* The sheet's content: carried with the sheet when it opens or closes
@@ -78,11 +91,11 @@ body {
 }
 
 :root::view-transition-new(annex-page):only-child {
-  animation: sheet-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: sheet-in var(--sheet-in-time) var(--ease-arrive);
 }
 
 :root::view-transition-old(annex-page):only-child {
-  animation: sheet-out 0.3s cubic-bezier(0.4, 0, 1, 1) forwards;
+  animation: sheet-out var(--sheet-out-time) var(--ease-leave) forwards;
 }
 
 /* ...and turned like a page between sheets: forward into an appendix,
@@ -92,11 +105,11 @@ body {
 }
 
 ::view-transition-old(annex-page) {
-  animation: page-out 0.3s cubic-bezier(0.4, 0, 1, 1) both;
+  animation: page-out 0.3s var(--ease-leave) both;
 }
 
 ::view-transition-new(annex-page) {
-  animation: page-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: page-in 0.4s var(--ease-arrive) both;
 }
 
 /* No `:not(:only-child)` here: after a view transition pseudo-element it
@@ -113,28 +126,28 @@ html:active-view-transition-type(back) {
 
 @keyframes page-out {
   to {
-    translate: -8% 0;
+    translate: calc(-1 * var(--page-shift)) 0;
     opacity: 0;
   }
 }
 
 @keyframes page-in {
   from {
-    translate: 8% 0;
+    translate: var(--page-shift) 0;
     opacity: 0;
   }
 }
 
 @keyframes page-out-back {
   to {
-    translate: 8% 0;
+    translate: var(--page-shift) 0;
     opacity: 0;
   }
 }
 
 @keyframes page-in-back {
   from {
-    translate: -8% 0;
+    translate: calc(-1 * var(--page-shift)) 0;
     opacity: 0;
   }
 }

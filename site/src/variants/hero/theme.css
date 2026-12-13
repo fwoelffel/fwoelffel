@@ -2,8 +2,10 @@
    card parts (Frame, Portrait, Links, Foil). */
 [data-variant='hero'] {
   --hero-ink: #2b1d0e;
+  /* Light direction of the gilt and of the crest's crystal. */
+  --hero-light: 160deg;
   --hero-gold: linear-gradient(
-    160deg,
+    var(--hero-light),
     #fff1b8,
     #e0a93b 40%,
     #8a5a14 75%,
@@ -12,6 +14,12 @@
   --hero-gold-line: #e7b955;
   --hero-stone: radial-gradient(circle at 50% 30%, #3e2d6b, #1d1538 70%);
   --hero-rainbow: #ff5f6d, #ffc93c, #5dff8f, #4cc3ff, #b57bff, #ff5f6d;
+  /* Dark gold of the thin rims around the field and the window. */
+  --hero-gold-dark: #5a3a0c;
+  /* Width of the thin rims: field, window and stat badges. */
+  --hero-rim: 0.08em;
+  /* Card text size, shared by the keyword line and the links. */
+  --hero-rules-text: max(0.85em, var(--deck-min-text));
 
   /* Rainbow edge: the tilt turns it, so it shimmers while the card moves
      and rests with it. */

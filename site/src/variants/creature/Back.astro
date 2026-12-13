@@ -25,8 +25,13 @@ import './theme.css';
     width: 2.7em;
     height: 3.1em;
     font: 700 3.4em var(--display);
-    clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
-    background: linear-gradient(160deg, #b8fff0, #12a58b 45%, #0b6b5e);
+    clip-path: var(--creature-hex);
+    background: linear-gradient(
+      160deg,
+      #b8fff0,
+      var(--creature-element) 45%,
+      var(--creature-element-edge)
+    );
   }
 
   .seal span {
@@ -41,7 +46,7 @@ import './theme.css';
       #16123f 70%,
       #0b0a24
     );
-    color: #e9fff6;
+    color: var(--creature-mint-ink);
     text-shadow: 0 0 0.25em rgb(120 255 220 / 0.6);
   }
 

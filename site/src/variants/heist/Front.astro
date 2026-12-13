@@ -82,7 +82,7 @@ const markers = Array.from(
     flex-direction: column;
     gap: 0.4em;
     padding: 0.45em 0.5em 0.35em;
-    border-radius: 0.75em;
+    border-radius: var(--heist-corner);
     background: linear-gradient(180deg, #1a1426, var(--heist-ink));
   }
 
@@ -171,7 +171,7 @@ const markers = Array.from(
     inset: auto 0 0;
     z-index: 1;
     padding: 0.3em 0.5em 0.35em;
-    background: linear-gradient(180deg, transparent, rgb(13 11 18 / 0.85) 45%);
+    background: linear-gradient(180deg, transparent, var(--heist-ink-veil) 45%);
   }
 
   h2 {
@@ -180,11 +180,11 @@ const markers = Array.from(
     text-transform: uppercase;
     -webkit-text-stroke: 0.06em #000;
     paint-order: stroke fill;
-    text-shadow: 0.05em 0.07em 0 #000;
+    text-shadow: var(--heist-drop);
   }
 
   .title p {
-    font: 600 max(0.78em, 0.6875rem)/1.2 var(--display);
+    font: 600 max(0.78em, var(--deck-min-text))/1.2 var(--display);
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--heist-gold);
@@ -195,7 +195,7 @@ const markers = Array.from(
     padding: 0.3em 0.55em;
     border-radius: 0.2em;
     background: rgb(0 0 0 / 0.6);
-    font-size: max(0.72em, 0.6875rem);
+    font-size: max(0.72em, var(--deck-min-text));
     line-height: 1.3;
     text-align: center;
   }
@@ -213,7 +213,7 @@ const markers = Array.from(
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 0.25em 0.8em;
-    font: 700 max(0.78em, 0.6875rem)/1 var(--display);
+    font: 700 max(0.78em, var(--deck-min-text))/1 var(--display);
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }
@@ -243,7 +243,7 @@ const markers = Array.from(
   .foot {
     display: flex;
     justify-content: space-between;
-    font: 700 max(0.55em, 0.6875rem) var(--display);
+    font: 700 max(0.55em, var(--deck-min-text)) var(--display);
     letter-spacing: 0.12em;
     text-transform: uppercase;
     opacity: 0.85;

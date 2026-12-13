@@ -10,6 +10,12 @@
   --heist-clock: #7ff0e0;
   --heist-energy: #ff6b6b;
   --heist-focus: #4aa8ff;
+  /* Dark veil behind text: the links and the title band. */
+  --heist-ink-veil: rgb(13 11 18 / 0.85);
+  /* Corners of the page and of the back panel. */
+  --heist-corner: 0.75em;
+  /* Drop shadow of the big italic titles. */
+  --heist-drop: 0.05em 0.07em 0 #000;
   --heist-sky: linear-gradient(
     180deg,
     var(--heist-night) 0,
@@ -86,7 +92,7 @@
   --back-fine-ink: #fff;
   --back-fine-bg: rgb(13 11 18 / 0.62);
   --back-gap: 1.4em;
-  --back-radius: 0.75em;
+  --back-radius: var(--heist-corner);
 
   --portrait-radius: 0.25em;
   --portrait-backdrop: var(--heist-ink);
@@ -109,7 +115,7 @@
   --sweep-color: rgb(255 220 180 / 0.55);
 
   --link-gap: 0.35em;
-  --link-bg: rgb(13 11 18 / 0.85);
+  --link-bg: var(--heist-ink-veil);
   --link-bg-hover: #2a1838;
   --link-border: 0.1em solid var(--heist-pink);
   --link-radius: 0.2em;

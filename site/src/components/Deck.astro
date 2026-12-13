@@ -135,6 +135,13 @@ const many = variants.length > 1;
 
 <style>
   .deck {
+    --deck-switch-time: 0.4s; /* a card sliding out or in */
+    --deck-switch-shift: 65%; /* how far it slides, of its width */
+    --deck-switch-turn: 7deg; /* how far it turns as it slides */
+    --deck-note-offset: 0.4rem; /* the hint and the name, under the card */
+    --deck-note-font: 600 0.75rem/1 var(--display);
+    --deck-note-opacity: 0.85; /* the hint and the name, once shown */
+    --deck-tracking: 0.08em; /* letter-spacing of the small caps under the card */
     position: relative;
     display: flex;
     flex-direction: column;
@@ -164,27 +171,28 @@ const many = variants.length > 1;
 
   @media (prefers-reduced-motion: no-preference) {
     .slot.is-entering {
-      animation: deck-enter 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+      animation: deck-enter var(--deck-switch-time) var(--ease-arrive) both;
     }
 
     .slot.is-leaving {
-      animation: deck-leave 0.4s cubic-bezier(0.4, 0, 0.7, 0.4) both;
+      animation: deck-leave var(--deck-switch-time)
+        cubic-bezier(0.4, 0, 0.7, 0.4) both;
     }
   }
 
   @keyframes deck-enter {
     from {
       opacity: 0;
-      transform: translateX(calc(var(--step) * 65%))
-        rotate(calc(var(--step) * 7deg));
+      transform: translateX(calc(var(--step) * var(--deck-switch-shift)))
+        rotate(calc(var(--step) * var(--deck-switch-turn)));
     }
   }
 
   @keyframes deck-leave {
     to {
       opacity: 0;
-      transform: translateX(calc(var(--step) * -65%))
-        rotate(calc(var(--step) * -7deg));
+      transform: translateX(calc(var(--step) * -1 * var(--deck-switch-shift)))
+        rotate(calc(var(--step) * -1 * var(--deck-switch-turn)));
     }
   }
 
@@ -230,7 +238,7 @@ const many = variants.length > 1;
   }
 
   .dots li {
-    width: 2.75rem;
+    width: var(--touch);
     height: 100%;
   }
 
@@ -333,11 +341,11 @@ const many = variants.length > 1;
     top: 100%;
     left: 50%;
     margin: 0;
-    translate: -50% 0.4rem;
+    translate: -50% var(--deck-note-offset);
     white-space: nowrap;
     pointer-events: none;
-    font: 600 0.75rem/1 var(--display);
-    letter-spacing: 0.08em;
+    font: var(--deck-note-font);
+    letter-spacing: var(--deck-tracking);
     text-transform: uppercase;
     color: var(--ink);
     animation: deck-hint 12s 1.6s both;
@@ -350,7 +358,7 @@ const many = variants.length > 1;
     }
     4%,
     92% {
-      opacity: 0.85;
+      opacity: var(--deck-note-opacity);
     }
   }
 
@@ -377,18 +385,18 @@ const many = variants.length > 1;
     top: 100%;
     left: 50%;
     margin: 0;
-    translate: -50% 0.4rem;
+    translate: -50% var(--deck-note-offset);
     white-space: nowrap;
     pointer-events: none;
-    font: 600 0.75rem/1 var(--display);
-    letter-spacing: 0.08em;
+    font: var(--deck-note-font);
+    letter-spacing: var(--deck-tracking);
     text-transform: uppercase;
     color: var(--ink);
     opacity: 0;
   }
 
   .deck.is-naming:not(.is-hinting) .now {
-    opacity: 0.85;
+    opacity: var(--deck-note-opacity);
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -415,9 +423,9 @@ const many = variants.length > 1;
      same look. */
   .switcher input {
     position: absolute;
-    inset: calc((100% - max(100%, 2.75rem)) / 2) 0;
+    inset: calc((100% - max(100%, var(--touch))) / 2) 0;
     width: 100%;
-    height: max(100%, 2.75rem);
+    height: max(100%, var(--touch));
     margin: 0;
     opacity: 0;
     cursor: pointer;
@@ -428,7 +436,7 @@ const many = variants.length > 1;
     padding: 0.55rem 0.7rem;
     border-radius: 999px;
     font: 600 0.8rem / 1.2 var(--display);
-    letter-spacing: 0.08em;
+    letter-spacing: var(--deck-tracking);
     text-transform: uppercase;
     color: var(--ink);
     transition:
@@ -446,7 +454,7 @@ const many = variants.length > 1;
   }
 
   .switcher input:focus-visible + span {
-    outline: 3px solid var(--focus);
+    outline: var(--focus-ring) solid var(--focus);
     outline-offset: 2px;
   }
 </style>
