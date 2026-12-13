@@ -21,7 +21,7 @@ const runTypes = new Set(['Run', 'TrailRun']);
 const strengthTypes = new Set(['WeightTraining']);
 
 /** Seven days of activities, summed. */
-export interface Week {
+interface Week {
   /** First day of the week (UTC), YYYY-MM-DD. */
   start: string;
   /** Metres. */
@@ -34,7 +34,7 @@ export interface Week {
   calories: number;
 }
 
-export interface RunData {
+interface RunData {
   /** When the data was fetched, ISO 8601: the weeks end there. */
   updated: string;
   /** Strava athlete id, for the link to the profile. */
@@ -44,7 +44,7 @@ export interface RunData {
 }
 
 /** The fields read from Strava's SummaryActivity. */
-export interface Activity {
+interface Activity {
   sport_type: string;
   start_date: string;
   distance: number;

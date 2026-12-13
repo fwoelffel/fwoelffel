@@ -101,7 +101,7 @@ const whenFormat = new Intl.DateTimeFormat('en-GB', {
 export const pad = (n: number) => String(Math.floor(n)).padStart(2, '0');
 
 /** Local minutes as HH:MM. */
-export function hm(min: number) {
+function hm(min: number) {
   const m =
     ((Math.round(min) % MINUTES_PER_DAY) + MINUTES_PER_DAY) % MINUTES_PER_DAY;
   return `${pad(m / MINUTES_PER_HOUR)}:${pad(m % MINUTES_PER_HOUR)}`;
