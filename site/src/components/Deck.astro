@@ -457,6 +457,27 @@ const many = variants.length > 1;
     outline: var(--focus-ring) solid var(--focus);
     outline-offset: 2px;
   }
+
+  /* Forced colours drop backgrounds: mark the active style in system colours. */
+  @media (forced-colors: active) {
+    .switcher input:checked + span,
+    .dots label::before {
+      forced-color-adjust: none;
+    }
+
+    .switcher input:checked + span {
+      background: Highlight;
+      color: HighlightText;
+    }
+
+    .dots label::before {
+      background: GrayText;
+    }
+
+    .dots li.is-active label::before {
+      background: Highlight;
+    }
+  }
 </style>
 
 <script>
