@@ -149,17 +149,14 @@ export function dial(ms: number) {
  */
 export function greenRay(now: number): {
   equinox: Equinox;
-  current: boolean;
   countdown: string;
   day: string;
   when: string;
 } {
-  const current = equinoxNear(now);
-  const equinox = current ?? nextEquinox(now);
+  const equinox = equinoxNear(now) ?? nextEquinox(now);
   const s = Math.max(0, equinox.ms - now) / 1000;
   return {
     equinox,
-    current: !!current,
     countdown: !s
       ? 'Equinox week'
       : `${Math.floor(s / 86400)} d ${pad((s % 86400) / 3600)}:${pad((s % 3600) / 60)}:${pad(s % 60)}`,
