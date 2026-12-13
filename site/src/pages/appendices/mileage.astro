@@ -38,6 +38,11 @@ const day = new Intl.DateTimeFormat('en-GB', {
 });
 const number = (n: number) =>
   n.toLocaleString('en-GB', { maximumFractionDigits: n < 100 ? 1 : 0 });
+// A total in a unit: the number as printed, and the unit's word for it.
+const count = (p: (typeof choices)[number], u: (typeof units)[number]) => {
+  const n = number(p.total![u.key] / u.per);
+  return [n, n === '1' ? u.one : u.many];
+};
 const measure = {
   distance: (m: number) => `${number(m / 1000)} km`,
   elevation: (m: number) => `${number(m)} m of climbing`,
@@ -96,12 +101,20 @@ const measure = {
                   name='period'
                   value={p.id}
                   checked={p.id === '12m'}
+                  aria-describedby={`totals-${p.id}`}
                 />
                 <span>{p.label}</span>
               </label>
             ))}
           </fieldset>
         )}
+        {/* Read with each period's radio, since the totals switch silently. */}
+        {data &&
+          choices.map((p) => (
+            <p id={`totals-${p.id}`} hidden>
+              {units.map((u) => count(p, u).join(' ')).join(', ')}
+            </p>
+          ))}
         {data && (
           <p class='range'>
             {choices.map((p) => (
@@ -167,10 +180,10 @@ const measure = {
               <p class='count'>
                 {data ? (
                   choices.map((p) => {
-                    const n = p.total![u.key] / u.per;
+                    const [n, word] = count(p, u);
                     return (
                       <span data-p={p.id}>
-                        <b>{number(n)}</b> {number(n) === '1' ? u.one : u.many}
+                        <b>{n}</b> {word}
                       </span>
                     );
                   })
@@ -381,6 +394,15 @@ const measure = {
     color: var(--map);
   }
 
+  /* Forced colours drop backgrounds: mark the chosen period in system colours. */
+  @media (forced-colors: active) {
+    .periods label:has(:checked) {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+
   .periods label:has(:focus-visible) {
     outline: 2px solid var(--focus);
     outline-offset: 3px;
@@ -550,12 +572,14 @@ const measure = {
     list-style: none;
     font-size: 0.9375rem;
     line-height: 1.35;
+    text-wrap: pretty;
   }
 
   .source {
     margin: 0;
     font-size: 0.9375rem;
     line-height: 1.35;
+    text-wrap: pretty;
   }
 
   .source .k {
