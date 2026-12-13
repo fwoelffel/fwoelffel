@@ -68,6 +68,8 @@ const {
     --sheet-top: max(2.5rem, calc(env(safe-area-inset-top) + 0.75rem));
     --bar: 4rem;
     position: fixed;
+    /* Focus scrolled into view stays clear of the sticky top band. */
+    scroll-padding-top: var(--bar);
     inset: var(--sheet-top) 0 0;
     overflow-y: auto;
     overscroll-behavior: contain;
