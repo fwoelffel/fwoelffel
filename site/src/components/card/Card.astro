@@ -96,9 +96,9 @@ const { variant, label, intro = false } = Astro.props;
     top: 0;
     left: 50%;
     z-index: 2;
-    translate: -50% -50%;
-    /* In front of the faces, even while the card tilts. */
-    transform: translateZ(3em);
+    /* Centred on the top edge, in front of the faces even while the card
+       tilts. One transform: the minifier drops a separate `translate`. */
+    transform: translate(-50%, -50%) translateZ(3em);
     min-height: var(--touch);
     padding: 0.5rem 1rem;
     border: 0;
