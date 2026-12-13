@@ -119,7 +119,8 @@ export const annexes: Annex[] = [
     letter: 'D',
     title: 'Mileage',
     kind: 'Running stats · Strava',
-    summary: 'Twelve months of running, counted in bananas and cheeseburgers.',
+    summary:
+      'Twelve months of running, counted in bananas and pints of Météor Pils.',
     href: '/appendices/mileage',
   },
 ];

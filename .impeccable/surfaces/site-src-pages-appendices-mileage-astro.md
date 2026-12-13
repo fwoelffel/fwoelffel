@@ -10,7 +10,7 @@ related_targets: []
 Scope: /appendices/running, an appendix sheet over the datasheet. Mode: experience.
 Audience: recruiters, tech leads and curious visitors who opened the appendices; the page is a playful aside, never an obstacle.
 Job: show the last twelve months of running (Strava, run and trail, weekly totals) converted into absurd units; switch the period (30, 60, 90 days, 12 months, year so far) with no JavaScript.
-Content: four totals (distance, elevation, estimated calories, moving time) and their units (banana 18 cm, Strasbourg cathedral 142 m, cheeseburger 300 kcal, Lord of the Rings extended trilogy 726 min); data date; Strava credit and profile link; empty state when the build had no data.
+Content: four totals (distance, elevation, estimated calories, moving time) and their units (banana 18 cm, Strasbourg cathedral 142 m, pint of Météor Pils 220 kcal, Lord of the Rings extended trilogy 726 min); data date; Strava credit and profile link; empty state when the build had no data.
 Constraints: CLAUDE.md sheet rules; no GPS data, the trace is drawn by hand; copy in English; WCAG 2.2 AA.
 
 ## Direction contract
