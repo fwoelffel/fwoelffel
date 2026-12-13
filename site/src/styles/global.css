@@ -71,16 +71,17 @@ body {
   animation: sheet-out 0.3s cubic-bezier(0.4, 0, 1, 1) forwards;
 }
 
-/* The sheet's content: carried with the sheet when it opens or closes... */
+/* The sheet's content: carried with the sheet when it opens or closes
+   (`:root` keeps these above the backward turn below, whatever the type)... */
 .annex-page {
   view-transition-name: annex-page;
 }
 
-::view-transition-new(annex-page):only-child {
+:root::view-transition-new(annex-page):only-child {
   animation: sheet-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-::view-transition-old(annex-page):only-child {
+:root::view-transition-old(annex-page):only-child {
   animation: sheet-out 0.3s cubic-bezier(0.4, 0, 1, 1) forwards;
 }
 
@@ -98,12 +99,14 @@ body {
   animation: page-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
+/* No `:not(:only-child)` here: after a view transition pseudo-element it
+   parses but never matches. */
 html:active-view-transition-type(back) {
-  &::view-transition-old(annex-page):not(:only-child) {
+  &::view-transition-old(annex-page) {
     animation-name: page-out-back;
   }
 
-  &::view-transition-new(annex-page):not(:only-child) {
+  &::view-transition-new(annex-page) {
     animation-name: page-in-back;
   }
 }
