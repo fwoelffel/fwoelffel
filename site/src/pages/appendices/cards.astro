@@ -27,11 +27,14 @@ import { variants } from '../../variants';
   <div class='behind' inert aria-hidden='true'>
     <Landing as='div' />
   </div>
-  <div class='veil' data-close aria-hidden='true'></div>
+  <div
+    class='veil'
+    data-back={import.meta.env.BASE_URL}
+    aria-hidden='true'></div>
 
-  <div class='annex deck-world' data-sheet>
+  <div class='annex deck-world' id='sheet' data-sheet>
     <header class='annex-bar' data-grab>
-      <a class='back' href='/appendices' data-up>
+      <a class='back' href='/appendices' data-back>
         <span aria-hidden='true'>←</span>
         <span class='sr-only'>Back to the appendices</span>
       </a>

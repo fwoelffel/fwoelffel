@@ -112,6 +112,17 @@ const canonical = new URL(
     {jsonLd && (
       <script type='application/ld+json' set:html={JSON.stringify(jsonLd)} />
     )}
+    {/* The sheet comes after the whole datasheet in the HTML: hold the first
+        render (and the page transition's snapshot) until it is parsed, or a
+        slow load captures the datasheet alone and the old sheet slides away. */}
+    {sheet && <link rel='expect' href='#sheet' blocking='render' />}
+    <script is:inline>
+      // A page restored from the back/forward cache skips its transition and
+      // aborts the one it started when it left: not errors (any page, the
+      // home page included, can be restored).
+      for (const type of ['pageswap', 'pagereveal'])
+        addEventListener(type, (e) => e.viewTransition?.ready.catch(() => {}));
+    </script>
     {sheet && <script is:inline>
       // Sheets nest: / (0), /appendices (1), an appendix (2). Going up a
       // level plays the slide between sheets backwards (global.css).
@@ -119,9 +130,6 @@ const canonical = new URL(
       addEventListener('pagereveal', (e) => {
         const transition = e.viewTransition;
         if (!transition) return;
-        // A page restored from the back/forward cache skips its transition:
-        // not an error.
-        transition.ready.catch(() => {});
         const from = window.navigation?.activation?.from?.url;
         if (!from) return;
         const depth = (url) => {
