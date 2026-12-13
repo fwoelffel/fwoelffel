@@ -14,7 +14,6 @@
 import Card from './card/Card.astro';
 import IconSprite from './card/IconSprite.astro';
 import { identity } from '../config';
-import { findCard } from '../scripts/find-card';
 import { collectorNumber, variants } from '../variants';
 
 const many = variants.length > 1;
@@ -84,8 +83,6 @@ const many = variants.length > 1;
         : 'Click the card to flip it'}
     </span>
   </p>
-  {/* The hash rule of src/scripts/find-card.ts, written out from its source. */}
-  <script is:inline set:html={`const findCard = ${findCard};`} />
   <script is:inline>
     {
       const deck = document.currentScript.parentElement;
@@ -94,10 +91,8 @@ const many = variants.length > 1;
       // A reload always deals another card, even with a hash.
       const reload =
         performance.getEntriesByType('navigation')[0]?.type === 'reload';
-      // The card the hash names (findCard, defined just above).
-      let i = reload ? -1 : findCard(ids, location.hash);
-      if (i >= 0 && location.hash !== '#' + ids[i])
-        history.replaceState(null, '', '#' + ids[i]);
+      // The card the hash names, exactly (#creature).
+      let i = reload ? -1 : ids.indexOf(location.hash.slice(1));
       if (i < 0) {
         if (location.hash)
           history.replaceState(null, '', location.pathname + location.search);

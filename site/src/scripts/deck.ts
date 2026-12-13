@@ -9,7 +9,6 @@
  * radios (value = id) and `[data-dot]` markers. The deck's inline script
  * has already shown the starting card (the only slot not `hidden`).
  */
-import { findCard } from './find-card';
 import { setFlipped } from './flip';
 import { watchDeviceTilt } from './gyro';
 import { createTilt } from './tilt';
@@ -172,7 +171,7 @@ export function mountDeck(): void {
   });
 
   window.addEventListener('hashchange', () => {
-    const index = findCard(ids, location.hash);
+    const index = ids.indexOf(location.hash.slice(1));
     if (index >= 0) show(index, index > active ? 1 : -1);
   });
 
