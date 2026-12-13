@@ -1,8 +1,7 @@
 ---
 /**
  * Home page: the datasheet (src/components/Landing.astro), in plain HTML and
- * CSS. Its own script sends old card links (/#id) on to /appendices/cards#id;
- * the datasheet adds one that lights its background code (scripts/glow.ts).
+ * CSS. The datasheet's one script lights its background code (scripts/glow.ts).
  */
 import Base from '../layouts/Base.astro';
 import Landing from '../components/Landing.astro';
@@ -18,11 +17,5 @@ import { landingTheme } from '../styles/theme-colors';
   ogType='profile'
   jsonLd={homeData}
   preload={{ body: [300, 800] }}>
-  <script is:inline slot='head'>
-    // Card links shared before the cards moved (/#creature) still land on
-    // the right card.
-    if (location.hash.length > 1)
-      location.replace('/appendices/cards' + location.hash);
-  </script>
   <Landing />
 </Base>

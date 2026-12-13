@@ -62,7 +62,7 @@ jobs:
           name: site
           path: dist/
       # Pages serves the gh-pages branch (repository setting); dist/ carries the CNAME.
-      - uses: JamesIves/github-pages-deploy-action@v4.9.0
+      - uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445 # v4.9.0
         with:
           branch: gh-pages
           folder: dist
@@ -84,7 +84,7 @@ jobs:
         working-directory: .
     steps:
       - id: meta
-        uses: dependabot/fetch-metadata@v3
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
       # Patch and minor updates merge on their own; majors wait for a human.
       - if: steps.meta.outputs.update-type != 'version-update:semver-major'
         env:

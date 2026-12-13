@@ -6,9 +6,7 @@
  * 2.2.2), and nothing runs while the tab is hidden.
  */
 import { dial, greenRay } from './dial';
-import { addDays } from './sky';
-
-const DAY = 864e5;
+import { addDays, DAY } from './sky';
 
 export function initClock() {
   const root = document.querySelector<HTMLElement>('[data-clock]');

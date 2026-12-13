@@ -25,6 +25,7 @@ export function watchDeviceTilt(
   if (!coarse || !Orientation || reducedMotion.matches) return;
 
   let baseline: number | null = null;
+  let last = { x: 0.5, y: 0.5 };
   screen.orientation.addEventListener('change', () => (baseline = null));
 
   window.addEventListener('deviceorientation', (e) => {
@@ -42,10 +43,13 @@ export function watchDeviceTilt(
     // easing the baseline so it re-centres over time.
     baseline ??= clamp(forward, 10, 70);
     baseline += (clamp(forward, 10, 70) - baseline) * 0.01;
-    onTilt(
-      0.5 + clamp(side / 30, -1, 1) * 0.5,
-      0.5 + clamp((forward - baseline) / 25, -1, 1) * 0.5,
-    );
+    const x = 0.5 + clamp(side / 30, -1, 1) * 0.5;
+    const y = 0.5 + clamp((forward - baseline) / 25, -1, 1) * 0.5;
+    // The sensor reports ~60 times a second even when the phone lies
+    // still: only a real move counts as input, so the loop can settle.
+    if (Math.abs(x - last.x) + Math.abs(y - last.y) < 0.01) return;
+    last = { x, y };
+    onTilt(x, y);
   });
 
   // Android: events flow right away. iOS: they flow too if the visitor

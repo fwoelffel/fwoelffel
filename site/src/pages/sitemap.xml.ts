@@ -1,7 +1,6 @@
 /**
  * The sitemap: the home page, the appendices' index and every appendix,
- * at the URLs they are served at (no .html). Old addresses (/cards) and the
- * 404 stay out.
+ * at the URLs they are served at (no .html). The 404 stays out.
  */
 import type { APIRoute } from 'astro';
 import { annexes } from '../config';

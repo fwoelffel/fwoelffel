@@ -13,7 +13,7 @@ export const place = {
   timeZone: 'Europe/Paris',
 } as const;
 
-const DAY = 864e5;
+export const DAY = 864e5;
 const RAD = Math.PI / 180;
 const SYNODIC = 29.530588853; // days
 const NEW_MOON = Date.UTC(2000, 0, 6, 18, 14); // a reference new moon
@@ -55,7 +55,7 @@ export function utcOffset(ms: number) {
 
 /** The same wall-clock time a number of days away, across DST changes. */
 export function addDays(ms: number, days: number) {
-  const t = ms + days * 864e5;
+  const t = ms + days * DAY;
   return t + (utcOffset(ms) - utcOffset(t)) * 6e4;
 }
 
