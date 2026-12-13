@@ -13,7 +13,7 @@ cd site
 npm install
 npm run dev       # http://localhost:4321
 npm run check     # type-check
-npm test          # clock math and mileage totals (node --test)
+npm test          # clock math, mileage totals and race countdown (node --test)
 npm run build     # static site in dist/
 npm run preview   # serve dist/
 ```
@@ -52,6 +52,28 @@ Do it when a build says `Strava issued a new refresh token`, or fails on `Strava
 3. Run the deploy workflow again (Actions → Build & deploy → Run workflow), or push.
 
 The live site keeps its last deployed version in the meantime.
+
+## Updating the races (appendix D)
+
+The next races under the map are kept by hand in [`src/components/races.ts`](src/components/races.ts): Garmin Connect has no API that serves its race calendar (its sign-in blocks scripts, and the Personal API answers 404 on it). Copy them from Garmin's race page, <https://connect.garmin.com/app/event-dashboard>.
+
+To add a race, add an entry to `races`, in any order (the page sorts them by date):
+
+```ts
+{ name: 'Les Foulées du Schiebenberg', date: '2027-04-24', distance: 20_000 },
+```
+
+- `name`: the race's own name. Garmin sometimes shows only the distance (“20 km”): write the full name.
+- `date`: the race day, `YYYY-MM-DD`. A test rejects any other form and impossible dates.
+- `distance`: in metres (`42_195` for a marathon, `50_000` for 50 km), printed to 0.1 km.
+- `trail: true` for a trail race (printed “, trail”).
+- `main: true` for the season's main race, the one Garmin marks as main (“Principal”). Keep one at a time: it leads the countdown. Without a main race ahead, the soonest race leads.
+
+Publish nothing else: never the goal time, the start time or the start point.
+
+To change or drop a race (a new date, a cancelled race, another main race), edit or delete its entry. Past races need nothing: they drop out at the next build, and the block disappears when no race is left ahead.
+
+Then run `npm test`, look at `/appendices/mileage` with `npm run dev`, and push to `main`. The countdown is counted at build time, in days in Strasbourg's calendar; the nightly build (23:15 UTC, just after midnight in Strasbourg) keeps it right, so the days going by need no commit.
 
 ## Deploy
 
