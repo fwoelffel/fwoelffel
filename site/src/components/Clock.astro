@@ -219,6 +219,8 @@ const builtOn = new Intl.DateTimeFormat('en-GB', {
           <label class='k' for='clock-date'>
             Date · <span data-k='offsetLabel'>today</span>
           </label>
+          {/* Up to 190 days either way: past the next equinox (at most half
+              a year, about 186 days, away) and back to the last one. */}
           <input
             id='clock-date'
             type='range'

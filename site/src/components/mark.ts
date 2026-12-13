@@ -9,3 +9,23 @@ export const markPath =
 
 /** Ink extent of the mark on its grid: x, y, width, height. */
 export const markBox = { x: 46, y: 44, width: 164, height: 168 } as const;
+/** Radius of the mark's outer corners, on its grid. */
+export const markRadius = 6;
+
+/** The datasheet's drawing of the mark (landing, 404): its grid, with room
+ * around the mark for the dimension lines, in grid units. */
+export const drawingBox = { x: 4, y: 14, width: 266, height: 232 } as const;
+export const drawingViewBox = [
+  drawingBox.x,
+  drawingBox.y,
+  drawingBox.width,
+  drawingBox.height,
+].join(' ');
+/** Those sizes as CSS custom properties, for the drawing's styles. */
+export const drawingVars = [
+  `--box-w: ${drawingBox.width}`,
+  `--box-h: ${drawingBox.height}`,
+  `--ink-w: ${markBox.width}`,
+  `--ink-h: ${markBox.height}`,
+  `--ink-r: ${markRadius}`,
+].join('; ');

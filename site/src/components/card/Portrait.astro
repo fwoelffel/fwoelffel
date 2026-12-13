@@ -22,6 +22,11 @@ type Props = HTMLAttributes<'div'> & {
   eager?: boolean;
 };
 
+/** The photo's intrinsic size (px), and the widths offered for it: up to
+ * 3× for a large card on a dense screen. */
+const PHOTO_SIZE = 320;
+const PHOTO_WIDTHS = [160, 320, 640, 960];
+
 const {
   class: className,
   sizes = '10rem',
@@ -33,13 +38,11 @@ const {
 <div class:list={['portrait', className]} {...rest}>
   <span aria-hidden='true'>{identity.initials}</span>
   <img
-    src={githubAvatar(320)}
-    srcset={[160, 320, 640, 960]
-      .map((w) => `${githubAvatar(w)} ${w}w`)
-      .join(', ')}
+    src={githubAvatar(PHOTO_SIZE)}
+    srcset={PHOTO_WIDTHS.map((w) => `${githubAvatar(w)} ${w}w`).join(', ')}
     sizes={sizes}
-    width='320'
-    height='320'
+    width={PHOTO_SIZE}
+    height={PHOTO_SIZE}
     alt={`Photo of ${identity.fullName}`}
     loading={eager ? 'eager' : 'lazy'}
     fetchpriority={eager ? 'high' : undefined}

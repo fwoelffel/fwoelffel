@@ -27,7 +27,9 @@ interface TouchOptions {
   onSwipe(step: 1 | -1): void;
 }
 
-const isZoomed = () => visualViewport!.scale > 1.01;
+/** Above 1: the page is pinch-zoomed in (with a little room for rounding). */
+const ZOOMED = 1.01;
+const isZoomed = () => visualViewport!.scale > ZOOMED;
 
 /** Fast, long and mostly horizontal: is this one-finger travel a swipe?
  * `onCard`: it started on the card, where it must travel further. */

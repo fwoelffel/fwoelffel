@@ -11,6 +11,22 @@ type PermissionedOrientation = typeof DeviceOrientationEvent & {
   requestPermission?: () => Promise<'granted' | 'denied'>;
 };
 
+/** Card units: 0..1 across the card, 0.5 its centre. */
+const CENTRE = 0.5;
+const HALF = 0.5;
+/** How the phone is usually held, tilted toward the user (degrees): the
+ * starting baseline is kept within this range. */
+const HELD = { min: 10, max: 70 } as const;
+/** Share of the way the baseline moves toward the current tilt on each
+ * reading, so it re-centres over a few seconds. */
+const RECENTRE = 0.01;
+/** Degrees of roll, and of tilt from the baseline, that reach the card's
+ * edge. */
+const FULL_ROLL = 30;
+const FULL_TILT = 25;
+/** Smaller moves (card units, x and y added) are sensor noise. */
+const NOISE = 0.01;
+
 export function watchDeviceTilt(
   reducedMotion: MediaQueryList,
   onTilt: (x: number, y: number) => void,
@@ -25,7 +41,7 @@ export function watchDeviceTilt(
   if (!coarse || !Orientation || reducedMotion.matches) return;
 
   let baseline: number | null = null;
-  let last = { x: 0.5, y: 0.5 };
+  let last = { x: CENTRE, y: CENTRE };
   screen.orientation.addEventListener('change', () => (baseline = null));
 
   window.addEventListener('deviceorientation', (e) => {
@@ -34,20 +50,21 @@ export function watchDeviceTilt(
     // Sensor angles are in the device frame: rotate them by the screen
     // angle. side: left/right roll as seen on screen; forward: tilt toward
     // the user.
-    const a = (screen.orientation.angle * Math.PI) / 180;
+    const a = (screen.orientation.angle * Math.PI) / 180; // radians
     const cos = Math.cos(a);
     const sin = Math.sin(a);
     const side = gamma * cos + beta * sin;
     const forward = beta * cos - gamma * sin;
     // Remember how the phone is held at first, and tilt relative to that,
     // easing the baseline so it re-centres over time.
-    baseline ??= clamp(forward, 10, 70);
-    baseline += (clamp(forward, 10, 70) - baseline) * 0.01;
-    const x = 0.5 + clamp(side / 30, -1, 1) * 0.5;
-    const y = 0.5 + clamp((forward - baseline) / 25, -1, 1) * 0.5;
+    const held = clamp(forward, HELD.min, HELD.max);
+    baseline ??= held;
+    baseline += (held - baseline) * RECENTRE;
+    const x = CENTRE + clamp(side / FULL_ROLL, -1, 1) * HALF;
+    const y = CENTRE + clamp((forward - baseline) / FULL_TILT, -1, 1) * HALF;
     // The sensor reports ~60 times a second even when the phone lies
     // still: only a real move counts as input, so the loop can settle.
-    if (Math.abs(x - last.x) + Math.abs(y - last.y) < 0.01) return;
+    if (Math.abs(x - last.x) + Math.abs(y - last.y) < NOISE) return;
     last = { x, y };
     onTilt(x, y);
   });

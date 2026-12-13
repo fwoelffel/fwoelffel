@@ -13,7 +13,8 @@
 import { goBack } from './back';
 
 const DISMISS = 110; // px dragged down that closes the sheet
-const FLICK = 0.6; // px/ms: a quick flick closes it from any distance
+const FLICK = 0.6; // px/ms: a quick flick closes it from a shorter drag
+const FLICK_MIN = 24; // px: shorter than this is a slip, not a flick
 
 /** Where an element marked `data-back` leads: its value, else its href. */
 const targetOf = (el: Element | null) =>
@@ -70,7 +71,11 @@ export function initSheet() {
     id = null;
     sheet.classList.remove('is-dragging');
     const speed = dy / Math.max(1, e.timeStamp - t0);
-    if (close && !cancelled && (dy > DISMISS || (dy > 24 && speed > FLICK))) {
+    if (
+      close &&
+      !cancelled &&
+      (dy > DISMISS || (dy > FLICK_MIN && speed > FLICK))
+    ) {
       goBack(close); // the page transition carries the sheet on from here
       return;
     }

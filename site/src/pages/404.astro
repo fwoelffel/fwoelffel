@@ -6,7 +6,7 @@
 import Base from '../layouts/Base.astro';
 import Sheet from '../components/Sheet.astro';
 import { identity } from '../config';
-import { markPath } from '../components/mark';
+import { drawingVars, drawingViewBox, markPath } from '../components/mark';
 import { landingTheme } from '../styles/theme-colors';
 ---
 
@@ -28,8 +28,8 @@ import { landingTheme } from '../styles/theme-colors';
         </p>
       </div>
       <div class='drawing' aria-hidden='true'>
-        <div class='plate'>
-          <svg viewBox='4 14 266 232'>
+        <div class='plate' style={drawingVars}>
+          <svg viewBox={drawingViewBox}>
             <path class='axis' d='M128 24V224'></path>
             <path
               class='ext'
@@ -130,7 +130,7 @@ import { landingTheme } from '../styles/theme-colors';
   }
 
   /* The missing part: the mark in phantom line, sized "?". Laid out like
-     the home page's drawing (viewBox 266 × 232 units, --u = one unit). */
+     the home page's drawing (drawingVars in mark.ts, --u = one unit). */
   .drawing {
     container-type: size;
     position: relative;
@@ -138,11 +138,11 @@ import { landingTheme } from '../styles/theme-colors';
   }
 
   .plate {
-    --u: min(100cqw / 266, 100cqh / 232);
+    --u: min(100cqw / var(--box-w), 100cqh / var(--box-h));
     position: absolute;
     inset: 0;
-    width: calc(266 * var(--u));
-    height: calc(232 * var(--u));
+    width: calc(var(--box-w) * var(--u));
+    height: calc(var(--box-h) * var(--u));
     margin: auto;
   }
 

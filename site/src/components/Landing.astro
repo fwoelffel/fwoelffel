@@ -7,7 +7,7 @@
  */
 import Sheet from './Sheet.astro';
 import { annexes, identity, links } from '../config';
-import { markPath } from './mark';
+import { drawingVars, drawingViewBox, markPath } from './mark';
 import { mcCrescent, mcDisc } from './manyclaudes';
 import { clockMark } from './clock-mark';
 import config from '../config.ts?raw';
@@ -29,13 +29,21 @@ const Name = as === 'main' ? 'h1' : 'p';
 // twinkles, and no pause control is needed.
 const still = as === 'div';
 
-// One character in 60 twinkles: a seeded pick, so every build is the same.
-let seed = 42;
+// Seeded random numbers in [0, 1) (Park and Miller's "minimal standard"
+// generator), so every build draws the same listing.
+const LEHMER_MULTIPLIER = 16807;
+const LEHMER_MODULUS = 2147483647; // 2³¹ − 1
+const seeded = (seed: number) => () =>
+  (seed = (seed * LEHMER_MULTIPLIER) % LEHMER_MODULUS) / LEHMER_MODULUS;
+
+// One character in 60 twinkles.
+const TWINKLE_SHARE = 1 / 60;
+const twinkle = seeded(42);
 const sprinkle = (code: string) => {
   const bits = [''];
   for (const c of code) {
-    seed = (seed * 16807) % 2147483647;
-    if (c !== ' ' && seed / 2147483647 < 1 / 60) bits.push(c, '');
+    const r = twinkle();
+    if (c !== ' ' && r < TWINKLE_SHARE) bits.push(c, '');
     else bits[bits.length - 1] += c;
   }
   return bits;
@@ -118,8 +126,7 @@ const tile = { cols: 29, rows: 9 };
 const levels = 14;
 const hold = 24; // s per position, as in the CSS (listing-shift: 4 ×)
 const spread = 0.9; // s for every cell to scramble, before and after
-let dice = 7;
-const roll = () => (dice = (dice * 16807) % 2147483647) / 2147483647;
+const roll = seeded(7);
 const ranks = copies(tile.rows).map(() =>
   copies(tile.cols).map(() => Math.floor(roll() * levels)),
 );
@@ -149,8 +156,11 @@ const tileGlyphs = copies(tile.rows).map(() =>
     .map(() => glyphs[Math.floor(roll() * glyphs.length)])
     .join(''),
 );
-const noise = copies(80)
-  .map((row) => tileGlyphs[row % tile.rows].repeat(26))
+// Enough noise to cover the listing's row: 80 lines of 26 tiles.
+const NOISE_LINES = 80;
+const NOISE_TILES = 26;
+const noise = copies(NOISE_LINES)
+  .map((row) => tileGlyphs[row % tile.rows].repeat(NOISE_TILES))
   .join('\n');
 // Some ranks as a stack of masks.
 const stack = (ranks: number[]) =>
@@ -167,12 +177,15 @@ const step = spread / levels;
 // move itself. A cell shows glyphs only for a moment (`flash`) after it
 // leaves and before it comes back, or the whole time it is gone when
 // that is shorter: a few cells at once, never a full screen of them.
-const flash = 4 * step;
+const FLASH_STEPS = 4;
+const flash = FLASH_STEPS * step;
 const leaves = (r: number) => -spread + (r + 1) * step;
 const returns = (r: number) => (levels - r) * step;
 const ranksAll = copies(levels);
+const JUST_PAST = 1e-6; // s
 const frames = copies(2 * levels + 1).map((n) => {
-  const t = -spread + n * step + 1e-6;
+  // Just past the step, so each frame shows the state after it.
+  const t = -spread + n * step + JUST_PAST;
   const gone = (r: number) => t >= leaves(r) && t < returns(r);
   const text = stack(ranksAll.filter((r) => !gone(r)));
   const lit = stack(
@@ -188,11 +201,12 @@ const keyframes = (pick: (f: (typeof frames)[number]) => string) =>
     .flatMap((f) => f.at.map((at) => `${at} { mask-image: ${pick(f)}; }`))
     .join(' ');
 // About 18 offsets a second, over the 0.9 s either side of the move.
-const ticks = Math.round(spread * 18);
+const GLYPH_RATE = 18; // per second
+const ticks = Math.round(spread * GLYPH_RATE);
 let offset = 0;
 const scramble = [
-  ...copies(ticks).map((n) => n / 18),
-  ...copies(ticks + 1).map((n) => hold - spread + n / 18),
+  ...copies(ticks).map((n) => n / GLYPH_RATE),
+  ...copies(ticks + 1).map((n) => hold - spread + n / GLYPH_RATE),
 ].map((t) => {
   const was = offset;
   while (offset === was) offset = Math.floor(roll() * tile.cols);
@@ -208,13 +222,17 @@ const dissolve = [
 // The mark's shape on the drawing's grid, as a mask: the code lights up
 // inside it.
 const markMask = `--mark-mask: url("data:image/svg+xml,${encodeURIComponent(
-  `<svg xmlns='http://www.w3.org/2000/svg' viewBox='4 14 266 232'><path d='${markPath}'/></svg>`,
+  `<svg xmlns='http://www.w3.org/2000/svg' viewBox='${drawingViewBox}'><path d='${markPath}'/></svg>`,
 )}")`;
 
 const ref = `${identity.initials}-${new Date().getFullYear()}`;
-// The drawing's angle mark: where the W's left diagonal meets the baseline.
+// The drawing's angle mark: where the W's left diagonal meets the baseline,
+// the diagonal's angle, and the mark's arc and baseline, in grid units.
 const foot = { x: 62.21, y: 212 };
-const angle = (38.66 * Math.PI) / 180;
+const FOOT_ANGLE = 38.66; // degrees
+const angle = (FOOT_ANGLE * Math.PI) / 180;
+const ANGLE_ARC = 30;
+const ANGLE_BASE_END = 104;
 const arc = (r: number) =>
   `M${foot.x + r} ${foot.y}A${r} ${r} 0 0 0 ${(foot.x + r * Math.cos(angle)).toFixed(2)} ${(foot.y - r * Math.sin(angle)).toFixed(2)}`;
 ---
@@ -258,7 +276,7 @@ const arc = (r: number) =>
           </div>
         </div>
       </div>
-      <div class='plate'>
+      <div class='plate' style={drawingVars}>
         <div class='glow' style={markMask}>
           <div class='lit-frame'>
             <div class='listing lit' style='--copies: 3'>
@@ -280,7 +298,7 @@ const arc = (r: number) =>
             </div>
           </div>
         </div>
-        <svg viewBox='4 14 266 232'>
+        <svg viewBox={drawingViewBox}>
           <path class='axis' d='M128 24V224'></path>
           <path
             class='ext'
@@ -290,14 +308,16 @@ const arc = (r: number) =>
             d='M244 44V110M244 146V212M46 234H110M146 234H210'></path>
           <path class='ink' d={markPath}></path>
           <path class='cote' d='M47.76 45.76L30 28H14'></path>
-          <path class='accent-line' d={`M${foot.x} ${foot.y}H104`}></path>
-          <path class='accent-line' d={arc(30)}></path>
+          <path
+            class='accent-line'
+            d={`M${foot.x} ${foot.y}H${ANGLE_BASE_END}`}></path>
+          <path class='accent-line' d={arc(ANGLE_ARC)}></path>
         </svg>
         <span class='label height' style='--x: 244; --y: 128'></span>
         <span class='label width' style='--x: 128; --y: 238'></span>
         <span class='label radius start' style='--x: 14; --y: 20.5'></span>
         <span class='label start accent' style='--x: 96; --y: 204.5'>
-          39°
+          {Math.round(FOOT_ANGLE)}°
         </span>
       </div>
     </div>
@@ -728,18 +748,19 @@ const arc = (r: number) =>
     align-self: stretch;
   }
 
-  /* The drawing's box: the viewBox (266 × 232 units) fitted in the cell.
+  /* The drawing's box: the viewBox (--box-w × --box-h units, from
+     drawingVars in mark.ts) fitted in the cell.
      --u is one grid unit in px; tan(atan2(length, 1px)) turns a length into
      a number, rounded by the integer properties and printed by counters. */
   .plate {
-    --u: min(100cqw / 266, 100cqh / 232);
-    --mark-w: tan(atan2(164 * var(--u), 1px));
-    --mark-h: tan(atan2(168 * var(--u), 1px));
-    --mark-r: tan(atan2(6 * var(--u), 1px));
+    --u: min(100cqw / var(--box-w), 100cqh / var(--box-h));
+    --mark-w: tan(atan2(var(--ink-w) * var(--u), 1px));
+    --mark-h: tan(atan2(var(--ink-h) * var(--u), 1px));
+    --mark-r: tan(atan2(var(--ink-r) * var(--u), 1px));
     position: absolute;
     inset: 0;
-    width: calc(266 * var(--u));
-    height: calc(232 * var(--u));
+    width: calc(var(--box-w) * var(--u));
+    height: calc(var(--box-h) * var(--u));
     margin: auto;
     counter-reset: mark-w var(--mark-w) mark-h var(--mark-h) mark-r
       var(--mark-r);

@@ -4,7 +4,13 @@
  * ManyClaudes, from its README through ./manyclaudes): never add one that
  * isn't there.
  */
-import { annexes, githubAvatar, identity, links } from '../config';
+import {
+  annexes,
+  githubAvatar,
+  identity,
+  links,
+  previewImageSize,
+} from '../config';
 import { manyclaudes } from './manyclaudes';
 
 const at = (path: string) => new URL(path, identity.url).href;
@@ -50,7 +56,7 @@ export const homeData = {
       jobTitle: identity.role,
       description: identity.description,
       url: at('/'),
-      image: githubAvatar(460),
+      image: githubAvatar(previewImageSize),
       address: {
         '@type': 'PostalAddress',
         addressLocality: identity.city,

@@ -37,6 +37,11 @@ function play(el: HTMLElement, className: string, done?: () => void): void {
 
 /** ms without any input, on a later load, before the hint comes back once. */
 const HINT_AGAIN_AFTER = 8000;
+/** The hint goes at the visitor's second interaction. */
+const HINT_GONE_AFTER = 2;
+/** sessionStorage.hinted: how many times this tab showed the hint. */
+const SHOWN_ONCE = '1';
+const SHOWN_TWICE = '2';
 
 export function mountDeck(): void {
   const deck = document.querySelector<HTMLElement>('[data-deck]')!;
@@ -133,11 +138,11 @@ export function mountDeck(): void {
   let comeback = 0;
   try {
     if (!sessionStorage.hinted) {
-      sessionStorage.hinted = '1';
+      sessionStorage.hinted = SHOWN_ONCE;
       deck.classList.add('is-hinting');
-    } else if (sessionStorage.hinted === '1') {
+    } else if (sessionStorage.hinted === SHOWN_ONCE) {
       comeback = window.setTimeout(() => {
-        sessionStorage.hinted = '2';
+        sessionStorage.hinted = SHOWN_TWICE;
         deck.classList.add('is-hinting');
       }, HINT_AGAIN_AFTER);
     }
@@ -145,7 +150,7 @@ export function mountDeck(): void {
   let nudges = 0;
   const quiet = () => {
     clearTimeout(comeback);
-    if (++nudges < 2) return;
+    if (++nudges < HINT_GONE_AFTER) return;
     deck.classList.remove('is-hinting');
     document.removeEventListener('pointerdown', quiet);
     document.removeEventListener('keydown', quiet);

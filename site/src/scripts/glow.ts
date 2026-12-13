@@ -1,4 +1,4 @@
-import { markPath } from '../components/mark';
+import { drawingBox, markPath } from '../components/mark';
 
 /**
  * The landing's lit listing: CSS masks it with the mark's outline, which
@@ -16,10 +16,11 @@ export function initGlow() {
 
   const mark = new Path2D(markPath);
   const ctx = document.createElement('canvas').getContext('2d')!;
-  // Where a cell is tested: its centre and points just inside its edges.
-  const samples = [0.5, 0.15, 0.85].flatMap((a) =>
-    [0.5, 0.1, 0.9].map((b) => [a, b]),
-  );
+  // Where a cell is tested, as shares of its width and height: its centre
+  // and points just inside its edges (a cell is taller than wide).
+  const ACROSS = [0.5, 0.15, 0.85];
+  const DOWN = [0.5, 0.1, 0.9];
+  const samples = ACROSS.flatMap((a) => DOWN.map((b) => [a, b]));
 
   const update = () => {
     const p = plate.getBoundingClientRect();
@@ -31,10 +32,14 @@ export function initGlow() {
     const cw = ctx.measureText('0').width;
     // shortcut: assumes every glyph is one '0' wide; a fallback-font glyph
     // (é, °) can shift its line a little. Measure per line if that shows.
-    // Plate px to the drawing's grid (viewBox 4 14 266 232).
-    const u = p.width / 266;
+    // Plate px to the drawing's grid.
+    const u = p.width / drawingBox.width;
     const inMark = (x: number, y: number) =>
-      ctx.isPointInPath(mark, 4 + (x - p.left) / u, 14 + (y - p.top) / u);
+      ctx.isPointInPath(
+        mark,
+        drawingBox.x + (x - p.left) / u,
+        drawingBox.y + (y - p.top) / u,
+      );
 
     let cells = '';
     const x0 = l.left + Math.floor((p.left - l.left) / cw) * cw;
