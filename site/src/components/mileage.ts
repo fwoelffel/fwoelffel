@@ -14,8 +14,8 @@
 
 const day = 86_400_000;
 const week = 7 * day;
-/** Weeks kept: twelve months, and the year so far on 31 December. */
-export const weekCount = 53;
+/** Weeks kept: twelve months, which also covers the year so far. */
+export const weekCount = 52;
 const runTypes = new Set(['Run', 'TrailRun']);
 /** Counted in time and calories only: it covers no ground. */
 const strengthTypes = new Set(['WeightTraining']);
@@ -64,7 +64,8 @@ export function weekly(
   now: Date,
   weight: number,
 ): Week[] {
-  const end = now.getTime();
+  // Weeks run midnight to midnight (UTC), like the dates the page prints.
+  const end = Math.ceil(now.getTime() / day) * day;
   const weeks = Array.from({ length: weekCount }, (_, i) => ({
     start: new Date(end - (weekCount - i) * week).toISOString().slice(0, 10),
     distance: 0,
@@ -105,10 +106,11 @@ export function periods(now: Date) {
     {
       id: 'ytd',
       label: String(now.getUTCFullYear()),
-      // Whole weeks inside the year, so the year's key never counts last December.
-      weeks: Math.max(1, Math.floor(sinceNewYear / week)),
+      // Whole weeks inside the year, so the year's key never counts last
+      // December: none in its first days, and the key waits for a week.
+      weeks: Math.floor(sinceNewYear / week),
     },
-  ];
+  ].filter((p) => p.weeks > 0);
 }
 
 /** Sum of the last `count` weeks. */
