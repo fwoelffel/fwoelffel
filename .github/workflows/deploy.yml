@@ -8,6 +8,10 @@ on:
   # Lets the auto-merge job redeploy main: merges made with GITHUB_TOKEN
   # don't trigger push workflows, but a dispatch does.
   workflow_dispatch:
+  # Refreshes appendix D's Strava data every evening (UTC: 22:30 in
+  # Strasbourg in winter, 23:30 in summer), off the hour GitHub delays.
+  schedule:
+    - cron: "30 21 * * *"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
