@@ -16,7 +16,7 @@ import {
   SECOND,
   sunTimes,
   type Equinox,
-} from './sky';
+} from './sky.ts';
 
 const RAD = Math.PI / 180;
 const TURN = 360; // degrees
