@@ -76,8 +76,9 @@ const stats = [
       radial-gradient(circle at 50% 30%, rgb(170 210 255 / 0.2), transparent),
       linear-gradient(170deg, #34424f, #151c23);
     box-shadow:
-      inset 0.08em 0.08em 0 rgb(0 0 0 / 0.5),
-      inset -0.08em -0.08em 0 rgb(255 255 255 / 0.3);
+      inset var(--duel-bevel) var(--duel-bevel) 0 rgb(0 0 0 / 0.5),
+      inset calc(var(--duel-bevel) * -1) calc(var(--duel-bevel) * -1) 0
+        rgb(255 255 255 / 0.3);
   }
 
   p,
@@ -90,9 +91,9 @@ const stats = [
     align-items: center;
     gap: 0.4em;
     padding: 0.2em 0.5em 0.2em 0.25em;
-    border-radius: 0.15em;
+    border-radius: var(--duel-plate-radius);
     background: var(--duel-paper);
-    border: 0.1em solid var(--duel-steel-line);
+    border: var(--duel-plate-border);
     box-shadow: inset 0 -0.15em 0.3em rgb(40 60 80 / 0.3);
   }
 
@@ -145,23 +146,23 @@ const stats = [
     flex-direction: column;
     gap: 0.25em;
     padding: 0.3em 0.45em 0.2em;
-    border-radius: 0.15em;
+    border-radius: var(--duel-plate-radius);
     background: var(--duel-paper);
-    border: 0.1em solid var(--duel-steel-line);
+    border: var(--duel-plate-border);
     font-family: var(--duel-serif);
   }
 
   /* The role, right under the name, in the name bar. */
   .role {
     margin: 0.1em 0 0;
-    font: 600 max(0.72em, 0.6875rem)/1.15 var(--display);
+    font: 600 var(--duel-role-size)/1.15 var(--display);
     letter-spacing: 0.06em;
     text-transform: uppercase;
   }
 
   /* The card's type line: the stack and the city. */
   .facts {
-    font-size: max(0.72em, 0.6875rem);
+    font-size: var(--duel-role-size);
     font-weight: 700;
     font-variant: small-caps;
     letter-spacing: 0.04em;
@@ -184,7 +185,7 @@ const stats = [
   }
 
   .effects :global(small) {
-    font-size: max(0.75em, 0.6875rem);
+    font-size: max(0.75em, var(--deck-min-text));
     font-style: italic;
   }
 
@@ -206,12 +207,12 @@ const stats = [
     border-radius: 0.2em;
     background: var(--duel-slate);
     color: var(--duel-pale);
-    font: 700 max(0.78em, 0.6875rem) var(--duel-serif);
+    font: 700 max(0.78em, var(--deck-min-text)) var(--duel-serif);
     letter-spacing: 0.04em;
   }
 
   .stats small {
-    font: 600 max(0.75em, 0.6875rem) var(--display);
+    font: 600 max(0.75em, var(--deck-min-text)) var(--display);
     letter-spacing: 0.1em;
     text-transform: uppercase;
   }
@@ -220,7 +221,7 @@ const stats = [
     display: flex;
     justify-content: space-between;
     padding-inline: 0.3em;
-    font: 600 max(0.55em, 0.6875rem) var(--display);
+    font: 600 max(0.55em, var(--deck-min-text)) var(--display);
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--duel-pale);

@@ -94,6 +94,7 @@ import { variants } from '../../variants';
     transition: translate 0.25s ease-out;
   }
 
+  /* Large screens: the sheet stands clear of the window's sides. */
   @media (min-width: 48rem) and (min-height: 36rem) {
     .annex {
       --sheet-top: 2.75rem;
@@ -118,8 +119,8 @@ import { variants } from '../../variants';
   .back {
     display: inline-grid;
     place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
+    width: var(--touch);
+    height: var(--touch);
     border: 1.5px solid var(--ink);
     background: color-mix(in srgb, var(--s1) 70%, transparent);
     color: var(--ink);

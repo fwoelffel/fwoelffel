@@ -416,8 +416,8 @@ const arc = (r: number) =>
 <style>
   .k {
     display: block;
-    font: 400 0.8125rem/1.2 var(--mono);
-    letter-spacing: 0.04em;
+    font: 400 var(--datasheet-label-size) / 1.2 var(--mono);
+    letter-spacing: var(--datasheet-label-tracking);
     text-transform: uppercase;
     color: var(--mute);
   }
@@ -431,7 +431,7 @@ const arc = (r: number) =>
     grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
     gap: var(--pad);
-    padding: clamp(1.25rem, 4dvh, 2.5rem) var(--pad);
+    padding: var(--datasheet-title-pad) var(--pad);
   }
 
   .measure {
@@ -458,7 +458,7 @@ const arc = (r: number) =>
   .listing {
     --listing-w: max(180em, 100vw + 100cqw + var(--pad));
     position: absolute;
-    top: -2.5rem;
+    top: calc(-1 * var(--listing-bleed));
     left: calc(100cqw + var(--pad) - var(--listing-w));
     width: var(--listing-w);
     font: 400 0.75rem/1.6 var(--mono);
@@ -468,7 +468,7 @@ const arc = (r: number) =>
      right. The text is drawn stronger than it shows (the --code colours
      below) and masked down to faint. */
   .scroll {
-    height: calc(100cqh + 5rem);
+    height: calc(100cqh + 2 * var(--listing-bleed));
     z-index: -1;
     pointer-events: none;
     mask:
@@ -486,7 +486,7 @@ const arc = (r: number) =>
     translate: 0 calc(var(--listing-scroll) * -100% / var(--copies));
     animation:
       listing-scroll 50s linear infinite,
-      listing-shift calc(4 * 24s) step-end infinite;
+      listing-shift calc(4 * var(--listing-hold)) step-end infinite;
     pointer-events: none;
     user-select: none;
   }
@@ -517,7 +517,7 @@ const arc = (r: number) =>
      ranks whose text shows, and of the cells that scramble. */
   .dissolve,
   .lit-frame {
-    animation: listing-dissolve 24s step-end infinite;
+    animation: listing-dissolve var(--listing-hold) step-end infinite;
   }
 
   .dissolve {
@@ -533,15 +533,16 @@ const arc = (r: number) =>
     overflow: hidden;
     color: color-mix(in srgb, var(--accent) 75%, var(--sheet));
     font-weight: 700;
-    text-shadow: 0 0 0.3em color-mix(in srgb, var(--accent) 50%, transparent);
+    text-shadow: 0 0 var(--listing-halo)
+      color-mix(in srgb, var(--accent) 50%, transparent);
     mask-image: linear-gradient(transparent 0 0);
-    animation: listing-glyphs 24s step-end infinite;
+    animation: listing-glyphs var(--listing-hold) step-end infinite;
   }
 
   .glyphs p {
     margin: 0;
     white-space: pre;
-    animation: listing-scramble 24s step-end infinite;
+    animation: listing-scramble var(--listing-hold) step-end infinite;
   }
 
   .listing p {
@@ -617,7 +618,7 @@ const arc = (r: number) =>
     82%,
     96% {
       color: var(--accent);
-      text-shadow: 0 0 0.3em var(--accent);
+      text-shadow: 0 0 var(--listing-halo) var(--accent);
     }
 
     0%,
@@ -652,9 +653,9 @@ const arc = (r: number) =>
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    min-height: 2.75rem;
-    font: 400 0.8125rem/1 var(--mono);
-    letter-spacing: 0.04em;
+    min-height: var(--touch);
+    font: 400 var(--datasheet-label-size) / 1 var(--mono);
+    letter-spacing: var(--datasheet-label-tracking);
     text-transform: uppercase;
     color: var(--mute);
     cursor: pointer;
@@ -677,7 +678,7 @@ const arc = (r: number) =>
       position: relative;
       justify-content: end;
       align-items: start;
-      width: 2.75rem;
+      width: var(--touch);
       padding: 0.5rem;
       background: none;
     }
@@ -721,8 +722,8 @@ const arc = (r: number) =>
     }
 
     .pause:has(:focus-visible) {
-      outline: 3px solid var(--focus);
-      outline-offset: -3px;
+      outline: var(--focus-ring) solid var(--focus);
+      outline-offset: calc(-1 * var(--focus-ring));
     }
   }
 
@@ -743,6 +744,13 @@ const arc = (r: number) =>
      where the name leaves it room and its labels stay legible (11 px and
      up). */
   .drawing {
+    /* How far the listing reaches above and below the row. */
+    --listing-bleed: 2.5rem;
+    /* The halo of a lit character (glyphs, twinkles). */
+    --listing-halo: 0.3em;
+    /* How long the listing holds each of its four positions (as `hold` in
+       the frontmatter). */
+    --listing-hold: 24s;
     container-type: size;
     position: relative;
     align-self: stretch;
@@ -780,9 +788,9 @@ const arc = (r: number) =>
   /* The lit copy's frame: the plate is centred in the drawing (the
      listing's frame). It dissolves with the listing. */
   .lit-frame {
-    top: calc(-2.5rem - (100cqh - 100%) / 2);
+    top: calc(-1 * var(--listing-bleed) - (100cqh - 100%) / 2);
     left: calc(100cqw + var(--pad) - var(--listing-w) - (100cqw - 100%) / 2);
-    height: calc(100cqh + 5rem);
+    height: calc(100cqh + 2 * var(--listing-bleed));
   }
 
   .lit {
@@ -820,6 +828,7 @@ const arc = (r: number) =>
     overflow: visible;
   }
 
+  /* Their initial values are only a fallback: the plate sets them. */
   @property --mark-w {
     syntax: '<integer>';
     inherits: true;
@@ -838,7 +847,8 @@ const arc = (r: number) =>
     initial-value: 6;
   }
 
-  /* Hidden, not removed: the lit listing keeps step with the other. */
+  /* Too small for its labels to stay at 11 px or more. Hidden, not
+     removed: the lit listing keeps step with the other. */
   @container (max-width: 18.5rem) or (max-height: 16rem) {
     .plate {
       visibility: hidden;
@@ -857,7 +867,7 @@ const arc = (r: number) =>
   }
 
   .drawing .axis {
-    stroke-dasharray: 14 3 2 3;
+    stroke-dasharray: var(--datasheet-axis-dash);
     stroke: var(--grid);
   }
 
@@ -879,11 +889,11 @@ const arc = (r: number) =>
      starting there (.start). */
   .label {
     position: absolute;
-    left: calc((var(--x) - 4) * var(--u));
-    top: calc((var(--y) - 14) * var(--u));
+    left: calc((var(--x) - var(--datasheet-origin-x)) * var(--u));
+    top: calc((var(--y) - var(--datasheet-origin-y)) * var(--u));
     translate: -50% -50%;
     font: 400 calc(10 * var(--u)) / 1 var(--mono);
-    letter-spacing: 0.04em;
+    letter-spacing: var(--datasheet-label-tracking);
     white-space: nowrap;
     color: var(--mute);
   }
@@ -914,9 +924,9 @@ const arc = (r: number) =>
 
   .fullname {
     margin: 0;
-    font-size: clamp(3rem, min((100vw - 5rem) / 4.1, 23dvh), 15rem);
-    line-height: 0.86;
-    letter-spacing: -0.045em;
+    font-size: var(--datasheet-name-size);
+    line-height: var(--datasheet-name-leading);
+    letter-spacing: var(--datasheet-name-tracking);
   }
 
   .fullname span {
@@ -934,11 +944,11 @@ const arc = (r: number) =>
   .dim {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    margin: clamp(1rem, 3dvh, 1.75rem) 0 0;
-    padding: 0.15rem 0;
+    gap: var(--datasheet-dim-gap);
+    margin: var(--datasheet-dim-space) 0 0;
+    padding: var(--datasheet-dim-pad) 0;
     border-inline: var(--rule);
-    font-size: clamp(1.0625rem, 1.5vw, 1.375rem);
+    font-size: var(--datasheet-dim-size);
     font-weight: 400;
     white-space: nowrap;
   }
@@ -947,7 +957,7 @@ const arc = (r: number) =>
   .dim::after {
     content: '';
     flex: 1;
-    min-width: 1rem;
+    min-width: var(--datasheet-dim-min);
     border-top: 1px solid var(--mute);
   }
 
@@ -990,8 +1000,8 @@ const arc = (r: number) =>
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 0.75rem;
-    min-height: 5.5rem;
+    gap: var(--datasheet-link-gap);
+    min-height: var(--datasheet-link-min);
     border-bottom: var(--rule);
     transition: background-color 0.15s;
   }
@@ -1001,11 +1011,11 @@ const arc = (r: number) =>
   }
 
   .link .name {
-    font-size: clamp(1.375rem, 2.8vw, 2.5rem);
+    font-size: var(--datasheet-link-size);
     white-space: nowrap;
     font-weight: 800;
     line-height: 1;
-    letter-spacing: -0.02em;
+    letter-spacing: var(--datasheet-link-tracking);
   }
 
   .link .name::after {
@@ -1019,11 +1029,15 @@ const arc = (r: number) =>
   }
 
   .cell:focus-visible {
-    outline-offset: -5px;
+    outline-offset: var(--datasheet-focus-inset);
   }
 
   /* Appendix A: the way to the cards. */
   .annex {
+    /* Its hover: how long the previews and the arrow take to move, and
+       how far. */
+    --annex-cell-hover-time: 0.3s;
+    --annex-cell-nudge: 0.25rem;
     grid-column: 1 / -1;
     position: relative;
     display: flex;
@@ -1058,7 +1072,7 @@ const arc = (r: number) =>
   }
 
   .letter {
-    font: 400 0.8125rem/1 var(--mono);
+    font: 400 var(--datasheet-label-size) / 1 var(--mono);
     color: var(--inv-mute);
   }
 
@@ -1071,20 +1085,25 @@ const arc = (r: number) =>
     font-size: clamp(1.25rem, 1.8vw, 1.625rem);
     line-height: 0.6;
     color: var(--inv-mute);
-    transition: translate 0.3s;
+    transition: translate var(--annex-cell-hover-time);
   }
 
   .annex:hover .go {
-    translate: 0.25rem 0;
+    translate: var(--annex-cell-nudge) 0;
   }
 
   /* The appendices' previews, stacked: the card in front, the app and the
      clock behind it. */
   .minis {
+    /* The stack's largest height. */
+    --minis-max-h: 8.75rem;
+    /* The previews' shadow colour, and their drop shadow. */
+    --minis-shade: rgb(0 0 0 / 0.5);
+    --minis-shadow: 0 0.75rem 1.5rem -0.75rem var(--minis-shade);
     flex: none;
     position: relative;
     display: grid;
-    height: clamp(4.5rem, min(15dvh, 8vw), 8.75rem);
+    height: clamp(4.5rem, min(15dvh, 8vw), var(--minis-max-h));
     aspect-ratio: 0.86;
   }
 
@@ -1103,11 +1122,11 @@ const arc = (r: number) =>
     background: var(--mc-tile);
     box-shadow:
       0 0 0 1.5px var(--inv),
-      0 0.75rem 1.5rem -0.75rem rgb(0 0 0 / 0.5);
+      var(--minis-shadow);
     rotate: 8deg;
     transition:
-      rotate 0.3s,
-      translate 0.3s;
+      rotate var(--annex-cell-hover-time),
+      translate var(--annex-cell-hover-time);
   }
 
   /* The symbol's whole 256-unit grid across the tile, as in the app icon:
@@ -1126,7 +1145,7 @@ const arc = (r: number) =>
 
   .annex:hover .mini-b {
     rotate: 14deg;
-    translate: 0.25rem -0.25rem;
+    translate: var(--annex-cell-nudge) calc(-1 * var(--annex-cell-nudge));
   }
 
   /* The clock's dial, behind the card at the bottom right. */
@@ -1140,12 +1159,12 @@ const arc = (r: number) =>
     background: var(--sheet);
     box-shadow:
       0 0 0 1.5px var(--inv),
-      0 0.75rem 1.5rem -0.75rem rgb(0 0 0 / 0.5);
+      var(--minis-shadow);
     translate: 14% 6%;
     rotate: -10deg;
     transition:
-      rotate 0.3s,
-      translate 0.3s;
+      rotate var(--annex-cell-hover-time),
+      translate var(--annex-cell-hover-time);
   }
 
   .mini-c svg {
@@ -1180,11 +1199,11 @@ const arc = (r: number) =>
     aspect-ratio: 5 / 7;
     border-radius: 0.5rem;
     background: var(--holo);
-    box-shadow: 0 1rem 1.75rem -0.75rem rgb(0 0 0 / 0.5);
+    box-shadow: 0 1rem 1.75rem -0.75rem var(--minis-shade);
     rotate: -6deg;
     transition:
-      rotate 0.3s,
-      translate 0.3s;
+      rotate var(--annex-cell-hover-time),
+      translate var(--annex-cell-hover-time);
   }
 
   .mini::after {
@@ -1197,7 +1216,7 @@ const arc = (r: number) =>
 
   .annex:hover .mini {
     rotate: 0deg;
-    translate: 0 -0.25rem;
+    translate: 0 calc(-1 * var(--annex-cell-nudge));
   }
 
   .annex:hover .mini::after {
@@ -1208,11 +1227,11 @@ const arc = (r: number) =>
      sheet fits without scrolling. */
   @media (max-height: 44rem) {
     .title {
-      padding-block: 0.75rem;
+      padding-block: var(--datasheet-title-pad-short);
     }
 
     .dim {
-      margin-top: 0.75rem;
+      margin-top: var(--datasheet-dim-space-short);
     }
 
     .specs {
@@ -1232,13 +1251,14 @@ const arc = (r: number) =>
     }
 
     .minis {
-      height: clamp(4rem, 13dvh, 8.75rem);
+      height: clamp(4rem, 13dvh, var(--minis-max-h));
     }
   }
 
+  /* Very short screens (landscape phones). */
   @media (max-height: 30rem) {
     .fullname {
-      font-size: clamp(2.5rem, min((100vw - 5rem) / 4.1, 17dvh), 15rem);
+      font-size: var(--datasheet-name-size-short);
     }
 
     /* Too short for the name on two lines: one line, both weights. */

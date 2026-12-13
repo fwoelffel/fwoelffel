@@ -55,6 +55,7 @@ const {
   .portrait {
     --_w: var(--portrait-w);
     --_h: var(--portrait-h, var(--_w));
+    --_r: var(--portrait-radius, 50%);
     position: relative;
     display: grid;
     place-items: center;
@@ -64,7 +65,7 @@ const {
     content: '';
     width: var(--_w);
     height: var(--_h);
-    border-radius: var(--portrait-radius, 50%);
+    border-radius: var(--_r);
     background: var(--portrait-backdrop);
     box-shadow: var(--portrait-glow);
   }
@@ -87,7 +88,7 @@ const {
     position: absolute;
     width: var(--_w);
     height: var(--_h);
-    border-radius: var(--portrait-radius, 50%);
+    border-radius: var(--_r);
     object-fit: cover;
     border: var(--portrait-border);
     box-shadow: var(--portrait-shadow);

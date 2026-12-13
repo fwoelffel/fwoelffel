@@ -85,6 +85,7 @@ const {
     transition: translate 0.25s ease-out;
   }
 
+  /* Large screens: the sheet stands clear of the window's sides. */
   @media (min-width: 48rem) and (min-height: 36rem) {
     .annex-sheet {
       --sheet-top: 2.75rem;
@@ -110,8 +111,8 @@ const {
     pointer-events: auto;
     display: inline-grid;
     place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
+    width: var(--touch);
+    height: var(--touch);
     border: 1.5px solid var(--ink);
     background: var(--panel);
     color: var(--ink);
@@ -168,6 +169,7 @@ const {
       max(1rem, env(safe-area-inset-left));
   }
 
+  /* Short landscape: the sheet takes almost the whole height. */
   @media (max-height: 30rem) {
     .annex-sheet {
       --sheet-top: 0.5rem;

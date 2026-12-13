@@ -53,7 +53,7 @@ const { number, eager } = Astro.props;
   .inner {
     position: relative;
     height: 100%;
-    border-radius: 0.7em;
+    border-radius: var(--sport-panel-radius);
     overflow: hidden;
     display: flex;
     flex-direction: column;
@@ -96,8 +96,8 @@ const { number, eager } = Astro.props;
   }
 
   .rate span {
-    font-size: max(0.85em, 0.6875rem);
-    letter-spacing: 0.06em;
+    font-size: max(0.85em, var(--deck-min-text));
+    letter-spacing: var(--sport-tracking);
     text-transform: uppercase;
     margin: 0.1em 0 0.6em;
     color: var(--sport-cream);
@@ -116,7 +116,7 @@ const { number, eager } = Astro.props;
 
   .portrait {
     flex: 1;
-    --portrait-w: min(9.2em, 88cqh);
+    --portrait-w: min(9.2em, var(--sport-portrait-fit));
   }
 
   .name {
@@ -130,7 +130,7 @@ const { number, eager } = Astro.props;
   .role {
     margin: 0.3em 0 0.5em;
     text-align: center;
-    font-size: max(0.72em, 0.6875rem);
+    font-size: var(--sport-role-size);
     letter-spacing: 0.22em;
     text-transform: uppercase;
     color: var(--sport-cream);
@@ -140,8 +140,8 @@ const { number, eager } = Astro.props;
   .facts {
     margin: -0.2em 0 0.5em;
     text-align: center;
-    font: 600 max(0.72em, 0.6875rem) var(--display);
-    letter-spacing: 0.06em;
+    font: 600 var(--sport-role-size) var(--display);
+    letter-spacing: var(--sport-tracking);
     color: #dfe3ff;
   }
 
@@ -160,8 +160,8 @@ const { number, eager } = Astro.props;
     align-items: baseline;
     justify-content: center;
     gap: 0.35em;
-    font: 600 max(0.95em, 0.6875rem) var(--display);
-    letter-spacing: 0.06em;
+    font: 600 max(0.95em, var(--deck-min-text)) var(--display);
+    letter-spacing: var(--sport-tracking);
     color: #eef1ff;
   }
 
@@ -175,7 +175,7 @@ const { number, eager } = Astro.props;
     margin-top: auto;
     display: flex;
     justify-content: space-between;
-    font-size: max(0.62em, 0.6875rem);
+    font-size: var(--fine);
     letter-spacing: 0.1em;
     text-transform: uppercase;
     opacity: 0.75;
@@ -203,7 +203,7 @@ const { number, eager } = Astro.props;
     }
 
     .portrait {
-      --portrait-w: min(7.8em, 88cqh);
+      --portrait-w: min(7.8em, var(--sport-portrait-fit));
     }
 
     .facts {

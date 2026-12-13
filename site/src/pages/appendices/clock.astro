@@ -34,13 +34,14 @@ import { sheetTheme } from '../../styles/theme-colors';
     background-image:
       linear-gradient(var(--grid) 1px, transparent 1px),
       linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-    background-size: 2.5rem 2.5rem;
+    background-size: var(--datasheet-grid) var(--datasheet-grid);
   }
 
   /* Finer on phones, as on the datasheet (landing.css). */
   @media (max-width: 40rem) {
     :global(.clock-world) {
-      background-size: 1.25rem 1.25rem;
+      background-size: calc(var(--datasheet-grid) / 2)
+        calc(var(--datasheet-grid) / 2);
     }
   }
 </style>

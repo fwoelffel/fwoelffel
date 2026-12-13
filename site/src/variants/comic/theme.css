@@ -6,6 +6,13 @@
   --comic-yellow: #ffd60a;
   --comic-red: #e63946;
   --comic-cyan: #1d9bf0;
+  /* Ink line weights: thin outlines and gauge dividers, the slanted
+     banners, the panel and the portrait. */
+  --comic-line: 0.12em;
+  --comic-banner-line: 0.14em;
+  --comic-panel-line: 0.16em;
+  /* Corners of the page and of the back panel. */
+  --comic-corner: 0.3em;
   --comic-dots: radial-gradient(
       circle,
       rgb(20 20 20 / 0.14) 0.09em,
@@ -55,10 +62,10 @@
   /* Fine print on a paper band: the red rays are too busy behind it. */
   --back-fine-ink: var(--comic-ink);
   --back-fine-bg: var(--comic-paper);
-  --back-radius: 0.3em;
+  --back-radius: var(--comic-corner);
 
   --portrait-backdrop: var(--comic-yellow);
-  --portrait-border: 0.16em solid var(--comic-ink);
+  --portrait-border: var(--comic-panel-line) solid var(--comic-ink);
   --portrait-shadow: 0.25em 0.25em 0 var(--comic-ink);
   --portrait-initials-color: var(--comic-ink);
 
@@ -80,7 +87,7 @@
   --link-gap: 0.35em;
   --link-bg: var(--comic-yellow);
   --link-bg-hover: #ffe45c;
-  --link-border: 0.12em solid var(--comic-ink);
+  --link-border: var(--comic-line) solid var(--comic-ink);
   --link-radius: 0;
   --link-color: var(--comic-ink);
   --link-focus: var(--comic-red);

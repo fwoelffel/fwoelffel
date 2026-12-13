@@ -15,6 +15,14 @@
   --duel-paper: linear-gradient(#f2f5f7, #d9e1e7);
   --duel-serif: Georgia, 'Times New Roman', serif;
 
+  /* The role's size, also used by the type line. */
+  --duel-role-size: max(0.72em, var(--deck-min-text));
+  /* Depth of the inner panel's bevel. */
+  --duel-bevel: 0.08em;
+  /* The paper plates: name bar and text box. */
+  --duel-plate-radius: 0.15em;
+  --duel-plate-border: 0.1em solid var(--duel-steel-line);
+
   /* Bevelled steel border. */
   --frame-bg:
     linear-gradient(

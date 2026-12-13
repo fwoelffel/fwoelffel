@@ -6,6 +6,19 @@
   --sport-cream: #fff6d6;
   --sport-navy: #1b2766;
 
+  /* The role's size, also used by the facts under it. */
+  --sport-role-size: max(0.72em, var(--deck-min-text));
+  /* Tracking of the small uppercase labels. */
+  --sport-tracking: 0.06em;
+  /* Corners of the inner panel, front and back. */
+  --sport-panel-radius: 0.7em;
+  /* The portrait's share of the top row's height. */
+  --sport-portrait-fit: 88cqh;
+  /* Where the light falls on the blue discs (portrait, back emblem). */
+  --sport-light: circle at 35% 30%;
+  /* Blue halo around the portrait. */
+  --sport-halo: 0 0 2.2em rgb(150 175 255 / 0.7);
+
   --frame-bg: linear-gradient(
     135deg,
     #f6d77a,
@@ -15,15 +28,14 @@
   );
 
   --portrait-backdrop: radial-gradient(
-    circle at 35% 30%,
+    var(--sport-light),
     #9db0ff,
     #3a52e8 55%,
     #142070
   );
-  --portrait-glow:
-    0 0 2.2em rgb(150 175 255 / 0.7), inset 0 0 1.4em rgb(255 255 255 / 0.25);
+  --portrait-glow: var(--sport-halo), inset 0 0 1.4em rgb(255 255 255 / 0.25);
   --portrait-border: 0.15em solid var(--sport-gold-line);
-  --portrait-shadow: 0 0 2.2em rgb(150 175 255 / 0.7);
+  --portrait-shadow: var(--sport-halo);
 
   --back-bg:
     repeating-radial-gradient(
@@ -33,7 +45,7 @@
     ),
     linear-gradient(160deg, #2a3ba6, #0e1636);
   --back-ink: var(--sport-cream);
-  --back-radius: 0.7em;
+  --back-radius: var(--sport-panel-radius);
 
   --link-focus: var(--sport-cream);
 

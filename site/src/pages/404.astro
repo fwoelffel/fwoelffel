@@ -72,8 +72,8 @@ import { landingTheme } from '../styles/theme-colors';
 <style>
   .k {
     display: block;
-    font: 400 0.8125rem/1.2 var(--mono);
-    letter-spacing: 0.04em;
+    font: 400 var(--datasheet-label-size) / 1.2 var(--mono);
+    letter-spacing: var(--datasheet-label-tracking);
     text-transform: uppercase;
     color: var(--mute);
   }
@@ -84,7 +84,7 @@ import { landingTheme } from '../styles/theme-colors';
     grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
     gap: var(--pad);
-    padding: clamp(1.25rem, 4dvh, 2.5rem) var(--pad);
+    padding: var(--datasheet-title-pad) var(--pad);
   }
 
   .measure {
@@ -93,9 +93,9 @@ import { landingTheme } from '../styles/theme-colors';
 
   h1 {
     margin: 0;
-    font-size: clamp(3rem, min((100vw - 5rem) / 4.1, 23dvh), 15rem);
-    line-height: 0.86;
-    letter-spacing: -0.045em;
+    font-size: var(--datasheet-name-size);
+    line-height: var(--datasheet-name-leading);
+    letter-spacing: var(--datasheet-name-tracking);
   }
 
   h1 span {
@@ -113,11 +113,11 @@ import { landingTheme } from '../styles/theme-colors';
   .dim {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    margin: clamp(1rem, 3dvh, 1.75rem) 0 0;
-    padding: 0.15rem 0;
+    gap: var(--datasheet-dim-gap);
+    margin: var(--datasheet-dim-space) 0 0;
+    padding: var(--datasheet-dim-pad) 0;
     border-inline: var(--rule);
-    font-size: clamp(1.0625rem, 1.5vw, 1.375rem);
+    font-size: var(--datasheet-dim-size);
     white-space: nowrap;
   }
 
@@ -125,7 +125,7 @@ import { landingTheme } from '../styles/theme-colors';
   .dim::after {
     content: '';
     flex: 1;
-    min-width: 1rem;
+    min-width: var(--datasheet-dim-min);
     border-top: 1px solid var(--mute);
   }
 
@@ -153,6 +153,7 @@ import { landingTheme } from '../styles/theme-colors';
     overflow: visible;
   }
 
+  /* Too small for its labels to stay at 11 px or more. */
   @container (max-width: 18.5rem) or (max-height: 16rem) {
     .plate {
       display: none;
@@ -172,7 +173,7 @@ import { landingTheme } from '../styles/theme-colors';
   }
 
   .drawing .axis {
-    stroke-dasharray: 14 3 2 3;
+    stroke-dasharray: var(--datasheet-axis-dash);
   }
 
   .drawing .phantom {
@@ -183,8 +184,8 @@ import { landingTheme } from '../styles/theme-colors';
 
   .label {
     position: absolute;
-    left: calc((var(--x) - 4) * var(--u));
-    top: calc((var(--y) - 14) * var(--u));
+    left: calc((var(--x) - var(--datasheet-origin-x)) * var(--u));
+    top: calc((var(--y) - var(--datasheet-origin-y)) * var(--u));
     translate: -50% -50%;
     font: 400 calc(12 * var(--u)) / 1 var(--mono);
     color: var(--accent);
@@ -199,8 +200,8 @@ import { landingTheme } from '../styles/theme-colors';
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 0.75rem;
-    min-height: clamp(5.5rem, 20dvh, 11rem);
+    gap: var(--datasheet-link-gap);
+    min-height: clamp(var(--datasheet-link-min), 20dvh, 11rem);
     padding: var(--pad);
     border-top: var(--rule);
     background: var(--inv);
@@ -209,7 +210,7 @@ import { landingTheme } from '../styles/theme-colors';
   }
 
   .home:focus-visible {
-    outline-offset: -5px;
+    outline-offset: var(--datasheet-focus-inset);
   }
 
   .home .k {
@@ -217,11 +218,11 @@ import { landingTheme } from '../styles/theme-colors';
   }
 
   .name {
-    font-size: clamp(1.375rem, 2.8vw, 2.5rem);
+    font-size: var(--datasheet-link-size);
     white-space: nowrap;
     font-weight: 800;
     line-height: 1;
-    letter-spacing: -0.02em;
+    letter-spacing: var(--datasheet-link-tracking);
   }
 
   .arrow {
@@ -233,13 +234,14 @@ import { landingTheme } from '../styles/theme-colors';
     translate: -0.25em 0;
   }
 
+  /* Short screens (small phones, landscape): tighter rhythm. */
   @media (max-height: 44rem) {
     .title {
-      padding-block: 0.75rem;
+      padding-block: var(--datasheet-title-pad-short);
     }
 
     .dim {
-      margin-top: 0.75rem;
+      margin-top: var(--datasheet-dim-space-short);
     }
 
     .home {
@@ -260,9 +262,10 @@ import { landingTheme } from '../styles/theme-colors';
     }
   }
 
+  /* Very short screens (landscape phones): a smaller name. */
   @media (max-height: 30rem) {
     h1 {
-      font-size: clamp(2.5rem, min((100vw - 5rem) / 4.1, 17dvh), 15rem);
+      font-size: var(--datasheet-name-size-short);
     }
   }
 
