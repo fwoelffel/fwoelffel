@@ -18,3 +18,5 @@ node_modules/
 .claude/
 /graft/
 .ignore
+site/.impeccable/*
+!site/.impeccable/config.json
