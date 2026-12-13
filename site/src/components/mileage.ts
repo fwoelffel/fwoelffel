@@ -146,10 +146,10 @@ export const units = [
   },
   {
     key: 'calories',
-    per: 300,
-    one: 'cheeseburger burnt',
-    many: 'cheeseburgers burnt',
-    note: 'A cheeseburger: 300 kcal. Calories are estimated: 1 kcal per kilogram per kilometre run, 3.5 per kilogram per hour of weight training.',
+    per: 220,
+    one: 'pint of Météor Pils burnt',
+    many: 'pints of Météor Pils burnt',
+    note: 'A pint of Météor Pils: 50 cl at 44 kcal per 100 ml, so 220 kcal. Calories are estimated: 1 kcal per kilogram per kilometre run, 3.5 per kilogram per hour of weight training.',
   },
   {
     key: 'time',
