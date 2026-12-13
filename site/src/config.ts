@@ -45,7 +45,7 @@ export const identity = {
   githubId: 5467696,
 } as const;
 
-/** Size of the avatar in link previews (og:image), in pixels. */
+/** Size of the avatar in the structured data (JSON-LD), in pixels. */
 export const previewImageSize = 460;
 
 /** URL of the live GitHub avatar at a given pixel size. */

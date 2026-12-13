@@ -44,7 +44,19 @@ Every appendix page, and their index, is a sheet laid over the datasheet. Sheets
 1. Add an entry to `annexes` in `src/config.ts` (next letter, title, kind, one-sentence summary, route `/appendices/<id>`): the landing's cell and the index list it.
 2. Add its page, `src/pages/appendices/<id>.astro`: `Base` with `sheet`, then `AnnexSheet` with its label (“Appendix C”), `back={{ href: '/appendices', label: 'Back to the appendices' }}` and its world class. Its content lives in its own module, facts only.
 3. Draw its preview: a plate in its row on `/appendices` and a mini in the landing's cell (both pick it by letter), in the appendix's own colours, CSS or a small inline SVG, no image file.
-4. Check the landing still fits one screen on every viewport listed under Card rules.
+4. Give it its link preview: add its palette to `worlds` in `src/components/og.ts`, keyed by `<id>`, light values from its world class (see Link preview rules). The preview itself comes from its `annexes` entry.
+5. Check the landing still fits one screen on every viewport listed under Card rules, and look at `dist/og/<id>.png` after `npm run build`.
+
+## Link preview rules
+
+`og:image` is a 1200×630 PNG drawn at build time by `src/components/og.ts` (satori lays out, resvg rasterises; build only, nothing at runtime), served at `/og/<id>.png` by `src/pages/og/[id].png.ts`. `Base.astro` picks it by the page's path (`previewFor`).
+
+- One preview for the home page (`home`), also used by `/appendices`, the 404 and any page without its own; one per appendix, made from its `annexes` entry. Don't add one for another page unless asked.
+- Every preview uses the same layout, `tree` in `og.ts`: a small datasheet. Graph paper (40 px squares) on the ground colour, a sheet inset 40 px with a 2 px ink border; top left, the label in tracked capitals in the accent colour (“Datasheet”, “Appendix C”), the title in Bricolage Grotesque 800, the subtitle in 300 in the muted colour, a 2 px ink rule, then either spec rows (label/value, the home page) or one paragraph (an appendix's summary); at the bottom, the FW mark in the accent colour, the name, and the host on the right. Change the layout in `tree` only, so every preview follows.
+- Colours: a `Palette` (`ground`, `grid`, `sheet`, `ink`, `mute`, `accent`) per appendix in `worlds`, the light values of its world class (the cards use their night sky: their preview is their dark look). Without one, it takes the datasheet's. The ink must stay readable on the sheet (WCAG AA).
+- Text comes from `src/config.ts` only (`identity`, `annexes`), never written for the preview. It must fit the frame: a title on one line (about 20 characters), the kind on one line, the summary in two lines (about 110 characters). A longer one overflows the sheet: shorten the copy in `annexes`, don't shrink the type.
+- Fonts: the `@fontsource` `.woff` files (satori reads no woff2), weights 300 and 800 only. No image file, no photo: the mark and the graph paper are inline SVG.
+- `og.test.ts` checks which preview each path gets: add the new appendix's path to it.
 
 ## Clock rules
 
@@ -111,7 +123,7 @@ Add a folder `src/variants/<id>/`; no other file changes. The registry (`src/var
 - SEO: `public/robots.txt`, `src/pages/sitemap.xml.ts` (the home page, the index and every entry of `annexes`), JSON-LD from `src/components/structured-data.ts` (passed to `Base` as `jsonLd`, facts from `src/config.ts` only). One h1 per page: the datasheet's name is an h1 only on `/` (a `p` behind the sheets), the card names are h2. `og:type` is `profile` on `/` only.
 - Fonts are self-hosted through `@fontsource` (Latin subsets only), declared in `astro.config.mjs` with Astro's Fonts API (local provider): it adds metric-matched fallback faces so the font swap does not move the layout. Use them through `--body` / `--display`, never by family name. Each page preloads only the weights its first screen shows big (`preload` prop of `Base.astro`). The only third-party request at runtime is the live GitHub avatar (`avatars.githubusercontent.com`, by account id, so avatar changes show up without a deploy); if it fails to load, the `<img>` removes itself and the initials drawn underneath show instead (no local fallback photo). Nothing else: no Google Fonts, no analytics.
 - Icons come from `@phosphor-icons/core`, inlined once at build time as an SVG sprite (`src/components/card/IconSprite.astro`, rendered by the deck); `Icon.astro` references it with `<use>`.
-- The only image file is `public/favicon.svg`. No PNG favicons, no `og.png`, no local photo: link previews (`og:image`) also use the live GitHub avatar.
+- The only image file is `public/favicon.svg`. No PNG favicons, no local photo. Link previews (`og:image`, `summary_large_image`) are PNGs drawn at build time: see Link preview rules.
 - Before committing: `npx prettier --check .`, `npm run check`, `npm test`, `npm run build`. CI runs the same.
 - Pin exact versions for runtime dependencies.
 
