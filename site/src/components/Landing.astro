@@ -604,8 +604,11 @@ const arc = (r: number) =>
 
   /* A few characters flash in the accent colour now and then; mixed
      periods and offsets keep it from reading as a pattern. */
+  /* The halo is set once and follows the colour: animating text-shadow
+     itself costs a layout every frame across all 728 characters. */
   .listing i {
     font-style: normal;
+    text-shadow: 0 0 var(--listing-halo) currentcolor;
     animation: listing-twinkle 9s infinite;
   }
 
@@ -630,7 +633,6 @@ const arc = (r: number) =>
     82%,
     96% {
       color: var(--accent);
-      text-shadow: 0 0 var(--listing-halo) var(--accent);
     }
 
     0%,
