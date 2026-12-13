@@ -141,13 +141,13 @@ function equinoxesOf(year: number): Equinox[] {
 }
 
 /** Equinoxes from the year before an instant to the year after. */
-export function equinoxesAround(ms: number) {
+function equinoxesAround(ms: number) {
   const year = new Date(ms).getUTCFullYear();
   return [year - 1, year, year + 1].flatMap(equinoxesOf);
 }
 
 /** The green ray showed for a few days on either side of an equinox. */
-export const RAY_WINDOW = 3.5 * DAY;
+const RAY_WINDOW = 3.5 * DAY;
 
 /** The equinox within the ray's window of an instant, if any. */
 export function equinoxNear(ms: number) {
