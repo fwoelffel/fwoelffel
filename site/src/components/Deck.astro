@@ -14,7 +14,7 @@
 import Card from './card/Card.astro';
 import IconSprite from './card/IconSprite.astro';
 import { identity } from '../config';
-import { findCard } from '../scripts/deck';
+import { findCard } from '../scripts/find-card';
 import { collectorNumber, variants } from '../variants';
 
 const many = variants.length > 1;
@@ -84,7 +84,7 @@ const many = variants.length > 1;
         : 'Click the card to flip it'}
     </span>
   </p>
-  {/* The same hash rule as src/scripts/deck.ts, written out from its source. */}
+  {/* The hash rule of src/scripts/find-card.ts, written out from its source. */}
   <script is:inline set:html={`const findCard = ${findCard};`} />
   <script is:inline>
     {

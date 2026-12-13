@@ -9,6 +9,7 @@
  * radios (value = id) and `[data-dot]` markers. The deck's inline script
  * has already shown the starting card (the only slot not `hidden`).
  */
+import { findCard } from './find-card';
 import { setFlipped } from './flip';
 import { watchDeviceTilt } from './gyro';
 import { createTilt } from './tilt';
@@ -22,24 +23,6 @@ const isTextField = (el: Element) =>
   el.matches(
     'textarea,select,input:not([type=radio],[type=checkbox],[type=button],[type=submit])',
   );
-
-/**
- * The card a URL hash names, forgiving case, accents and a typo'd ending
- * (#Creatures, #creat): -1 when none. Same rule as Deck.astro's script.
- */
-export function findCard(ids: string[], hash: string): number {
-  let h = hash.slice(1);
-  try {
-    h = decodeURIComponent(h);
-  } catch {}
-  h = h
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase();
-  const exact = ids.indexOf(h);
-  if (exact >= 0 || h.length < 3) return exact;
-  return ids.findIndex((id) => h.startsWith(id) || id.startsWith(h));
-}
 
 /** Run a CSS animation class once, then drop it. Cancelled if removed. */
 function play(el: HTMLElement, className: string, done?: () => void): void {

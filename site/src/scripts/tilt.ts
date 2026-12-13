@@ -46,7 +46,8 @@ export function createTilt(reducedMotion: MediaQueryList): Tilt {
   }
 
   function pointAt(clientX: number, clientY: number): void {
-    const r = card.getBoundingClientRect();
+    // The card's slot: same box, but it does not tilt with the card.
+    const r = card.parentElement!.getBoundingClientRect();
     input((clientX - r.left) / r.width, (clientY - r.top) / r.height);
   }
 

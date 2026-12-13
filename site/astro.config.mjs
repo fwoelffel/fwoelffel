@@ -17,10 +17,15 @@ const face = (pkg, weight) => ({
 });
 
 // Short hash of the commit being built, printed on the datasheet as its
-// revision. CI sets GITHUB_SHA; locally, ask git.
-const revision = (
-  process.env.GITHUB_SHA ?? execSync('git rev-parse HEAD', { encoding: 'utf8' })
-).slice(0, 7);
+// revision. CI sets GITHUB_SHA; locally, ask git; outside a checkout, 'dev'.
+const head = () => {
+  try {
+    return execSync('git rev-parse HEAD', { encoding: 'utf8' });
+  } catch {
+    return 'dev';
+  }
+};
+const revision = (process.env.GITHUB_SHA ?? head()).slice(0, 7);
 
 export default defineConfig({
   site: identity.url,
