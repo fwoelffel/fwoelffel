@@ -4,8 +4,10 @@
  * months, as an orienteering
  * map: a hand-drawn course leaves from the period keys, runs through four
  * controls, the totals, each counted in an absurd unit, and ends where the
- * data's date is printed. The data is fetched from Strava at build time
- * (src/components/mileage.ts); the periods switch with CSS alone.
+ * data's date is printed, then the countdown to the next races
+ * (src/components/races.ts, kept by hand). The data is fetched from Strava
+ * at build time (src/components/mileage.ts); the periods switch with CSS
+ * alone.
  */
 import Base from '../../layouts/Base.astro';
 import AnnexSheet from '../../components/AnnexSheet.astro';
@@ -13,6 +15,7 @@ import { identity } from '../../config';
 import { annexData } from '../../components/structured-data';
 import { sheetTheme } from '../../styles/theme-colors';
 import { periods, runData, total, units } from '../../components/mileage';
+import { races, upcoming, type Race } from '../../components/races';
 import {
   controls,
   finish,
@@ -43,6 +46,11 @@ const count = (p: (typeof choices)[number], u: (typeof units)[number]) => {
   const n = number(p.total![u.key] / u.per);
   return [n, n === '1' ? u.one : u.many];
 };
+const { lead, then } = upcoming(races, now);
+const days = (n: number) => (n === 1 ? 'day' : 'days');
+// A race's distance, as printed after its date.
+const distance = (r: Race) =>
+  `${number(r.distance / 1000)}\u00a0km${r.trail ? ', trail' : ''}`;
 const measure = {
   distance: (m: number) => `${number(m / 1000)} km`,
   elevation: (m: number) => `${number(m)} m of climbing`,
@@ -218,6 +226,51 @@ const measure = {
         </div>
       </div>
 
+      {lead && (
+        <section class='races' aria-labelledby='races'>
+          <h2 class='k' id='races'>
+            Next races
+          </h2>
+          <div class='lead'>
+            <svg class='stop' viewBox='-4 -4 8 8' aria-hidden='true'>
+              <circle class='mark' r='3.4' />
+              <circle class='mark' r='2.2' />
+            </svg>
+            <p class='count'>
+              <b>{lead.days === 0 ? 'Today' : lead.days}</b>{' '}
+              {lead.days === 0 ? 'is' : `${days(lead.days)} to`} {lead.name}
+            </p>
+            <p class='measure'>
+              <time datetime={lead.date}>
+                {day.format(new Date(lead.date))}
+              </time>
+              , {distance(lead)}
+              {lead.main && ', the main race'}
+            </p>
+          </div>
+          {then.length > 0 && (
+            <ol class='then'>
+              {then.map((r) => (
+                <li>
+                  <p class='when'>
+                    <b>{r.days === 0 ? 'Today' : r.days}</b>{' '}
+                    {r.days === 0 ? '' : days(r.days)}
+                    <span class='sr-only'>{r.days === 0 ? ' is' : ' to'}</span>
+                  </p>
+                  <p class='name'>{r.name}</p>
+                  <p class='measure'>
+                    <time datetime={r.date}>
+                      {day.format(new Date(r.date))}
+                    </time>
+                    , {distance(r)}
+                  </p>
+                </li>
+              ))}
+            </ol>
+          )}
+        </section>
+      )}
+
       <footer class='legend'>
         <div class='units'>
           <h2 class='k'>Legend</h2>
@@ -278,6 +331,7 @@ const measure = {
 
   .map {
     --rule: 1.5px solid var(--ink);
+    --stop: 2rem;
     --pad: clamp(1rem, 2vw, 1.75rem);
     position: relative;
     overflow: hidden;
@@ -491,7 +545,6 @@ const measure = {
   /* Phones and tablets: the course runs down the left edge, a drawn leg
      leaving each stop for the next. */
   .course {
-    --stop: 2rem;
     --leg-gap: 2rem;
     --rail: calc(var(--stop) + 1.25rem);
     padding: 1.25rem var(--pad) 1.5rem;
@@ -648,6 +701,118 @@ const measure = {
     content: ' ↗' / '';
     font-weight: 400;
     color: var(--course);
+  }
+
+  /* The next races, a band between the course and its legend: the
+     countdown to the main race, then the others, soonest first. */
+  .races {
+    display: grid;
+    gap: 1.25rem;
+    padding: var(--pad);
+    border-top: var(--rule);
+    background: var(--map);
+  }
+
+  .races time {
+    white-space: nowrap;
+  }
+
+  .races p {
+    margin: 0;
+  }
+
+  .races .name {
+    font-size: 1.0625rem;
+    font-weight: 800;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  .lead {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.5rem 1rem;
+    align-items: start;
+  }
+
+  .lead .stop {
+    grid-row: span 2;
+    width: var(--stop);
+    margin-top: 0.75rem;
+  }
+
+  .lead .count {
+    font-size: 1.25rem;
+    text-wrap: balance;
+  }
+
+  .lead .count b {
+    font-size: clamp(3rem, 12vw, 4.5rem);
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+  }
+
+  .then {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .then li {
+    display: grid;
+    grid-template-columns: minmax(5rem, auto) minmax(0, 1fr);
+    grid-template-areas: 'when name' 'when meta';
+    gap: 0.25rem 1rem;
+    align-items: baseline;
+    padding: 0.85rem 0;
+    border-top: 1px solid color-mix(in srgb, var(--ink) 28%, transparent);
+  }
+
+  .then li:first-child {
+    border-top: var(--rule);
+  }
+
+  .when {
+    grid-area: when;
+    font: 400 0.875rem/1.1 var(--mono);
+    color: var(--mute);
+  }
+
+  .when b {
+    display: block;
+    font: 800 1.875rem/1 var(--body);
+    letter-spacing: -0.03em;
+    color: var(--course);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .then .name {
+    grid-area: name;
+  }
+
+  .then .measure {
+    grid-area: meta;
+  }
+
+  @media (min-width: 56rem) {
+    .races {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      column-gap: 3rem;
+      align-items: start;
+    }
+
+    .races > h2 {
+      grid-column: 1 / -1;
+    }
+
+    .then li {
+      grid-template-columns: minmax(6.5rem, auto) minmax(0, 1fr);
+    }
+
+    .then li:first-child {
+      padding-top: 0;
+      border-top: 0;
+    }
   }
 
   /* Wide: the course crosses the map on its 160 × 76 grid, from the keys
