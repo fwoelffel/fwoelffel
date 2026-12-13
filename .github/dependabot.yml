@@ -4,6 +4,10 @@ updates:
     directory: '/site'
     schedule:
       interval: 'daily'
+    # Wait a few days after a release: a hijacked package would otherwise
+    # be auto-merged and deployed within a day.
+    cooldown:
+      default-days: 3
     ignore:
       # @astrojs/check only accepts TypeScript 5 or 6 (peer dependency).
       # Remove once it supports TypeScript 7.
