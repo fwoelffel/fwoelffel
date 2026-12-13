@@ -254,7 +254,7 @@ const measure = {
     --accent: var(--course);
     --focus: var(--course);
     /* The course's marks, and its line on phones, in CSS pixels. */
-    --course-stroke: 3.5px;
+    --course-stroke: 5px;
     background: var(--paper);
   }
 
@@ -421,7 +421,7 @@ const measure = {
 
   .count b {
     display: block;
-    font-size: clamp(2.25rem, 11vw, 3.5rem);
+    font-size: clamp(2.75rem, 14vw, 4.75rem);
     font-weight: 800;
     line-height: 0.95;
     letter-spacing: -0.035em;
@@ -625,15 +625,14 @@ const measure = {
     .trace .line {
       fill: none;
       stroke: var(--course);
-      stroke-width: 0.45;
+      stroke-width: 0.72;
       stroke-linecap: round;
       stroke-dasharray: 1;
-      opacity: 0.85;
     }
 
     .trace text {
       fill: var(--course);
-      font: 800 4.2px var(--body);
+      font: 800 5.6px var(--body);
     }
 
     .start,
@@ -653,15 +652,17 @@ const measure = {
       position: absolute;
       left: calc((var(--x) - 3) / 160 * 100%);
       top: calc((var(--y) + 4.5) / 76 * 100%);
-      width: calc(46 / 160 * 100%);
+      /* Wide, but clear of the finish on the right. */
+      width: calc(min(70, 144 - var(--x)) / 160 * 100%);
     }
 
     .count {
-      font-size: clamp(1rem, 1.6cqi, 1.375rem);
+      font-size: clamp(1.125rem, 1.9cqi, 1.625rem);
     }
 
     .count b {
-      font-size: clamp(2.25rem, 4.4cqi, 4rem);
+      font-size: clamp(3rem, 5.6cqi, 6rem);
+      letter-spacing: -0.04em;
     }
 
     .finish {
