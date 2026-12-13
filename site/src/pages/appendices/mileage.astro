@@ -1,0 +1,709 @@
+---
+/**
+ * Appendix D: my running and weight training over the last twelve
+ * months, as an orienteering
+ * map: a hand-drawn course leaves from the period keys, runs through four
+ * controls, the totals, each counted in an absurd unit, and ends where the
+ * data's date is printed. The data is fetched from Strava at build time
+ * (src/components/mileage.ts); the periods switch with CSS alone.
+ */
+import Base from '../../layouts/Base.astro';
+import AnnexSheet from '../../components/AnnexSheet.astro';
+import { identity } from '../../config';
+import { annexData } from '../../components/structured-data';
+import { sheetTheme } from '../../styles/theme-colors';
+import { periods, runData, total, units } from '../../components/mileage';
+import {
+  controls,
+  finish,
+  legs,
+  start,
+  startMark,
+  terrain,
+  trace,
+} from '../../components/course';
+
+const data = await runData();
+const now = data ? new Date(data.updated) : new Date();
+const choices = periods(now).map((p) => ({
+  ...p,
+  total: data && total(data.weeks, p.weeks),
+}));
+
+const day = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+const number = (n: number) =>
+  n.toLocaleString('en-GB', { maximumFractionDigits: n < 100 ? 1 : 0 });
+const measure = {
+  distance: (m: number) => `${number(m / 1000)} km`,
+  elevation: (m: number) => `${number(m)} m of climbing`,
+  calories: (kcal: number) => `≈ ${number(kcal)} kcal, estimated`,
+  time: (s: number) => {
+    const m = Math.round(s / 60);
+    return `${Math.floor(m / 60)} h ${m % 60} min`;
+  },
+};
+---
+
+<Base
+  title={`Mileage · ${identity.fullName}`}
+  description={`${identity.fullName}'s running and weight training over the last twelve months, counted in bananas, Strasbourg Cathedrals, cheeseburgers and Lord of the Rings marathons.`}
+  themeColor={sheetTheme}
+  sheet
+  jsonLd={annexData('/appendices/mileage')}
+  preload={{ body: [300, 800] }}>
+  <AnnexSheet
+    label='Appendix D'
+    back={{ href: '/appendices', label: 'Back to the appendices' }}
+    world='run-world'>
+    <article class='map'>
+      <svg
+        class='terrain'
+        viewBox='0 0 100 100'
+        preserveAspectRatio='xMidYMid slice'
+        aria-hidden='true'>
+        {terrain.open.map((d) => (
+          <path class='open' d={d} />
+        ))}
+        {terrain.north.map((d) => (
+          <path class='north' d={d} />
+        ))}
+        {terrain.contours.map((c) => (
+          <path class:list={['contour', { index: c.index }]} d={c.d} />
+        ))}
+      </svg>
+
+      <header class='title'>
+        <h1>
+          <span class='mile'>Mile</span>age
+        </h1>
+        <p class='lede'>
+          My running, trail running and weight training, converted into units
+          that make more sense.
+        </p>
+        {data && (
+          <fieldset class='periods'>
+            <legend class='sr-only'>Period</legend>
+            {choices.map((p) => (
+              <label>
+                <input
+                  class='sr-only'
+                  type='radio'
+                  name='period'
+                  value={p.id}
+                  checked={p.id === '12m'}
+                />
+                <span>{p.label}</span>
+              </label>
+            ))}
+          </fieldset>
+        )}
+        {data && (
+          <p class='range'>
+            {choices.map((p) => (
+              <span data-p={p.id}>
+                {day.format(new Date(p.total!.from))} – {day.format(now)}
+              </span>
+            ))}
+          </p>
+        )}
+      </header>
+
+      <div class='course'>
+        <svg class='trace' viewBox='0 0 160 76' aria-hidden='true'>
+          <mask id='course-gaps'>
+            <rect x='-10' y='-10' width='180' height='96' fill='white'></rect>
+            <circle cx={start[0]} cy={start[1]} r='4.6' fill='black'></circle>
+            {controls.map(({ at }) => (
+              <circle cx={at[0]} cy={at[1]} r='3.9' fill='black' />
+            ))}
+            <circle cx={finish[0]} cy={finish[1]} r='4.3' fill='black'></circle>
+          </mask>
+          <path
+            class='line'
+            d={trace}
+            pathLength='1'
+            mask='url(#course-gaps)'></path>
+          <path class='mark' d={startMark(...start)}></path>
+          {controls.map(({ at, number: n }, i) => (
+            <>
+              <circle class='mark' cx={at[0]} cy={at[1]} r='3' />
+              <text x={n[0]} y={n[1]}>
+                {i + 1}
+              </text>
+            </>
+          ))}
+          <circle class='mark' cx={finish[0]} cy={finish[1]} r='2.2'></circle>
+          <circle class='mark' cx={finish[0]} cy={finish[1]} r='3.4'></circle>
+        </svg>
+
+        <div class='start'>
+          <svg class='stop' viewBox='-4 -4 8 8' aria-hidden='true'>
+            <path class='mark' d={startMark(0, 0)}></path>
+          </svg>
+          <svg
+            class='leg'
+            viewBox='0 0 20 100'
+            preserveAspectRatio='none'
+            aria-hidden='true'>
+            <path d={legs[0]}></path>
+          </svg>
+        </div>
+
+        <ol class='controls'>
+          {units.map((u, i) => (
+            <li style={`--x: ${controls[i].at[0]}; --y: ${controls[i].at[1]}`}>
+              <svg
+                class='leg'
+                viewBox='0 0 20 100'
+                preserveAspectRatio='none'
+                aria-hidden='true'>
+                <path d={legs[i + 1]} />
+              </svg>
+              <p class='count'>
+                {data ? (
+                  choices.map((p) => {
+                    const n = p.total![u.key] / u.per;
+                    return (
+                      <span data-p={p.id}>
+                        <b>{number(n)}</b> {number(n) === '1' ? u.one : u.many}
+                      </span>
+                    );
+                  })
+                ) : (
+                  <span>
+                    <b>–</b> {u.many}
+                  </span>
+                )}
+              </p>
+              {data && (
+                <p class='measure'>
+                  {choices.map((p) => (
+                    <span data-p={p.id}>{measure[u.key](p.total![u.key])}</span>
+                  ))}
+                </p>
+              )}
+            </li>
+          ))}
+        </ol>
+
+        <div class='finish'>
+          <svg class='stop' viewBox='-4 -4 8 8' aria-hidden='true'>
+            <circle class='mark' r='2.2'></circle>
+            <circle class='mark' r='3.4'></circle>
+          </svg>
+          <p>
+            <span class='k'>Finish</span>
+            {data
+              ? `Data as of ${day.format(now)}`
+              : 'No data in this build: it was made without access to Strava.'}
+          </p>
+        </div>
+      </div>
+
+      <footer class='legend'>
+        <div class='units'>
+          <h2 class='k'>Legend</h2>
+          <ul>
+            {units.map((u) => (
+              <li>{u.note}</li>
+            ))}
+          </ul>
+        </div>
+        <p class='source'>
+          <span class='k'>Data</span>
+          {data
+            ? 'Strava: runs and trail runs, and weight training in time and calories only, summed by week, so a period counts whole weeks.'
+            : 'Strava, when the build has access to it.'}
+          <span class='powered'>Powered by Strava</span>
+        </p>
+        {data && (
+          <a
+            class='link'
+            href={`https://www.strava.com/athletes/${data.athlete}`}
+            target='_blank'>
+            <span class='k'>Follow the runs</span>{' '}
+            <span class='name'>Strava</span>
+            <span class='sr-only'> (new tab)</span>
+          </a>
+        )}
+      </footer>
+    </article>
+  </AnnexSheet>
+</Base>
+
+<style>
+  /* An orienteering map: white runnable ground, yellow open land, brown
+     contours, blue magnetic north lines, the course overprinted in
+     magenta. */
+  :global(.run-world) {
+    --map: light-dark(#fbfcf7, #151c17);
+    --paper: light-dark(#e6e9e0, #0e130f);
+    --open: light-dark(#ffe28c, #3a341c);
+    --contour: light-dark(rgb(176 98 40 / 0.5), rgb(196 128 72 / 0.42));
+    --north: light-dark(rgb(40 90 170 / 0.2), rgb(110 160 230 / 0.18));
+    --course: light-dark(#bd1a82, #ff6ac2);
+    --ink: light-dark(#1c1f1a, #eef0e8);
+    --mute: light-dark(#51564d, #a9aea1);
+    --panel: var(--map);
+    --hover: light-dark(#f0f2e9, #1f2821);
+    --accent: var(--course);
+    --focus: var(--course);
+    /* The course's marks, and its line on phones, in CSS pixels. */
+    --course-stroke: 3.5px;
+    background: var(--paper);
+  }
+
+  :global(.run-world ::selection) {
+    background: var(--course);
+    color: var(--map);
+  }
+
+  .map {
+    --rule: 1.5px solid var(--ink);
+    --pad: clamp(1rem, 2vw, 1.75rem);
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    max-width: 80rem;
+    margin: clamp(0.5rem, 3dvh, 2rem) auto 0;
+    border: var(--rule);
+    background: var(--map);
+  }
+
+  .map > :not(.terrain) {
+    position: relative;
+  }
+
+  .terrain {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .terrain path {
+    fill: none;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .terrain .open {
+    fill: var(--open);
+  }
+
+  .terrain .north {
+    stroke: var(--north);
+    stroke-width: 1.5px;
+  }
+
+  .terrain .contour {
+    stroke: var(--contour);
+    stroke-width: 1px;
+  }
+
+  .terrain .contour.index {
+    stroke-width: 2px;
+  }
+
+  .k {
+    display: block;
+    margin: 0;
+    font: 400 0.8125rem/1.2 var(--mono);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--mute);
+  }
+
+  /* The title, then the period keys, where the course starts. */
+  .title {
+    display: grid;
+    justify-items: start;
+    gap: 0.75rem;
+    padding: var(--pad) var(--pad) 0;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(3rem, 8vw, 6rem);
+    font-weight: 800;
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+  }
+
+  .mile {
+    font-weight: 300;
+  }
+
+  .lede {
+    max-width: 36ch;
+    margin: 0;
+    font-size: clamp(1.0625rem, 1.5vw, 1.3125rem);
+    line-height: 1.35;
+  }
+
+  .periods {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    border: var(--rule);
+    background: var(--map);
+  }
+
+  .periods label {
+    display: grid;
+    place-items: center;
+    min-width: var(--touch);
+    min-height: var(--touch);
+    padding: 0 0.875rem;
+    font: 400 0.875rem/1 var(--mono);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.15s;
+  }
+
+  .periods label + label {
+    border-left: var(--rule);
+  }
+
+  .periods label:hover {
+    background: var(--hover);
+  }
+
+  .periods label:has(:checked) {
+    background: var(--course);
+    color: var(--map);
+  }
+
+  .periods label:has(:focus-visible) {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+  }
+
+  .range {
+    margin: 0;
+    font: 400 0.8125rem/1.2 var(--mono);
+    color: var(--mute);
+  }
+
+  /* One period shows at a time: the checked key's. */
+  [data-p] {
+    display: none;
+  }
+
+  .map:has([value='30d']:checked) [data-p='30d'],
+  .map:has([value='60d']:checked) [data-p='60d'],
+  .map:has([value='90d']:checked) [data-p='90d'],
+  .map:has([value='12m']:checked) [data-p='12m'],
+  .map:has([value='ytd']:checked) [data-p='ytd'] {
+    display: inline;
+  }
+
+  .mark {
+    fill: none;
+    stroke: var(--course);
+    stroke-width: var(--course-stroke);
+    vector-effect: non-scaling-stroke;
+    stroke-linejoin: round;
+  }
+
+  .count {
+    margin: 0;
+    font-size: 1.125rem;
+    line-height: 1.2;
+  }
+
+  .count b {
+    display: block;
+    font-size: clamp(2.25rem, 11vw, 3.5rem);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.035em;
+    color: var(--course);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .measure {
+    margin: 0.35rem 0 0;
+    font: 400 0.9375rem/1.2 var(--mono);
+    color: var(--mute);
+  }
+
+  .finish p {
+    margin: 0;
+    font: 400 0.9375rem/1.3 var(--mono);
+  }
+
+  /* Phones and tablets: the course runs down the left edge, a drawn leg
+     leaving each stop for the next. */
+  .course {
+    --stop: 2rem;
+    --leg-gap: 2rem;
+    --rail: calc(var(--stop) + 1.25rem);
+    padding: 1.25rem var(--pad) 1.5rem;
+  }
+
+  .trace {
+    display: none;
+  }
+
+  .stop {
+    display: block;
+    width: var(--stop);
+    overflow: visible;
+  }
+
+  .start {
+    position: relative;
+    width: var(--stop);
+  }
+
+  .leg {
+    position: absolute;
+    left: calc(var(--stop) / 2 - 10px);
+    top: 100%;
+    width: 20px;
+    height: var(--leg-gap);
+    overflow: visible;
+  }
+
+  .leg path {
+    fill: none;
+    stroke: var(--course);
+    stroke-width: var(--course-stroke);
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .controls {
+    display: grid;
+    gap: var(--leg-gap);
+    margin: var(--leg-gap) 0 0;
+    padding: 0 0 0 var(--rail);
+    list-style: none;
+  }
+
+  .controls li {
+    position: relative;
+    min-height: var(--stop);
+  }
+
+  /* From this control down to the next stop. */
+  .controls .leg {
+    left: calc(var(--stop) / 2 - 10px - var(--rail));
+    top: var(--stop);
+    /* An SVG does not stretch between top and bottom: it needs a height. */
+    height: calc(100% - var(--stop) + var(--leg-gap));
+  }
+
+  /* The control: a numbered circle on the course. */
+  .controls li::before {
+    content: counter(list-item);
+    position: absolute;
+    left: calc(-1 * var(--rail));
+    top: 0;
+    display: grid;
+    place-items: center;
+    width: var(--stop);
+    aspect-ratio: 1;
+    border: var(--course-stroke) solid var(--course);
+    border-radius: 50%;
+    color: var(--course);
+    font: 800 0.875rem/1 var(--body);
+    box-sizing: border-box;
+  }
+
+  .finish {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    margin-top: var(--leg-gap);
+  }
+
+  /* The legend, the source and the link, ruled like a map's margin. */
+  .legend {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    border-top: var(--rule);
+    background: var(--map);
+  }
+
+  .legend > * {
+    padding: var(--pad);
+  }
+
+  .legend > * + * {
+    border-top: var(--rule);
+  }
+
+  .units ul {
+    display: grid;
+    gap: 0.35rem;
+    margin: 0.6rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+
+  .source {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+
+  .source .k {
+    margin-bottom: 0.6rem;
+  }
+
+  .powered {
+    display: block;
+    margin-top: 0.6rem;
+    font-weight: 800;
+  }
+
+  .link {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 5rem;
+    color: inherit;
+    text-decoration: none;
+    transition: background-color 0.15s;
+  }
+
+  .link:hover {
+    background: var(--hover);
+  }
+
+  .link:focus-visible {
+    outline-offset: -5px;
+  }
+
+  .link .name {
+    font-size: clamp(1.375rem, 2.6vw, 2.25rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  .link .name::after {
+    content: ' ↗';
+    font-weight: 400;
+    color: var(--course);
+  }
+
+  /* Wide: the course crosses the map on its 160 × 76 grid, from the keys
+     to the finish, each total printed by its control. */
+  @media (min-width: 70rem) {
+    .course {
+      position: relative;
+      aspect-ratio: 160 / 76;
+      margin-top: 0.5rem;
+      padding: 0;
+      container-type: inline-size;
+    }
+
+    .trace {
+      display: block;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    /* In grid units, so the dashes that draw it on arrival follow its
+       length (a non-scaling stroke would dash in screen pixels). */
+    .trace .line {
+      fill: none;
+      stroke: var(--course);
+      stroke-width: 0.45;
+      stroke-linecap: round;
+      stroke-dasharray: 1;
+      opacity: 0.85;
+    }
+
+    .trace text {
+      fill: var(--course);
+      font: 800 4.2px var(--body);
+    }
+
+    .start,
+    .leg,
+    .finish .stop,
+    .controls li::before {
+      display: none;
+    }
+
+    .controls {
+      display: block;
+      margin: 0;
+      padding: 0;
+    }
+
+    .controls li {
+      position: absolute;
+      left: calc((var(--x) - 3) / 160 * 100%);
+      top: calc((var(--y) + 4.5) / 76 * 100%);
+      width: calc(46 / 160 * 100%);
+    }
+
+    .count {
+      font-size: clamp(1rem, 1.6cqi, 1.375rem);
+    }
+
+    .count b {
+      font-size: clamp(2.25rem, 4.4cqi, 4rem);
+    }
+
+    .finish {
+      position: absolute;
+      right: calc(3 / 160 * 100%);
+      top: calc(66.5 / 76 * 100%);
+      margin: 0;
+      text-align: right;
+    }
+
+    .legend {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
+    }
+
+    .legend > * + * {
+      border-top: 0;
+      border-left: var(--rule);
+    }
+
+    .link {
+      min-width: 12rem;
+      min-height: 0;
+    }
+  }
+
+  /* Arrival: the course is drawn from the start to the finish, once. */
+  @media (prefers-reduced-motion: no-preference) {
+    .trace .line {
+      animation: mileage-draw 1.8s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both;
+    }
+
+    @keyframes mileage-draw {
+      from {
+        stroke-dashoffset: 1;
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .periods label,
+    .link {
+      transition: none;
+    }
+  }
+</style>

@@ -2,9 +2,9 @@ name: Build & deploy
 
 on:
   push:
-    paths: ['site/**', '.github/workflows/deploy.yml']
+    paths: ["site/**", ".github/workflows/deploy.yml"]
   pull_request:
-    paths: ['site/**', '.github/workflows/deploy.yml']
+    paths: ["site/**", ".github/workflows/deploy.yml"]
   # Lets the auto-merge job redeploy main: merges made with GITHUB_TOKEN
   # don't trigger push workflows, but a dispatch does.
   workflow_dispatch:
@@ -36,7 +36,13 @@ jobs:
       - run: npx prettier --check .
       - run: npm run check
       - run: npm test
+      # Appendix D's Strava data, fetched at build time. Without the secrets
+      # (Dependabot and fork PRs) the page builds with its empty state.
       - run: npm run build
+        env:
+          STRAVA_CLIENT_ID: ${{ secrets.STRAVA_CLIENT_ID }}
+          STRAVA_CLIENT_SECRET: ${{ secrets.STRAVA_CLIENT_SECRET }}
+          STRAVA_REFRESH_TOKEN: ${{ secrets.STRAVA_REFRESH_TOKEN }}
       - uses: actions/upload-artifact@v7
         with:
           name: site
@@ -67,7 +73,7 @@ jobs:
           branch: gh-pages
           folder: dist
           single-commit: true
-          commit-message: 'chore: deploy ${{ github.sha }}'
+          commit-message: "chore: deploy ${{ github.sha }}"
 
   automerge:
     name: Auto-merge Dependabot

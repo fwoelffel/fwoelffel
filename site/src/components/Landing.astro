@@ -10,6 +10,7 @@ import { annexes, identity, links } from '../config';
 import { drawingVars, drawingViewBox, markPath } from './mark';
 import { mcCrescent, mcDisc } from './manyclaudes';
 import { clockMark } from './clock-mark';
+import { courseMark } from './course';
 import config from '../config.ts?raw';
 import sky from '../scripts/sky.ts?raw';
 import dial from '../scripts/dial.ts?raw';
@@ -357,6 +358,17 @@ const arc = (r: number) =>
     ))}
     <a class='cell annex' href='/appendices'>
       <span class='minis' aria-hidden='true'>
+        <span class='mini-d'>
+          <svg viewBox={courseMark.viewBox}>
+            <path class='open' d={courseMark.open}></path>
+            {courseMark.contours.map((d) => (
+              <path class='contour' d={d} />
+            ))}
+            <path class='course' d={courseMark.trace}></path>
+            <path class='course' d={courseMark.start}></path>
+            <circle class='course' {...courseMark.control}></circle>
+          </svg>
+        </span>
         <span class='mini-c'>
           <svg viewBox={clockMark.viewBox}>
             <path class='night' d={clockMark.night}></path>
@@ -1191,6 +1203,55 @@ const arc = (r: number) =>
     translate: 20% 6%;
   }
 
+  /* The mileage map, behind the others at the top left. */
+  .mini-d {
+    display: grid;
+    overflow: hidden;
+    align-self: start;
+    justify-self: start;
+    width: 52%;
+    aspect-ratio: 1;
+    border-radius: 0.25rem;
+    background: var(--run-map);
+    box-shadow:
+      0 0 0 1.5px var(--inv),
+      var(--minis-shadow);
+    translate: -34% -16%;
+    rotate: -14deg;
+    transition:
+      rotate var(--annex-cell-hover-time),
+      translate var(--annex-cell-hover-time);
+  }
+
+  .mini-d svg {
+    width: 100%;
+  }
+
+  .mini-d .open {
+    fill: var(--run-open);
+  }
+
+  .mini-d .contour {
+    fill: none;
+    stroke: var(--run-contour);
+    stroke-width: 1px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .mini-d .course {
+    fill: none;
+    stroke: var(--run-course);
+    stroke-width: 2px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .annex:hover .mini-d {
+    rotate: -24deg;
+    translate: -42% -20%;
+  }
+
   .mini {
     position: relative;
     overflow: hidden;
@@ -1308,7 +1369,12 @@ const arc = (r: number) =>
     }
 
     .index {
-      gap: 0.2rem;
+      gap: 0.1rem;
+    }
+
+    /* Four appendices: their lines a little tighter. */
+    .entry {
+      line-height: 1.05;
     }
   }
 
@@ -1371,6 +1437,7 @@ const arc = (r: number) =>
     .mini,
     .mini-b,
     .mini-c,
+    .mini-d,
     .go,
     .mini::after {
       transition: none;

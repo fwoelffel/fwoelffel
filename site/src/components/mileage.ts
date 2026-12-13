@@ -1,0 +1,240 @@
+/**
+ * Appendix D's data: the last twelve months of running and weight
+ * training (Strava's Run, TrailRun and WeightTraining sport types),
+ * fetched from the Strava API once per build and kept as weekly totals
+ * only: no route, no start time, no single activity.
+ *
+ * Credentials come from the environment (`.env` locally, repository
+ * secrets in CI): STRAVA_CLIENT_ID, STRAVA_CLIENT_SECRET and
+ * STRAVA_REFRESH_TOKEN, a token granted the activity:read_all and
+ * profile:read_all scopes. Without them the build goes on with no data
+ * and the page says so; with them, any API error fails the build, so a
+ * broken token never deploys an empty page.
+ */
+
+const day = 86_400_000;
+const week = 7 * day;
+/** Weeks kept: twelve months, and the year so far on 31 December. */
+export const weekCount = 53;
+const runTypes = new Set(['Run', 'TrailRun']);
+/** Counted in time and calories only: it covers no ground. */
+const strengthTypes = new Set(['WeightTraining']);
+
+/** Seven days of activities, summed. */
+export interface Week {
+  /** First day of the week (UTC), YYYY-MM-DD. */
+  start: string;
+  /** Metres. */
+  distance: number;
+  /** Metres climbed. */
+  elevation: number;
+  /** Moving time, seconds. */
+  time: number;
+  /** Estimated kilocalories (see `weekly`). */
+  calories: number;
+}
+
+export interface RunData {
+  /** When the data was fetched, ISO 8601: the weeks end there. */
+  updated: string;
+  /** Strava athlete id, for the link to the profile. */
+  athlete: number;
+  /** Oldest first, `weekCount` of them. */
+  weeks: Week[];
+}
+
+/** The fields read from Strava's SummaryActivity. */
+export interface Activity {
+  sport_type: string;
+  start_date: string;
+  distance: number;
+  total_elevation_gain: number;
+  moving_time: number;
+}
+
+/**
+ * Totals of the runs and weight training among `activities` for each of
+ * the `weekCount` weeks that end at `now`, oldest first. Strava's
+ * activity list carries no calories, so they are estimated: about 1 kcal
+ * per kilogram of body weight per kilometre run, and 3.5 per kilogram per
+ * hour of weight training (its MET, moderate effort).
+ */
+export function weekly(
+  activities: Activity[],
+  now: Date,
+  weight: number,
+): Week[] {
+  const end = now.getTime();
+  const weeks = Array.from({ length: weekCount }, (_, i) => ({
+    start: new Date(end - (weekCount - i) * week).toISOString().slice(0, 10),
+    distance: 0,
+    elevation: 0,
+    time: 0,
+    calories: 0,
+  }));
+  for (const a of activities) {
+    const i =
+      weekCount - 1 - Math.floor((end - Date.parse(a.start_date)) / week);
+    if (i < 0 || i >= weekCount) continue;
+    if (runTypes.has(a.sport_type)) {
+      weeks[i].distance += a.distance;
+      weeks[i].elevation += a.total_elevation_gain;
+      weeks[i].time += a.moving_time;
+      weeks[i].calories += (weight * a.distance) / 1000;
+    } else if (strengthTypes.has(a.sport_type)) {
+      weeks[i].time += a.moving_time;
+      weeks[i].calories += (3.5 * weight * a.moving_time) / 3600;
+    }
+  }
+  return weeks.map((w) => ({
+    ...w,
+    distance: Math.round(w.distance),
+    elevation: Math.round(w.elevation),
+    calories: Math.round(w.calories),
+  }));
+}
+
+/** The periods the page offers, each a number of weeks back from `now`. */
+export function periods(now: Date) {
+  const sinceNewYear = now.getTime() - Date.UTC(now.getUTCFullYear(), 0, 1);
+  return [
+    { id: '30d', label: '30 days', weeks: 4 },
+    { id: '60d', label: '60 days', weeks: 9 },
+    { id: '90d', label: '90 days', weeks: 13 },
+    { id: '12m', label: '12 months', weeks: 52 },
+    {
+      id: 'ytd',
+      label: String(now.getUTCFullYear()),
+      // Whole weeks inside the year, so the year's key never counts last December.
+      weeks: Math.max(1, Math.floor(sinceNewYear / week)),
+    },
+  ];
+}
+
+/** Sum of the last `count` weeks. */
+export function total(weeks: Week[], count: number) {
+  const last = weeks.slice(-count);
+  const sum = (key: 'distance' | 'elevation' | 'time' | 'calories') =>
+    last.reduce((s, w) => s + w[key], 0);
+  return {
+    from: last[0].start,
+    distance: sum('distance'),
+    elevation: sum('elevation'),
+    time: sum('time'),
+    calories: sum('calories'),
+  };
+}
+
+/**
+ * What each total is counted in: `per` is one unit in the total's own
+ * measure (metres, kilocalories, seconds).
+ */
+export const units = [
+  {
+    key: 'distance',
+    per: 0.18,
+    one: 'banana laid end to end',
+    many: 'bananas laid end to end',
+    note: 'A banana: 18 cm, a medium one.',
+  },
+  {
+    key: 'elevation',
+    per: 142,
+    one: 'Strasbourg Cathedral climbed',
+    many: 'Strasbourg Cathedrals climbed',
+    note: 'Strasbourg Cathedral: 142 m to the tip of its spire.',
+  },
+  {
+    key: 'calories',
+    per: 300,
+    one: 'cheeseburger burnt',
+    many: 'cheeseburgers burnt',
+    note: 'A cheeseburger: 300 kcal. Calories are estimated: 1 kcal per kilogram per kilometre run, 3.5 per kilogram per hour of weight training.',
+  },
+  {
+    key: 'time',
+    per: 726 * 60,
+    one: 'Lord of the Rings marathon spent training',
+    many: 'Lord of the Rings marathons spent training',
+    note: 'A Lord of the Rings marathon: the three extended editions back to back, 726 min.',
+  },
+] as const;
+
+const renew =
+  ' (renew STRAVA_REFRESH_TOKEN: site/README.md, “Renewing the refresh token”)';
+
+const get = async <T>(url: string, init?: RequestInit): Promise<T> => {
+  const res = await fetch(url, init);
+  const path = new URL(url).pathname;
+  if (!res.ok)
+    throw new Error(
+      `Strava ${path}: HTTP ${res.status}` +
+        (path === '/oauth/token' ? renew : ''),
+    );
+  return res.json() as Promise<T>;
+};
+
+async function fetchRuns(): Promise<RunData | null> {
+  const env = import.meta.env;
+  const id = env.STRAVA_CLIENT_ID;
+  const secret = env.STRAVA_CLIENT_SECRET;
+  const refresh = env.STRAVA_REFRESH_TOKEN;
+  if (!id || !secret || !refresh) {
+    console.warn('[mileage] No Strava credentials: appendix D has no data.');
+    return null;
+  }
+  const token = await get<{ access_token: string; refresh_token: string }>(
+    'https://www.strava.com/oauth/token',
+    {
+      method: 'POST',
+      body: new URLSearchParams({
+        client_id: id,
+        client_secret: secret,
+        refresh_token: refresh,
+        grant_type: 'refresh_token',
+      }),
+    },
+  );
+  // Strava may hand out a new refresh token, and the old one then stops
+  // working: the secret has to follow.
+  if (token.refresh_token !== refresh)
+    console.warn(
+      '[mileage] Strava issued a new refresh token: the next build will fail on the current one' +
+        renew,
+    );
+  const headers = { Authorization: `Bearer ${token.access_token}` };
+  const athlete = await get<{ id: number; weight?: number | null }>(
+    'https://www.strava.com/api/v3/athlete',
+    { headers },
+  );
+  // Without profile:read_all, Strava's athlete has no weight field at all.
+  if (!('weight' in athlete))
+    throw new Error(
+      `Strava: the token lacks the profile:read_all scope, so no weight to estimate calories${renew}`,
+    );
+  if (!athlete.weight)
+    throw new Error(
+      'Strava: no weight in the profile (strava.com/settings/profile), so calories cannot be estimated.',
+    );
+  const now = new Date();
+  const after = Math.floor((now.getTime() - weekCount * week) / 1000);
+  const perPage = 200;
+  const activities: Activity[] = [];
+  for (let page = 1; ; page++) {
+    const batch = await get<Activity[]>(
+      `https://www.strava.com/api/v3/athlete/activities?after=${after}&per_page=${perPage}&page=${page}`,
+      { headers },
+    );
+    activities.push(...batch);
+    if (batch.length < perPage) break;
+  }
+  return {
+    updated: now.toISOString(),
+    athlete: athlete.id,
+    weeks: weekly(activities, now, athlete.weight),
+  };
+}
+
+let fetched: Promise<RunData | null> | undefined;
+/** The build's data, fetched once and shared by the page and its JSON. */
+export const runData = () => (fetched ??= fetchRuns());
