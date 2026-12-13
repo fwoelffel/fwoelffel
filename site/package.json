@@ -14,7 +14,7 @@
     "@fontsource/barlow-condensed": "5.3.1",
     "@fontsource/bricolage-grotesque": "5.3.1",
     "@phosphor-icons/core": "2.1.1",
-    "astro": "7.4.14"
+    "astro": "7.5.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
