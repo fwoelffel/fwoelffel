@@ -358,31 +358,57 @@ const measure = {
     line-height: 1.35;
   }
 
+  /* Phones: two full rows, three keys then two, ruled by the gaps (the
+     fieldset's ink shows through them). */
   .periods {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 1.5px;
+    width: 100%;
     margin: 0.5rem 0 0;
     padding: 0;
     border: var(--rule);
-    background: var(--map);
+    background: var(--ink);
   }
 
   .periods label {
     display: grid;
+    grid-column: span 2;
     place-items: center;
     min-width: var(--touch);
     min-height: var(--touch);
-    padding: 0 0.875rem;
+    padding: 0 0.5rem;
     font: 400 0.875rem/1 var(--mono);
     letter-spacing: 0.04em;
     text-transform: uppercase;
     white-space: nowrap;
+    background: var(--map);
     cursor: pointer;
     transition: background-color 0.15s;
   }
 
-  .periods label + label {
-    border-left: var(--rule);
+  .periods label:nth-of-type(n + 4),
+  /* In the year's first week there is no year key: two rows of two. */
+  .periods:not(:has(label:nth-of-type(5))) label {
+    grid-column: span 3;
+  }
+
+  /* Wider: one row. */
+  @media (min-width: 32rem) {
+    .periods {
+      display: flex;
+      gap: 0;
+      width: auto;
+      background: var(--map);
+    }
+
+    .periods label {
+      padding: 0 0.875rem;
+    }
+
+    .periods label + label {
+      border-left: var(--rule);
+    }
   }
 
   .periods label:hover {
