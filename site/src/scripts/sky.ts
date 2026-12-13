@@ -14,7 +14,7 @@ export const place = {
 } as const;
 
 export const SECOND = 1000; // ms
-export const MINUTE = 60 * SECOND;
+const MINUTE = 60 * SECOND;
 export const MINUTES_PER_HOUR = 60;
 export const MINUTES_PER_DAY = 1440;
 export const DAY = MINUTES_PER_DAY * MINUTE; // ms
@@ -50,7 +50,7 @@ const partsFormat = new Intl.DateTimeFormat('en-GB', {
   hourCycle: 'h23',
 });
 
-export interface LocalTime {
+interface LocalTime {
   year: number;
   month: number;
   day: number;

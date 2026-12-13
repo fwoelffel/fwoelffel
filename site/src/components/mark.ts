@@ -10,7 +10,7 @@ export const markPath =
 /** Ink extent of the mark on its grid: x, y, width, height. */
 export const markBox = { x: 46, y: 44, width: 164, height: 168 } as const;
 /** Radius of the mark's outer corners, on its grid. */
-export const markRadius = 6;
+const markRadius = 6;
 
 /** The datasheet's drawing of the mark (landing, 404): its grid, with room
  * around the mark for the dimension lines, in grid units. */

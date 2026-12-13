@@ -9,7 +9,7 @@ type Point = readonly [number, number];
 const f = (n: number) => +n.toFixed(2);
 
 /** A smooth path through `points` (Catmull-Rom as cubic Béziers). */
-export function smooth(points: Point[], closed = false): string {
+function smooth(points: Point[], closed = false): string {
   const at = (i: number) =>
     closed
       ? points[(i + points.length) % points.length]
