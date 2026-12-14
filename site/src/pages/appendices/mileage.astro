@@ -2,7 +2,7 @@
 /**
  * Appendix D: my running and weight training over the last twelve
  * months, as an orienteering
- * map: a hand-drawn course leaves from the period keys, runs through four
+ * map: a hand-drawn course leaves from the period keys, runs through five
  * controls, the totals, each counted in an absurd unit, and ends where the
  * data's date is printed, then the countdown to the next races
  * (src/components/races.ts, kept by hand). The data is fetched from Strava
@@ -59,12 +59,13 @@ const measure = {
     const m = Math.round(s / 60);
     return `${Math.floor(m / 60)} h ${m % 60} min`;
   },
+  kudos: (n: number) => `${number(n)} kudos`,
 };
 ---
 
 <Base
   title={`Mileage · ${identity.fullName}`}
-  description={`${identity.fullName}'s running and weight training over the last twelve months, counted in bananas, Strasbourg Cathedrals, pints of Météor Pils and Lord of the Rings marathons.`}
+  description={`${identity.fullName}'s running and weight training over the last twelve months, counted in bananas, Strasbourg Cathedrals, pints of Météor Pils, Lord of the Rings marathons and seconds of a Mexican wave.`}
   themeColor={sheetTheme}
   sheet
   jsonLd={annexData('/appendices/mileage')}
@@ -135,9 +136,9 @@ const measure = {
       </header>
 
       <div class='course'>
-        <svg class='trace' viewBox='0 0 160 76' aria-hidden='true'>
+        <svg class='trace' viewBox='0 0 160 90' aria-hidden='true'>
           <mask id='course-gaps'>
-            <rect x='-10' y='-10' width='180' height='96' fill='white'></rect>
+            <rect x='-10' y='-10' width='180' height='110' fill='white'></rect>
             <circle cx={start[0]} cy={start[1]} r='4.6' fill='black'></circle>
             {controls.map(({ at }) => (
               <circle cx={at[0]} cy={at[1]} r='3.9' fill='black' />
@@ -212,7 +213,7 @@ const measure = {
           ))}
         </ol>
 
-        <div class='finish'>
+        <div class='finish' style={`--x: ${finish[0]}; --y: ${finish[1]}`}>
           <svg class='stop' viewBox='-4 -4 8 8' aria-hidden='true'>
             <circle class='mark' r='2.2'></circle>
             <circle class='mark' r='3.4'></circle>
@@ -815,12 +816,12 @@ const measure = {
     }
   }
 
-  /* Wide: the course crosses the map on its 160 × 76 grid, from the keys
+  /* Wide: the course crosses the map on its 160 × 90 grid, from the keys
      to the finish, each total printed by its control. */
   @media (min-width: 70rem) {
     .course {
       position: relative;
-      aspect-ratio: 160 / 76;
+      aspect-ratio: 160 / 90;
       margin-top: 0.5rem;
       padding: 0;
       container-type: inline-size;
@@ -866,9 +867,9 @@ const measure = {
     .controls li {
       position: absolute;
       left: calc((var(--x) - 3) / 160 * 100%);
-      top: calc((var(--y) + 4.5) / 76 * 100%);
-      /* Wide, but clear of the finish on the right. */
-      width: calc(min(70, 144 - var(--x)) / 160 * 100%);
+      top: calc((var(--y) + 4.5) / 90 * 100%);
+      /* A third of the map, inside its right edge. */
+      width: calc(min(46, 156 - var(--x)) / 160 * 100%);
     }
 
     .count {
@@ -882,10 +883,9 @@ const measure = {
 
     .finish {
       position: absolute;
-      right: calc(3 / 160 * 100%);
-      top: calc(66.5 / 76 * 100%);
+      left: calc((var(--x) - 3) / 160 * 100%);
+      top: calc((var(--y) + 4.5) / 90 * 100%);
       margin: 0;
-      text-align: right;
     }
 
     .legend {
