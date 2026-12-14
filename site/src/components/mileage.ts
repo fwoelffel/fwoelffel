@@ -1,7 +1,6 @@
 /**
- * Appendix D's data: the last twelve months of running and weight
- * training (Strava's Run, TrailRun and WeightTraining sport types) and
- * the kudos they received,
+ * Appendix D's data: the last twelve months of every Strava activity
+ * (runs, walks, weight training…) and the kudos they received,
  * fetched from the Strava API once per build and kept as weekly totals
  * only: no route, no start time, no single activity.
  *
@@ -18,8 +17,12 @@ const week = 7 * day;
 /** Weeks kept: twelve months, which also covers the year so far. */
 export const weekCount = 52;
 const runTypes = new Set(['Run', 'TrailRun']);
-/** Counted in time and calories only: it covers no ground. */
-const strengthTypes = new Set(['WeightTraining']);
+/**
+ * METs (Compendium of Physical Activities) for the calories of everything
+ * but runs, by the hour; any other sport counts as a moderate effort.
+ */
+const mets: Record<string, number> = { WeightTraining: 3.5, Walk: 3.5 };
+const otherMet = 6;
 
 /** Seven days of activities, summed. */
 interface Week {
@@ -57,11 +60,11 @@ interface Activity {
 }
 
 /**
- * Totals of the runs and weight training among `activities` for each of
- * the `weekCount` weeks that end at `now`, oldest first. Strava's
- * activity list carries no calories, so they are estimated: about 1 kcal
- * per kilogram of body weight per kilometre run, and 3.5 per kilogram per
- * hour of weight training (its MET, moderate effort).
+ * Totals of `activities` for each of the `weekCount` weeks that end at
+ * `now`, oldest first. Strava's activity list carries no calories, so
+ * they are estimated: about 1 kcal per kilogram of body weight per
+ * kilometre run, and for any other sport its MET in kcal per kilogram per
+ * hour.
  */
 export function weekly(
   activities: Activity[],
@@ -82,17 +85,13 @@ export function weekly(
     const i =
       weekCount - 1 - Math.floor((end - Date.parse(a.start_date)) / week);
     if (i < 0 || i >= weekCount) continue;
-    if (runTypes.has(a.sport_type)) {
-      weeks[i].distance += a.distance;
-      weeks[i].elevation += a.total_elevation_gain;
-      weeks[i].time += a.moving_time;
-      weeks[i].calories += (weight * a.distance) / 1000;
-      weeks[i].kudos += a.kudos_count;
-    } else if (strengthTypes.has(a.sport_type)) {
-      weeks[i].time += a.moving_time;
-      weeks[i].calories += (3.5 * weight * a.moving_time) / 3600;
-      weeks[i].kudos += a.kudos_count;
-    }
+    weeks[i].distance += a.distance;
+    weeks[i].elevation += a.total_elevation_gain;
+    weeks[i].time += a.moving_time;
+    weeks[i].calories += runTypes.has(a.sport_type)
+      ? (weight * a.distance) / 1000
+      : ((mets[a.sport_type] ?? otherMet) * weight * a.moving_time) / 3600;
+    weeks[i].kudos += a.kudos_count;
   }
   return weeks.map((w) => ({
     ...w,
@@ -159,7 +158,7 @@ export const units = [
     per: 220,
     one: 'pint of Météor Pils burnt',
     many: 'pints of Météor Pils burnt',
-    note: 'A pint of Météor Pils: 50 cl at 44 kcal per 100 ml, so 220 kcal. Calories are estimated: 1 kcal per kilogram per kilometre run, 3.5 per kilogram per hour of weight training.',
+    note: 'A pint of Météor Pils: 50 cl at 44 kcal per 100 ml, so 220 kcal. Calories are estimated: 1 kcal per kilogram per kilometre run; per kilogram per hour, 3.5 for weight training and walks, 6 for anything else.',
   },
   {
     key: 'time',
