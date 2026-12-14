@@ -1,6 +1,7 @@
 /**
  * Appendix D's data: the last twelve months of running and weight
- * training (Strava's Run, TrailRun and WeightTraining sport types),
+ * training (Strava's Run, TrailRun and WeightTraining sport types) and
+ * the kudos they received,
  * fetched from the Strava API once per build and kept as weekly totals
  * only: no route, no start time, no single activity.
  *
@@ -32,6 +33,8 @@ interface Week {
   time: number;
   /** Estimated kilocalories (see `weekly`). */
   calories: number;
+  /** Kudos the week's activities have received by the time of the build. */
+  kudos: number;
 }
 
 interface RunData {
@@ -50,6 +53,7 @@ interface Activity {
   distance: number;
   total_elevation_gain: number;
   moving_time: number;
+  kudos_count: number;
 }
 
 /**
@@ -72,6 +76,7 @@ export function weekly(
     elevation: 0,
     time: 0,
     calories: 0,
+    kudos: 0,
   }));
   for (const a of activities) {
     const i =
@@ -82,9 +87,11 @@ export function weekly(
       weeks[i].elevation += a.total_elevation_gain;
       weeks[i].time += a.moving_time;
       weeks[i].calories += (weight * a.distance) / 1000;
+      weeks[i].kudos += a.kudos_count;
     } else if (strengthTypes.has(a.sport_type)) {
       weeks[i].time += a.moving_time;
       weeks[i].calories += (3.5 * weight * a.moving_time) / 3600;
+      weeks[i].kudos += a.kudos_count;
     }
   }
   return weeks.map((w) => ({
@@ -116,7 +123,7 @@ export function periods(now: Date) {
 /** Sum of the last `count` weeks. */
 export function total(weeks: Week[], count: number) {
   const last = weeks.slice(-count);
-  const sum = (key: 'distance' | 'elevation' | 'time' | 'calories') =>
+  const sum = (key: 'distance' | 'elevation' | 'time' | 'calories' | 'kudos') =>
     last.reduce((s, w) => s + w[key], 0);
   return {
     from: last[0].start,
@@ -124,6 +131,7 @@ export function total(weeks: Week[], count: number) {
     elevation: sum('elevation'),
     time: sum('time'),
     calories: sum('calories'),
+    kudos: sum('kudos'),
   };
 }
 
@@ -159,6 +167,13 @@ export const units = [
     one: 'Lord of the Rings marathon spent training',
     many: 'Lord of the Rings marathons spent training',
     note: 'A Lord of the Rings marathon: the three extended editions back to back, 726 min.',
+  },
+  {
+    key: 'kudos',
+    per: 20,
+    one: 'second of a Mexican wave along one row',
+    many: 'seconds of a Mexican wave along one row',
+    note: 'A Mexican wave runs along a row at about 20 seats a second (Farkas, Helbing and Vicsek, Nature, 2002): one kudos stands up per seat. Kudos count as of the data’s date, in the week of the activity they cheer.',
   },
 ] as const;
 

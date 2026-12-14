@@ -26,44 +26,58 @@ function smooth(points: Point[], closed = false): string {
   return closed ? `${d}Z` : d;
 }
 
-/** The wide layout's 160 × 76 grid: the start, the finish, and the four
- * controls in the order of the page's list, each with its number's place,
- * clear of the line. */
+/** The wide layout's 160 × 90 grid: the start, the finish, and the five
+ * controls in the order of the page's list, three across, then back the
+ * other way under them to the finish, each with its number's place, clear
+ * of the line. */
 export const start: Point = [10, 3];
 export const controls = [
   { at: [12, 14], number: [4.5, 16] },
-  { at: [98, 8], number: [101.8, 4.6] },
-  { at: [36, 50], number: [28.5, 55.5] },
-  { at: [100, 44], number: [102.4, 40] },
+  { at: [64, 8], number: [67.8, 4.6] },
+  { at: [114, 12], number: [117.8, 8.6] },
+  { at: [112, 56], number: [104.5, 53] },
+  { at: [62, 60], number: [54.5, 65] },
 ] as const;
-export const finish: Point = [150, 62];
+export const finish: Point = [14, 78];
 
 /** The trace, wandering a little between the controls like a run does,
  * and keeping clear of the totals printed under each control. */
 export const trace = smooth([
   start,
-  [11, 9],
+  [10.5, 8.5],
   controls[0].at,
-  [32, 11],
-  [55, 15],
-  [77, 10],
+  [22, 15.5],
+  [35, 11],
+  [44, 13],
+  [52, 10.5],
   controls[1].at,
-  [124, 6],
-  [147, 11],
-  [153, 22],
-  [141, 31],
-  [104, 34.5],
-  [66, 34],
-  [34, 36],
-  [26, 42],
+  [75, 9],
+  [87, 4],
+  [99, 5.5],
+  [106, 9.5],
   controls[2].at,
-  [52, 47.5],
-  [68, 49],
-  [84, 45.5],
+  [125, 7.5],
+  [141, 4.5],
+  [152, 9],
+  [156.5, 21],
+  [153, 30],
+  [155.5, 37],
+  [147, 41.5],
+  [136, 38.5],
+  [124, 40.5],
+  [116, 45.5],
   controls[3].at,
-  [124, 42],
-  [143, 47],
-  [151, 55],
+  [101, 57.5],
+  [90, 58],
+  [81, 55.5],
+  [72, 58.5],
+  controls[4].at,
+  [53, 55],
+  [43, 50],
+  [30, 49.5],
+  [22, 55],
+  [18.5, 64],
+  [15, 71],
   finish,
 ]);
 
@@ -78,6 +92,7 @@ export const legs = [
   [-4.5, 3.5, -2],
   [3, -4.5, 4],
   [-2.5, 4.5, -3.5],
+  [3.5, -3, 2.5],
   [4.5, -2.5, 2],
 ].map(([a, b, c]) =>
   smooth([

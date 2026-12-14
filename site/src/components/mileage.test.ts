@@ -12,6 +12,7 @@ const activity = (start_date: string, sport_type = 'Run') => ({
   distance: 10_000,
   total_elevation_gain: 100,
   moving_time: 3_600,
+  kudos_count: 3,
 });
 
 test('weekly sums runs into the week they started in, oldest first', () => {
@@ -34,6 +35,7 @@ test('weekly sums runs into the week they started in, oldest first', () => {
     elevation: 200,
     time: 7_200,
     calories: 1_400,
+    kudos: 6,
   });
   assert.equal(weeks.at(-2)?.distance, 10_000);
   // Older than the weeks kept, and rides, are left out.
@@ -43,7 +45,7 @@ test('weekly sums runs into the week they started in, oldest first', () => {
   );
 });
 
-test('weight training counts in time and calories only', () => {
+test('weight training counts in time, calories and kudos only', () => {
   const weeks = weekly(
     [activity('2026-12-13T07:00:00Z', 'WeightTraining')],
     now,
@@ -55,6 +57,7 @@ test('weight training counts in time and calories only', () => {
     elevation: 0,
     time: 3_600,
     calories: 245,
+    kudos: 3,
   });
 });
 
@@ -66,6 +69,7 @@ test('total sums the last weeks and says where they start', () => {
     elevation: 100,
     time: 3_600,
     calories: 700,
+    kudos: 3,
   });
 });
 
