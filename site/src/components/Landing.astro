@@ -1361,6 +1361,11 @@ const arc = (r: number) =>
       gap: 0.25rem 0.75rem;
     }
 
+    /* Values on two or three lines (the focus, with its stack): set tight. */
+    .specs dd {
+      line-height: 1.15;
+    }
+
     .cell {
       padding-block: 0.75rem;
     }
@@ -1421,15 +1426,16 @@ const arc = (r: number) =>
     }
   }
 
-  /* Short landscape: tighter rows, so a value on two lines (the location,
-     with Remote) still fits the screen. */
+  /* Short landscape: tighter rows, so values on two or three lines (the
+     focus, the location) still fit the screen. */
   @media (max-height: 30rem) and (orientation: landscape) and (min-width: 40rem) {
     .specs {
       row-gap: 0.25rem;
     }
 
     .specs dd {
-      margin-top: 0.15rem;
+      margin-top: 0;
+      line-height: 1.15;
     }
   }
 
