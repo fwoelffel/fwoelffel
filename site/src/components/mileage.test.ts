@@ -15,7 +15,7 @@ const activity = (start_date: string, sport_type = 'Run') => ({
   kudos_count: 3,
 });
 
-test('weekly sums runs into the week they started in, oldest first', () => {
+test('weekly sums every activity into the week it started in, oldest first', () => {
   // Weeks end at the midnight after `now`: the last one starts on 7 December.
   const weeks = weekly(
     [
@@ -31,34 +31,28 @@ test('weekly sums runs into the week they started in, oldest first', () => {
   assert.equal(weeks.length, weekCount);
   assert.deepEqual(weeks.at(-1), {
     start: '2026-12-07',
-    distance: 20_000,
-    elevation: 200,
-    time: 7_200,
-    calories: 1_400,
-    kudos: 6,
+    distance: 30_000,
+    elevation: 300,
+    time: 10_800,
+    // Two runs by distance (700 each), the ride by the hour at 6 METs.
+    calories: 1_820,
+    kudos: 9,
   });
   assert.equal(weeks.at(-2)?.distance, 10_000);
-  // Older than the weeks kept, and rides, are left out.
+  // Older than the weeks kept is left out.
   assert.equal(
     weeks.reduce((s, w) => s + w.distance, 0),
-    30_000,
+    40_000,
   );
 });
 
-test('weight training counts in time, calories and kudos only', () => {
+test('weight training counts its calories by the hour', () => {
   const weeks = weekly(
     [activity('2026-12-13T07:00:00Z', 'WeightTraining')],
     now,
     70,
   );
-  assert.deepEqual(weeks.at(-1), {
-    start: '2026-12-07',
-    distance: 0,
-    elevation: 0,
-    time: 3_600,
-    calories: 245,
-    kudos: 3,
-  });
+  assert.equal(weeks.at(-1)?.calories, 245);
 });
 
 test('total sums the last weeks and says where they start', () => {

@@ -1,6 +1,6 @@
 ---
 /**
- * Appendix D: my running and weight training over the last twelve
+ * Appendix D: everything I logged on Strava over the last twelve
  * months, as an orienteering
  * map: a hand-drawn course leaves from the period keys, runs through five
  * controls, the totals, each counted in an absurd unit, and ends where the
@@ -65,7 +65,7 @@ const measure = {
 
 <Base
   title={`Mileage · ${identity.fullName}`}
-  description={`${identity.fullName}'s running and weight training over the last twelve months, counted in bananas, Strasbourg Cathedrals, pints of Météor Pils, Lord of the Rings marathons and seconds of a Mexican wave.`}
+  description={`${identity.fullName}'s training over the last twelve months, counted in bananas, Strasbourg Cathedrals, pints of Météor Pils, Lord of the Rings marathons and seconds of a Mexican wave.`}
   themeColor={sheetTheme}
   sheet
   jsonLd={annexData('/appendices/mileage')}
@@ -96,8 +96,8 @@ const measure = {
           <span class='mile'>Mile</span>age
         </h1>
         <p class='lede'>
-          My running, trail running and weight training, converted into units
-          that make more sense.
+          Everything I log on Strava, runs first, converted into units that make
+          more sense.
         </p>
         {data && (
           <fieldset class='periods'>
@@ -284,7 +284,7 @@ const measure = {
         <p class='source'>
           <span class='k'>Data</span>
           {data
-            ? 'Strava: runs and trail runs, and weight training in time and calories only, summed by week, so a period counts whole weeks.'
+            ? 'Strava: every activity (runs, walks, weight training…), summed by week, so a period counts whole weeks.'
             : 'Strava, when the build has access to it.'}
           <span class='powered'>Powered by Strava</span>
         </p>
@@ -293,8 +293,7 @@ const measure = {
             class='link'
             href={`https://www.strava.com/athletes/${data.athlete}`}
             target='_blank'>
-            <span class='k'>Follow the runs</span>{' '}
-            <span class='name'>Strava</span>
+            <span class='k'>Follow along</span> <span class='name'>Strava</span>
             <span class='sr-only'> (new tab)</span>
           </a>
         )}
