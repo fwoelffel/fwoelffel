@@ -8,7 +8,7 @@ web
 
 ## Users
 
-Recruiters and tech leads who land on fwoelffel.me (from a CV, a LinkedIn message, a GitHub profile). In about ten seconds they need to know who Frédéric is (senior software engineer, backend architecture in TypeScript / Node.js, health, finance and industry, Strasbourg or remote) and reach LinkedIn or GitHub. Secondary: peers and curious visitors who enjoy the holographic cards.
+Recruiters and tech leads who land on fwoelffel.me (from a CV, a LinkedIn message, a GitHub profile). In about ten seconds they need to know who Frédéric is (senior software engineer, backend architecture and agentic tooling in TypeScript / Node.js, health, finance and industry, Strasbourg or remote) and reach LinkedIn or GitHub. Secondary: peers and curious visitors who enjoy the holographic cards.
 
 ## Product Purpose
 
