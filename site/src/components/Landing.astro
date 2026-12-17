@@ -684,10 +684,10 @@ const arc = (r: number) =>
     display: none;
   }
 
-  /* Narrow screens: the name takes the row's width, so the control shrinks
-     to an icon in the corner (pause, or play once paused), clear of the
-     name's lowercase letters. */
-  @media (max-width: 24rem) {
+  /* Narrow and touch screens: the name takes the row's width, so the
+     control shrinks to an icon in the corner (pause, or play once paused),
+     clear of the name's lowercase letters. */
+  @media (max-width: 24rem), (pointer: coarse) {
     .pause {
       position: relative;
       justify-content: end;
