@@ -190,8 +190,11 @@ const groups: { title: string; assets: Asset[] }[] = [
     list-style: none;
   }
 
+  /* One column held to the tile: sized from the previews' 1200 px, it ran
+     over the tile's right border. */
   .asset {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     align-content: start;
     gap: 0.35rem;
     border: 1.5px solid var(--ink);
