@@ -13,6 +13,8 @@ export const markBox = { x: 46, y: 44, width: 164, height: 168 } as const;
  * canvas (served at /mark.svg, drawn in the link previews). */
 export const markSvg = (color: string) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${markBox.x - (markBox.height - markBox.width) / 2} ${markBox.y} ${markBox.height} ${markBox.height}"><path fill="${color}" d="${markPath}"/></svg>`;
+/** Side of the square profile picture, /mark.png, in pixels. */
+export const avatarSize = 1024;
 /** Radius of the mark's outer corners, on its grid. */
 const markRadius = 6;
 
