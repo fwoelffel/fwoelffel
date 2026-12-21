@@ -7,7 +7,7 @@ import { readFile } from 'node:fs/promises';
 import { Resvg } from '@resvg/resvg-js';
 import satori from 'satori';
 import { annexes, identity } from '../config.ts';
-import { markBox, markPath } from './mark.ts';
+import { markSvg } from './mark.ts';
 
 export const ogSize = { width: 1200, height: 630 } as const;
 
@@ -21,7 +21,7 @@ interface Palette {
 }
 
 /** The datasheet's light palette (landing.css). */
-const datasheet: Palette = {
+export const datasheet: Palette = {
   ground: '#e4e8e3',
   grid: '#cfd6cf',
   sheet: '#f6f7f4',
@@ -49,6 +49,7 @@ const worlds: Record<string, Palette> = {
     accent: '#4a51c9',
   },
   clock: datasheet,
+  assets: datasheet,
   mileage: {
     ground: '#e6e9e0',
     grid: '#d3d8cb',
@@ -124,9 +125,7 @@ const svgUri = (svg: string) =>
 
 const mark = (color: string, size: number) =>
   h('img', { width: size, height: size }, undefined, {
-    src: svgUri(
-      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${markBox.x - (markBox.height - markBox.width) / 2} ${markBox.y} ${markBox.height} ${markBox.height}"><path fill="${color}" d="${markPath}"/></svg>`,
-    ),
+    src: svgUri(markSvg(color)),
   });
 
 /** Graph paper: 40 px squares, as on the datasheet. */

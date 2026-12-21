@@ -123,4 +123,11 @@ export const annexes: Annex[] = [
       'Twelve months of training, counted in bananas and pints of Météor Pils.',
     href: '/appendices/mileage',
   },
+  {
+    letter: 'E',
+    title: 'Assets',
+    kind: 'Logo · link previews · SVG, PNG',
+    summary: 'The FW mark and the link previews, to view, download or link to.',
+    href: '/appendices/assets',
+  },
 ];
