@@ -10,6 +10,7 @@ import { annexes, identity } from '../../config';
 import { annexData } from '../../components/structured-data';
 import { sheetTheme } from '../../styles/theme-colors';
 import { ogSize, previews } from '../../components/og';
+import { avatarSize } from '../../components/mark';
 
 const href = '/appendices/assets';
 const annex = annexes.find((a) => a.href === href)!;
@@ -30,6 +31,11 @@ const groups: { title: string; assets: Asset[] }[] = [
         name: 'Favicon',
         meta: 'SVG · follows the colour scheme',
         path: '/favicon.svg',
+      },
+      {
+        name: 'Profile picture',
+        meta: `PNG · ${avatarSize} × ${avatarSize} · fits a round crop`,
+        path: '/mark.png',
       },
     ],
   },
