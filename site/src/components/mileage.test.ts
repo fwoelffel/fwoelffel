@@ -3,12 +3,15 @@
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { periods, total, weekCount, weekly } from './mileage.ts';
+import { periods, results, total, weekCount, weekly } from './mileage.ts';
 
 const now = new Date('2026-12-13T12:00:00Z');
 const activity = (start_date: string, sport_type = 'Run') => ({
+  name: 'Lunch Run',
   sport_type,
   start_date,
+  start_date_local: start_date,
+  elapsed_time: 3_700,
   distance: 10_000,
   total_elevation_gain: 100,
   moving_time: 3_600,
@@ -77,4 +80,39 @@ test('the year so far fits the weeks kept, on its last day too', () => {
   assert.equal(ytd('2026-01-02T12:00:00Z'), undefined);
   assert.equal(ytd('2026-01-08T12:00:00Z'), 1);
   assert.ok((ytd('2028-12-31T23:59:00Z') ?? 0) <= weekCount);
+});
+
+test('results keeps the runs marked as a race, oldest first', () => {
+  const race = (date: string, sport_type: string, name: string) => ({
+    ...activity(date, sport_type),
+    name,
+    workout_type: 1,
+  });
+  assert.deepEqual(
+    results([
+      race('2026-11-29T09:00:00Z', 'TrailRun', 'Hill race'),
+      activity('2026-11-15T09:00:00Z'),
+      race('2026-05-10T08:00:00Z', 'Run', 'City half'),
+      // A ride's workout type 1 is not a race.
+      race('2026-06-01T08:00:00Z', 'Ride', 'Long ride'),
+    ]),
+    [
+      {
+        name: 'City half',
+        date: '2026-05-10',
+        distance: 10_000,
+        elevation: 100,
+        time: 3_700,
+        trail: false,
+      },
+      {
+        name: 'Hill race',
+        date: '2026-11-29',
+        distance: 10_000,
+        elevation: 100,
+        time: 3_700,
+        trail: true,
+      },
+    ],
+  );
 });

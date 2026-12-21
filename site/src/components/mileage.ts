@@ -1,8 +1,9 @@
 /**
  * Appendix D's data: the last twelve months of every Strava activity
  * (runs, walks, weight training…) and the kudos they received,
- * fetched from the Strava API once per build and kept as weekly totals
- * only: no route, no start time, no single activity.
+ * fetched from the Strava API once per build and kept as weekly totals,
+ * plus the races run (the activities Strava marks as a race): no route,
+ * no start time, no other single activity.
  *
  * Credentials come from the environment (`.env` locally, repository
  * secrets in CI): STRAVA_CLIENT_ID, STRAVA_CLIENT_SECRET and
@@ -40,6 +41,21 @@ interface Week {
   kudos: number;
 }
 
+/** A race run: an activity marked as a race on Strava. */
+export interface Result {
+  /** As named on Strava. */
+  name: string;
+  /** The race's day, local to where it was run, YYYY-MM-DD. */
+  date: string;
+  /** Metres, as recorded. */
+  distance: number;
+  /** Metres climbed. */
+  elevation: number;
+  /** Elapsed time, seconds: the race clock, stops included. */
+  time: number;
+  trail: boolean;
+}
+
 interface RunData {
   /** When the data was fetched, ISO 8601: the weeks end there. */
   updated: string;
@@ -47,12 +63,19 @@ interface RunData {
   athlete: number;
   /** Oldest first, `weekCount` of them. */
   weeks: Week[];
+  /** The races run in those weeks, oldest first. */
+  results: Result[];
 }
 
 /** The fields read from Strava's SummaryActivity. */
 interface Activity {
+  name: string;
   sport_type: string;
   start_date: string;
+  start_date_local: string;
+  elapsed_time: number;
+  /** 1 marks a race, for runs. */
+  workout_type?: number | null;
   distance: number;
   total_elevation_gain: number;
   moving_time: number;
@@ -100,6 +123,20 @@ export function weekly(
     calories: Math.round(w.calories),
   }));
 }
+
+/** The runs marked as a race, oldest first. */
+export const results = (activities: Activity[]): Result[] =>
+  activities
+    .filter((a) => a.workout_type === 1 && runTypes.has(a.sport_type))
+    .map((a) => ({
+      name: a.name,
+      date: a.start_date_local.slice(0, 10),
+      distance: Math.round(a.distance),
+      elevation: Math.round(a.total_elevation_gain),
+      time: a.elapsed_time,
+      trail: a.sport_type === 'TrailRun',
+    }))
+    .sort((a, b) => a.date.localeCompare(b.date));
 
 /** The periods the page offers, each a number of weeks back from `now`. */
 export function periods(now: Date) {
@@ -248,6 +285,7 @@ async function fetchRuns(): Promise<RunData | null> {
     updated: now.toISOString(),
     athlete: athlete.id,
     weeks: weekly(activities, now, athlete.weight),
+    results: results(activities),
   };
 }
 
