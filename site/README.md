@@ -71,7 +71,7 @@ To add a race, add an entry to `races`, in any order (the page sorts them by dat
 
 Publish nothing else: never the goal time, the start time or the start point.
 
-To change or drop a race (a new date, a cancelled race, another main race), edit or delete its entry. Past races need nothing: they drop out at the next build, and the block disappears when no race is left ahead.
+To change or drop a race (a new date, a cancelled race, another main race), edit or delete its entry. Past races need nothing: they drop out at the next build, and the block disappears when no race is left ahead. Once run, a race shows on the control card only if its activity is marked as a race on Strava (activity settings, run type “Race”): its name and finish time come from there.
 
 Then run `npm test`, look at `/appendices/mileage` with `npm run dev`, and push to `main`. The countdown is counted at build time, in days in Strasbourg's calendar; the nightly build (23:15 UTC, just after midnight in Strasbourg) keeps it right, so the days going by need no commit.
 

@@ -5,7 +5,8 @@
  * map: a hand-drawn course leaves from the period keys, runs through five
  * controls, the totals, each counted in an absurd unit, and ends where the
  * data's date is printed, then the countdown to the next races
- * (src/components/races.ts, kept by hand). The data is fetched from Strava
+ * (src/components/races.ts, kept by hand) and the races run, as the boxes
+ * of a control card. The data is fetched from Strava
  * at build time (src/components/mileage.ts); the periods switch with CSS
  * alone.
  */
@@ -51,6 +52,24 @@ const days = (n: number) => (n === 1 ? 'day' : 'days');
 // A race's distance, as printed after its date.
 const distance = (r: Race) =>
   `${number(r.distance / 1000)}\u00a0km${r.trail ? ', trail' : ''}`;
+// The control card: the races run, then a box to punch for each race ahead.
+const run = data?.results ?? [];
+const toPunch = lead ? [lead, ...then].sort((a, b) => a.days - b.days) : [];
+// Three boxes a row, or four when that fills every row.
+const columns = (run.length + toPunch.length) % 4 === 0 ? 4 : 3;
+const clock = (s: number) => {
+  const [h, m] = [Math.floor(s / 3600), Math.floor(s / 60) % 60];
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return h ? `${h}:${pad(m)}:${pad(s % 60)}` : `${m}:${pad(s % 60)}`;
+};
+// Each race's pin, punched in a 3 × 3 grid: a pattern seeded by its name,
+// the middle hole always in.
+const pin = (name: string) => {
+  const h = [...name].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+  return [...Array(9).keys()]
+    .filter((i) => (h >> i) & 1 || i === 4)
+    .map((i) => [(i % 3) * 3, Math.floor(i / 3) * 3]);
+};
 const measure = {
   distance: (m: number) => `${number(m / 1000)} km`,
   elevation: (m: number) => `${number(m)} m of climbing`,
@@ -269,6 +288,48 @@ const measure = {
               ))}
             </ol>
           )}
+        </section>
+      )}
+
+      {run.length > 0 && (
+        <section class='punched' aria-labelledby='punched'>
+          <h2 class='k' id='punched'>
+            Punched: {run.length} {run.length === 1 ? 'race' : 'races'} run
+            {toPunch.length > 0 && `, ${toPunch.length} to come`}
+          </h2>
+          <ol class='card' style={`--columns: ${columns}`}>
+            {run.map((r, i) => (
+              <li>
+                <span class='no' aria-hidden='true'>
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <svg class='pin' viewBox='0 0 8 8' aria-hidden='true'>
+                  {pin(r.name).map(([x, y]) => (
+                    <rect x={x} y={y} width='2' height='2' rx='0.4' />
+                  ))}
+                </svg>
+                <p class='name'>{r.name}</p>
+                <p class='measure'>
+                  <time datetime={r.date}>{day.format(new Date(r.date))}</time>
+                  <br />
+                  {distance(r)}
+                  {r.elevation > 50 && `, ${number(r.elevation)}\u00a0m up`}
+                </p>
+                <p class='time'>
+                  <span class='sr-only'>Finished in </span>
+                  <time datetime={`PT${r.time}S`}>{clock(r.time)}</time>
+                </p>
+              </li>
+            ))}
+            {toPunch.map((r) => (
+              <li class='blank' aria-hidden='true'>
+                <p>
+                  <span>{day.format(new Date(r.date))}</span>{' '}
+                  <span>{r.name}</span> <span>to punch</span>
+                </p>
+              </li>
+            ))}
+          </ol>
         </section>
       )}
 
@@ -792,6 +853,148 @@ const measure = {
 
   .then .measure {
     grid-area: meta;
+  }
+
+  /* The races run, as the boxes of an orienteering control card, each
+     punched with its own pin; blank boxes wait for the races ahead. */
+  .punched {
+    padding: var(--pad);
+    border-top: var(--rule);
+    background: var(--map);
+  }
+
+  .punched > h2 {
+    margin-bottom: 1.25rem;
+  }
+
+  .card {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: var(--rule);
+    border-left: var(--rule);
+  }
+
+  .card li {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto auto 1fr;
+    gap: 0.35rem;
+    min-height: 11rem;
+    padding: 0.9rem 1rem 1rem;
+    border-right: var(--rule);
+    border-bottom: var(--rule);
+  }
+
+  .card p {
+    margin: 0;
+  }
+
+  .card .no {
+    font: 400 0.8125rem/1 var(--mono);
+    color: var(--mute);
+  }
+
+  .card li > :not(.no, .pin) {
+    grid-column: 1 / -1;
+  }
+
+  /* The pin shares the number's row, so names keep the box's width. */
+  .pin {
+    width: 2.25rem;
+    fill: var(--course);
+  }
+
+  .card .name {
+    font-size: 1.0625rem;
+    font-weight: 800;
+    line-height: 1.2;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+  }
+
+  .card .time {
+    align-self: end;
+    font: 800 clamp(1.625rem, 7vw, 2rem)/1 var(--body);
+    letter-spacing: -0.03em;
+    color: var(--course);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .card .blank {
+    display: grid;
+    place-content: center;
+    text-align: center;
+    font: 400 0.8125rem/1.3 var(--mono);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--mute);
+    background: repeating-linear-gradient(
+      -45deg,
+      transparent 0 9px,
+      var(--contour) 9px 10px
+    );
+  }
+
+  .card .blank span {
+    display: block;
+  }
+
+  @media (min-width: 40rem) {
+    .card {
+      grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    }
+  }
+
+  /* Phones: one race a row: its number and time on top, its pin on the
+     left, its name and measures across; the boxes to punch shrink to one line of text. */
+  @media (width < 40rem) {
+    .card li {
+      grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+      grid-template-rows: none;
+      grid-template-areas: 'no time time' 'pin name name' 'pin meta meta';
+      column-gap: 0.85rem;
+      row-gap: 0.25rem;
+      min-height: 0;
+      padding: 0.85rem 0.9rem;
+    }
+
+    .card li > .no {
+      grid-area: no;
+      align-self: center;
+    }
+
+    .card li > .pin {
+      grid-area: pin;
+    }
+
+    .card li > .name {
+      grid-area: name;
+    }
+
+    .card li > .measure {
+      grid-area: meta;
+    }
+
+    .card li > .time {
+      grid-area: time;
+      align-self: center;
+      font-size: 1.5rem;
+    }
+
+    .card .blank {
+      padding-block: 0.6rem;
+    }
+
+    .card .blank span {
+      display: inline;
+    }
+
+    .card .blank span + span::before {
+      content: ' · ';
+    }
   }
 
   @media (min-width: 56rem) {
