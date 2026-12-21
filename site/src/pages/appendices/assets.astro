@@ -1,0 +1,271 @@
+---
+/**
+ * Appendix E: the site's graphic assets (the FW mark, the favicon, the link
+ * previews), each shown with its public URL, to open, download or copy.
+ * Drawn on the datasheet's graph paper, in its palette.
+ */
+import Base from '../../layouts/Base.astro';
+import AnnexSheet from '../../components/AnnexSheet.astro';
+import { annexes, identity } from '../../config';
+import { annexData } from '../../components/structured-data';
+import { sheetTheme } from '../../styles/theme-colors';
+import { ogSize, previews } from '../../components/og';
+
+const href = '/appendices/assets';
+const annex = annexes.find((a) => a.href === href)!;
+
+interface Asset {
+  name: string;
+  meta: string;
+  path: string;
+  wide?: boolean;
+}
+
+const groups: { title: string; assets: Asset[] }[] = [
+  {
+    title: 'Mark',
+    assets: [
+      { name: 'FW mark', meta: 'SVG · accent colour', path: '/mark.svg' },
+      {
+        name: 'Favicon',
+        meta: 'SVG · follows the colour scheme',
+        path: '/favicon.svg',
+      },
+    ],
+  },
+  {
+    title: 'Link previews',
+    assets: previews.map((p) => ({
+      name: p.id === 'home' ? 'Profile' : `${p.label} · ${p.title}`,
+      meta: `PNG · ${ogSize.width} × ${ogSize.height}`,
+      path: `/og/${p.id}.png`,
+      wide: true,
+    })),
+  },
+];
+---
+
+<Base
+  title={`${annex.title} · ${identity.fullName}`}
+  description={`Graphic assets of ${identity.host}: ${annex.summary}`}
+  themeColor={sheetTheme}
+  sheet
+  jsonLd={annexData(href)}
+  preload={{ body: [300, 800] }}>
+  <AnnexSheet
+    label='Appendix E'
+    back={{ href: '/appendices', label: 'Back to the appendices' }}
+    world='assets-world'>
+    <div class='assets'>
+      <h1>{annex.title}</h1>
+      {groups.map((group) => (
+        <section>
+          <h2 class='k'>{group.title}</h2>
+          <ul>
+            {group.assets.map((asset) => {
+              const url = new URL(asset.path, identity.url).href;
+              return (
+                <li class:list={['asset', { wide: asset.wide }]}>
+                  <span class='view'>
+                    <img src={asset.path} alt='' loading='lazy' />
+                  </span>
+                  <span class='name'>{asset.name}</span>
+                  <span class='k'>{asset.meta}</span>
+                  <code class='url'>{url}</code>
+                  <span class='actions'>
+                    <a href={asset.path} target='_blank'>
+                      Open<span class='sr-only'> {asset.name} (new tab)</span>
+                    </a>
+                    <a href={asset.path} download>
+                      Download<span class='sr-only'> {asset.name}</span>
+                    </a>
+                    <button type='button' data-copy={url} hidden>
+                      <span class='label'>Copy link</span>
+                      <span class='sr-only'> to {asset.name}</span>
+                    </button>
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
+      <p class='sr-only' aria-live='polite' data-copied></p>
+    </div>
+  </AnnexSheet>
+</Base>
+
+<script>
+  // Copy buttons: shown only with JavaScript and a clipboard to write to.
+  const status = document.querySelector<HTMLElement>('[data-copied]')!;
+  for (const button of document.querySelectorAll<HTMLButtonElement>(
+    '[data-copy]',
+  )) {
+    if (!navigator.clipboard) break;
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      const label = button.querySelector('.label')!;
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy!);
+        label.textContent = 'Copied';
+        status.textContent = 'Link copied';
+      } catch {
+        // Clipboard refused (permissions): select the URL to copy by hand.
+        getSelection()?.selectAllChildren(
+          button.closest('.asset')!.querySelector('.url')!,
+        );
+        label.textContent = 'Selected';
+        status.textContent = 'Link selected';
+      }
+      setTimeout(() => {
+        label.textContent = 'Copy link';
+        status.textContent = '';
+      }, 2000);
+    });
+  }
+</script>
+
+<style>
+  /* The datasheet's own palette (landing.css), on its graph paper. */
+  :global(.assets-world) {
+    --panel: var(--sheet);
+    background-color: var(--ground);
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: var(--datasheet-grid) var(--datasheet-grid);
+  }
+
+  @media (max-width: 40rem) {
+    :global(.assets-world) {
+      background-size: calc(var(--datasheet-grid) / 2)
+        calc(var(--datasheet-grid) / 2);
+    }
+  }
+
+  .assets {
+    max-width: 68rem;
+    margin: 0 auto;
+    padding-top: clamp(0.5rem, 4dvh, 2.5rem);
+  }
+
+  h1 {
+    margin: 0 0 clamp(0.75rem, 3dvh, 2rem);
+    font-size: clamp(2.5rem, min(7vw, 9dvh), 5.5rem);
+    font-weight: 300;
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+  }
+
+  .k {
+    display: block;
+    margin: 0;
+    font: 400 0.8125rem/1.3 var(--mono);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--mute);
+  }
+
+  section + section {
+    margin-top: clamp(1.5rem, 4dvh, 2.5rem);
+  }
+
+  h2.k {
+    margin-bottom: 0.75rem;
+    color: var(--accent);
+  }
+
+  ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+    gap: clamp(0.75rem, 2vw, 1.25rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .asset {
+    display: grid;
+    align-content: start;
+    gap: 0.35rem;
+    border: 1.5px solid var(--ink);
+    background: var(--sheet);
+  }
+
+  .asset > :not(.view, .actions) {
+    margin-inline: 1rem;
+  }
+
+  /* Every asset in the same frame, the previews' shape, so the tiles line
+     up; the mark and the favicon sit in it at a third of its width. */
+  .view {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1200 / 630;
+    margin-bottom: 0.65rem;
+    border-bottom: 1.5px solid var(--ink);
+    background: var(--ground);
+  }
+
+  .view img {
+    display: block;
+    width: 32%;
+  }
+
+  .wide .view img {
+    width: 100%;
+  }
+
+  .name {
+    font-size: 1.25rem;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+
+  .url {
+    overflow-wrap: anywhere;
+    font: 0.8125rem/1.35 var(--mono);
+    user-select: all;
+  }
+
+  /* Actions: whole cells along the tile's foot, 44 px tall. */
+  .actions {
+    display: flex;
+    margin-top: 0.5rem;
+    border-top: 1.5px solid var(--ink);
+  }
+
+  .actions > :not([hidden]) {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    min-height: 2.75rem;
+    padding: 0 0.5rem;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: 800;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.15s;
+  }
+
+  .actions > * + * {
+    border-left: 1.5px solid var(--ink);
+  }
+
+  .actions > :hover {
+    background: var(--hover);
+  }
+
+  .actions > :focus-visible {
+    outline-offset: -4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .actions > * {
+      transition: none;
+    }
+  }
+</style>

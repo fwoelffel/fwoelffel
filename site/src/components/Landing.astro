@@ -7,7 +7,7 @@
  */
 import Sheet from './Sheet.astro';
 import { annexes, identity, links } from '../config';
-import { drawingVars, drawingViewBox, markPath } from './mark';
+import { drawingVars, drawingViewBox, markBox, markPath } from './mark';
 import { mcCrescent, mcDisc } from './manyclaudes';
 import { clockMark } from './clock-mark';
 import { courseMark } from './course';
@@ -358,6 +358,12 @@ const arc = (r: number) =>
     ))}
     <a class='cell annex' href='/appendices'>
       <span class='minis' aria-hidden='true'>
+        <span class='mini-e'>
+          <svg
+            viewBox={`${markBox.x - 40} ${markBox.y - 38} ${markBox.width + 80} ${markBox.height + 76}`}>
+            <path d={markPath}></path>
+          </svg>
+        </span>
         <span class='mini-d'>
           <svg viewBox={courseMark.viewBox}>
             <path class='open' d={courseMark.open}></path>
@@ -1254,6 +1260,38 @@ const arc = (r: number) =>
     translate: -42% -20%;
   }
 
+  /* The assets' mark, behind the others at the bottom left. */
+  .mini-e {
+    display: grid;
+    align-self: end;
+    justify-self: start;
+    width: 46%;
+    aspect-ratio: 1;
+    border-radius: 0.25rem;
+    background: var(--sheet);
+    box-shadow:
+      0 0 0 1.5px var(--inv),
+      var(--minis-shadow);
+    translate: -40% 8%;
+    rotate: 10deg;
+    transition:
+      rotate var(--annex-cell-hover-time),
+      translate var(--annex-cell-hover-time);
+  }
+
+  .mini-e svg {
+    width: 100%;
+  }
+
+  .mini-e path {
+    fill: var(--accent);
+  }
+
+  .annex:hover .mini-e {
+    rotate: 20deg;
+    translate: -48% 10%;
+  }
+
   .mini {
     position: relative;
     overflow: hidden;
@@ -1379,9 +1417,18 @@ const arc = (r: number) =>
       gap: 0.1rem;
     }
 
-    /* Four appendices: their lines a little tighter. */
+    .index .k {
+      margin-bottom: 0;
+    }
+
+    /* Five appendices: their lines tighter, the cell shallower. */
+    .annex {
+      padding-block: 0.5rem;
+    }
+
     .entry {
-      line-height: 1.05;
+      font-size: 1rem;
+      line-height: 1;
     }
   }
 
