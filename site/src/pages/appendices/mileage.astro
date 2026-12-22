@@ -52,11 +52,10 @@ const days = (n: number) => (n === 1 ? 'day' : 'days');
 // A race's distance, as printed after its date.
 const distance = (r: Race) =>
   `${number(r.distance / 1000)}\u00a0km${r.trail ? ', trail' : ''}`;
-// The control card: the races run, then a box to punch for each race ahead.
+// The control card: the races run.
 const run = data?.results ?? [];
-const toPunch = lead ? [lead, ...then].sort((a, b) => a.days - b.days) : [];
 // Three boxes a row, or four when that fills every row.
-const columns = (run.length + toPunch.length) % 4 === 0 ? 4 : 3;
+const columns = run.length % 4 === 0 ? 4 : 3;
 const clock = (s: number) => {
   const [h, m] = [Math.floor(s / 3600), Math.floor(s / 60) % 60];
   const pad = (n: number) => String(n).padStart(2, '0');
@@ -295,7 +294,6 @@ const measure = {
         <section class='punched' aria-labelledby='punched'>
           <h2 class='k' id='punched'>
             Punched: {run.length} {run.length === 1 ? 'race' : 'races'} run
-            {toPunch.length > 0 && `, ${toPunch.length} to come`}
           </h2>
           <ol class='card' style={`--columns: ${columns}`}>
             {run.map((r, i) => (
@@ -318,14 +316,6 @@ const measure = {
                 <p class='time'>
                   <span class='sr-only'>Finished in </span>
                   <time datetime={`PT${r.time}S`}>{clock(r.time)}</time>
-                </p>
-              </li>
-            ))}
-            {toPunch.map((r) => (
-              <li class='blank' aria-hidden='true'>
-                <p>
-                  <span>{day.format(new Date(r.date))}</span>{' '}
-                  <span>{r.name}</span> <span>to punch</span>
                 </p>
               </li>
             ))}
@@ -856,7 +846,7 @@ const measure = {
   }
 
   /* The races run, as the boxes of an orienteering control card, each
-     punched with its own pin; blank boxes wait for the races ahead. */
+     punched with its own pin. */
   .punched {
     padding: var(--pad);
     border-top: var(--rule);
@@ -923,25 +913,6 @@ const measure = {
     font-variant-numeric: tabular-nums;
   }
 
-  .card .blank {
-    display: grid;
-    place-content: center;
-    text-align: center;
-    font: 400 0.8125rem/1.3 var(--mono);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--mute);
-    background: repeating-linear-gradient(
-      -45deg,
-      transparent 0 9px,
-      var(--contour) 9px 10px
-    );
-  }
-
-  .card .blank span {
-    display: block;
-  }
-
   @media (min-width: 40rem) {
     .card {
       grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
@@ -949,7 +920,7 @@ const measure = {
   }
 
   /* Phones: one race a row: its number and time on top, its pin on the
-     left, its name and measures across; the boxes to punch shrink to one line of text. */
+     left, its name and measures across. */
   @media (width < 40rem) {
     .card li {
       grid-template-columns: 2.25rem minmax(0, 1fr) auto;
@@ -982,18 +953,6 @@ const measure = {
       grid-area: time;
       align-self: center;
       font-size: 1.5rem;
-    }
-
-    .card .blank {
-      padding-block: 0.6rem;
-    }
-
-    .card .blank span {
-      display: inline;
-    }
-
-    .card .blank span + span::before {
-      content: ' · ';
     }
   }
 
