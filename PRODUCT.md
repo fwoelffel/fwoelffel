@@ -12,7 +12,7 @@ Recruiters and tech leads who land on fwoelffel.me (from a CV, a LinkedIn messag
 
 ## Product Purpose
 
-Own the domain and point visitors to Frédéric's profiles. Success: a recruiter identifies the role, focus and domains at a glance and clicks through to LinkedIn or GitHub. Side work hangs off the landing as appendices (`/appendices`), each one click further: A, the holographic trading cards (7 variants), a playful extra; B, ManyClaudes, a shipped open-source macOS app, proof of work outside the main stack; C, an astronomical clock of Strasbourg with the cathedral's green ray, a front-end drawing computed in the browser; D, his running over the last twelve months from Strava, counted in absurd units, a playful extra built from real data at build time.
+Own the domain and point visitors to Frédéric's profiles. Success: a recruiter identifies the role, focus and domains at a glance and clicks through to LinkedIn or GitHub. Side work hangs off the landing as appendices (`/appendices`), each one click further: A, the holographic trading cards (7 variants), a playful extra; B, ManyClaudes, a shipped open-source macOS app, proof of work outside the main stack; C, an astronomical clock of Strasbourg with the cathedral's green ray, a front-end drawing computed in the browser; D, his running over the last twelve months from Strava, counted in absurd units, a playful extra built from real data at build time; F, Human in the loop, a small browser game about working with an AI, a playful extra whose script loads only when the visitor presses Play.
 
 ## Positioning
 

@@ -50,6 +50,7 @@ const worlds: Record<string, Palette> = {
   },
   clock: datasheet,
   assets: datasheet,
+  'human-in-the-loop': datasheet,
   mileage: {
     ground: '#e6e9e0',
     grid: '#d3d8cb',

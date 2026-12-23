@@ -1,0 +1,63 @@
+---
+/**
+ * Appendix F's picture: a still of the game, made at build time from its own
+ * drawings (src/scripts/game/art.ts), so it needs no JavaScript.
+ */
+import { art, bend, bug, hero, prArt, robot, sign } from '../scripts/game/art';
+
+const rack = art.prod({ kind: 'prod', x: 238, w: 22, hits: [] }, 0);
+const flown = hero({
+  arm1: [bend(1, -23, 15, -19, 8.5, -1), 15, -19],
+  arm2: [bend(-1, -23, 17, -31, 8.5, -1), 17, -31],
+  leg1: [bend(1.5, -12, 7, -6, 7.2, 1), 7, -5.5, -10],
+  leg2: [bend(-1.5, -12, -9, -5, 7.2, 1), -9, -4.5, 35],
+  brows: 'M0 -40l4 1M7.500 -39l3.500 -1',
+  lips: 'M2.500 -29q4 2.500 7 -.5q-1.500 3.500 -4.500 3z',
+});
+const ai = robot({
+  m: 0.45,
+  eyes: 'M-7 -23L0 -20.750V-17H-7zM4 -20.750L11 -23V-17H4z',
+  mouth: 'M-3 -12.500a5 3.500 0 1 0 10 0a5 3.500 0 1 0 -10 0z',
+});
+const coin = (x: number, y: number, k: number) =>
+  `<g class="cent" transform="translate(${x} ${y}) scale(${k})"><circle class="o token" r="5.2"/><path class="bolt" d="M1 -3.600l-3.300 4.100h1.900l-.6 3.100l3.300 -4.100h-1.900z"/></g>`;
+const drawing = [
+  '<path class="edge" d="M0 0H480"/>',
+  '<path d="M150 -14C176 -70 200 -96 238 -104" fill="none" stroke="var(--ai)" stroke-width="3"/>',
+  rack,
+  `<g class="cast">${sign(366, 80, 92, 'Stand-up', 'up')}</g>`,
+  `<g transform="translate(396 0)">${bug(0)}</g>`,
+  prArt({ x: 292, y: 122, w: 44, h: 18, n: 3 }),
+  `<g transform="translate(76 -14) scale(1.35)">${ai}</g>`,
+  coin(106, -33, 0.7),
+  coin(132, -58, 0.85),
+  coin(163, -92, 1),
+  coin(196, -128, 1),
+  coin(226, -166, 1),
+  `<g transform="translate(248 -104) rotate(-8)">${flown}</g>`,
+].join('');
+---
+
+<svg class='game-art cover' viewBox='0 -196 480 216' aria-hidden='true'>
+  <defs>
+    <pattern
+      id='cover-hatch'
+      width='7'
+      height='7'
+      patternUnits='userSpaceOnUse'
+      patternTransform='rotate(45)'>
+      <path stroke='var(--ink)' stroke-width='2' d='M0 0v7'></path>
+    </pattern>
+  </defs>
+  <rect width='480' height='14' fill='url(#cover-hatch)'></rect>
+  <g set:html={drawing} />
+</svg>
+
+<style>
+  .cover {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible; /* the calendar hangs from the frame's top */
+  }
+</style>

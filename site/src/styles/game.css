@@ -1,0 +1,551 @@
+/* Appendix F: the game's world. Its drawings (src/scripts/game/art.ts) are
+   plain SVG markup, in the dialog as in the page's cover, so their colours
+   live here, under .game-art. Still by default; the dialog's scene moves. */
+
+/* The datasheet's palette (landing.css), and what the game adds to it. */
+.game-world {
+  --panel: var(--sheet);
+  --line: light-dark(#dfe5de, #222c27);
+  --on: light-dark(#fff, #0f1412);
+  --ai: light-dark(#2563c9, #78adff);
+  --red: light-dark(#d93a24, #f0644e);
+  --ruler: light-dark(#ecd08a, #a88a43);
+  --coffee: light-dark(#8a5a2b, #d9a066);
+  --code: light-dark(#d9e1d8, #27332d);
+}
+
+.game-art {
+  [hidden] {
+    display: none;
+  }
+  .red {
+    fill: var(--red);
+  }
+  .hole {
+    fill: var(--sheet);
+  }
+  .edge {
+    stroke: var(--ink);
+    stroke-width: 2.5;
+    fill: none;
+  }
+  [data-k='trail'] {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.5;
+    stroke-dasharray: 9 3 2 3;
+  }
+  .gate {
+    stroke: var(--mute);
+    stroke-width: 2;
+    stroke-dasharray: 6 4;
+  }
+  .t {
+    fill: var(--mute);
+    font: 13px var(--mono);
+  }
+  .s {
+    fill: #1b2420;
+    font: 800 13px var(--body);
+    text-anchor: middle;
+  }
+  .chip {
+    stroke: var(--ink);
+    stroke-width: 2;
+    fill: var(--accent);
+  }
+  .hi .chip {
+    fill: var(--ai);
+  }
+  .pr text {
+    fill: var(--on);
+    font: 800 14px var(--body);
+  }
+  .git {
+    fill: none;
+    stroke: var(--on);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .ghost1 {
+    fill: #ff4d6d;
+    opacity: 0.8;
+  }
+  .ghost2 {
+    fill: #35d6e8;
+    opacity: 0.8;
+  }
+  .o {
+    stroke: var(--ink);
+    stroke-width: 2;
+    stroke-linejoin: round;
+  }
+  .cast,
+  [data-k='robot'],
+  [data-k='hero'],
+  [data-bug],
+  .bob {
+    --ink: light-dark(#1b2420, #060a08);
+  }
+  .shade {
+    fill: #000;
+    opacity: 0.17;
+  }
+  .shine {
+    fill: #fff;
+    opacity: 0.4;
+  }
+  .fine {
+    fill: none;
+    stroke: #1b2420;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .dot {
+    fill: none;
+    stroke: #1b2420;
+    stroke-linecap: round;
+  }
+  /* A limb is one path drawn twice: the outline, then the cloth. */
+  .limb path {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke: var(--ink);
+    stroke-width: 7.5;
+  }
+  .limb path + path {
+    stroke: var(--c);
+    stroke-width: 4;
+  }
+  .hood {
+    fill: light-dark(#2a9470, #3fae85);
+    --c: light-dark(#2a9470, #3fae85);
+  }
+  .hood.far {
+    --c: light-dark(#1d6b51, #2c7f60);
+  }
+  .jean {
+    --c: light-dark(#4a6fa8, #5f88c9);
+  }
+  .jean.far {
+    --c: light-dark(#35527f, #4769a0);
+  }
+  .white {
+    fill: #fff;
+  }
+  .skin {
+    fill: #f0bd95;
+  }
+  .hair {
+    fill: light-dark(#5b3a29, #8a5a3f);
+  }
+  .blush {
+    fill: #e5735c;
+    opacity: 0.45;
+  }
+  .lens {
+    fill: #fff;
+    stroke: #1b2420;
+    stroke-width: 1.5;
+  }
+  .cool .lens {
+    fill: var(--ai);
+  }
+  .cool [data-k='pupils'] {
+    display: none;
+  }
+  .sweat {
+    fill: #6cc3f5;
+    stroke: var(--ink);
+    stroke-width: 1;
+  }
+  .lap {
+    fill: #c9ced6;
+  }
+  .night {
+    fill: light-dark(#1b2420, #3d4a45);
+  }
+  .wood {
+    fill: #8a4b35;
+  }
+  .steel {
+    fill: #9aa3ad;
+  }
+  [data-k='jet'] .o,
+  .flame {
+    fill: var(--ai);
+  }
+  .flame.hot {
+    fill: #ff9d2e;
+  }
+  .core {
+    fill: #fff;
+    opacity: 0.8;
+  }
+  [data-k='bat'] rect {
+    stroke: var(--ink);
+    stroke-width: 1.5;
+    fill: var(--sheet);
+  }
+  [data-k='bat'] [data-k='juice'] {
+    fill: var(--ai);
+    stroke: none;
+  }
+  [data-k='bat'].low [data-k='juice'] {
+    fill: var(--red);
+  }
+  .cent {
+    --ink: light-dark(#1b2420, #060a08);
+  }
+  .cent .o {
+    stroke-width: 1.2;
+  }
+  [data-k='bat'] [data-k='caf'] {
+    fill: var(--coffee);
+    stroke: none;
+  }
+  .spark {
+    fill: light-dark(#f2b705, #ffd84d);
+    stroke: var(--ink);
+    stroke-width: 1;
+  }
+  .ok {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 3;
+  }
+  .suit {
+    fill: light-dark(#33497a, #4a66a6);
+    --c: light-dark(#33497a, #4a66a6);
+  }
+  .suit.far {
+    --c: light-dark(#25365c, #385087);
+  }
+  .vibe {
+    fill: #9a6bff;
+    --c: #9a6bff;
+  }
+  .vibe.far {
+    --c: #7446d6;
+  }
+  .baggy {
+    --c: #efe0bd;
+  }
+  .baggy.far {
+    --c: #cdbb92;
+  }
+  .cap {
+    fill: #ff8a3d;
+  }
+  .silver {
+    fill: #d5d9df;
+  }
+  .gold {
+    fill: #f2b705;
+  }
+  .can {
+    fill: #e2452f;
+  }
+  .event {
+    fill: light-dark(#f3d684, #cfa94e);
+  }
+  .event.up {
+    fill: light-dark(#f5b48a, #d98a5c);
+  }
+  .beige {
+    fill: light-dark(#e3d9be, #c9bd9c);
+  }
+  .crt {
+    fill: #12301f;
+  }
+  .phos {
+    fill: none;
+    stroke: #59e08a;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .rack {
+    fill: light-dark(#46525c, #66747f);
+  }
+  .carton {
+    fill: #c89a63;
+  }
+  .carton.b {
+    fill: #b98650;
+  }
+  .tape {
+    fill: #e9d6ac;
+  }
+  .note {
+    font: 800 8px var(--mono);
+    fill: #1b2420;
+    text-anchor: middle;
+  }
+  .brew {
+    fill: var(--coffee);
+  }
+  .token {
+    fill: #ffc93c;
+  }
+  .bolt {
+    fill: #3d63c9;
+  }
+  .rim {
+    fill: none;
+    stroke: #fff;
+    opacity: 0.55;
+    stroke-width: 1.5;
+  }
+  .badge {
+    fill: #2a9470;
+  }
+  .tick {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .wisp {
+    fill: none;
+    stroke: var(--mute);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+  }
+  .pit {
+    fill: url(#game-abyss);
+  }
+  .diff {
+    font: 700 12px var(--mono);
+    text-anchor: middle;
+  }
+  .under {
+    fill: #9a6bff;
+    opacity: 0.35;
+  }
+  .rail {
+    fill: none;
+    stroke: light-dark(#1b2420, #b9c4be);
+    stroke-width: 3.5;
+    stroke-linecap: round;
+  }
+  .bubble {
+    fill: var(--sheet);
+    stroke: var(--ink);
+    stroke-width: 2;
+  }
+  .talk {
+    fill: var(--ink);
+    font: 800 13px var(--body);
+    text-anchor: middle;
+  }
+  .spot {
+    fill: var(--ruler);
+    stroke: var(--ink);
+    stroke-width: 1.5;
+  }
+
+  .said {
+    fill: var(--ink);
+    stroke: var(--sheet);
+    stroke-width: 4;
+    paint-order: stroke;
+    font: 800 14px var(--body);
+    text-anchor: middle;
+  }
+  .bot {
+    fill: color-mix(in oklab, var(--ai), #7d1020 calc(var(--m) * 100%));
+    stroke: var(--ink);
+    stroke-width: 2;
+  }
+  .face {
+    fill: #0f1a2c;
+  }
+  .glow {
+    fill: color-mix(in oklab, #a9f0ff, #ff3b26 calc(var(--m) * 100%));
+  }
+  [data-k='mouth'] {
+    fill: none;
+    stroke: color-mix(in oklab, #a9f0ff, #ff3b26 calc(var(--m) * 100%));
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+  }
+  [data-k='mouth'].teeth {
+    fill: #fff;
+  }
+  [data-k='claws'] {
+    fill: none;
+    stroke: light-dark(#1b2420, #b9c4be);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  [data-k='trailAi'] {
+    fill: none;
+    stroke: var(--ai);
+    stroke-width: 3;
+  }
+  #game-listing text,
+  .lit text,
+  .bit {
+    font: 12px var(--mono);
+    white-space: pre;
+  }
+  #game-listing text {
+    fill: var(--code);
+  }
+  .lit {
+    --c: var(--accent);
+    animation: game-lit 1s ease-out both;
+  }
+  .lit text {
+    fill: var(--c);
+    stroke: color-mix(in srgb, var(--c), transparent 72%);
+    stroke-width: 4;
+    paint-order: stroke;
+    font-weight: 700;
+  }
+  .lit.it {
+    --c: var(--ai);
+  }
+  .lit.bad {
+    --c: var(--red);
+  }
+  .bit {
+    fill: var(--ai);
+    font-weight: 700;
+    animation: game-bit 0.6s ease-out both;
+  }
+  .ring {
+    fill: none;
+    stroke: var(--ai);
+    stroke-width: 3;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: game-ring 0.5s ease-out both;
+  }
+}
+
+/* What loops moves during a run only, and never with reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .game-scene {
+    .spark {
+      animation: game-tw 0.7s infinite alternate;
+    }
+    .spark + .spark {
+      animation-delay: -0.4s;
+    }
+    .bob {
+      animation: game-bob 0.8s ease-in-out infinite alternate;
+    }
+    .flame {
+      transform-box: fill-box;
+      transform-origin: 50% 0;
+      animation: game-flame 0.12s infinite alternate;
+    }
+    .spin {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: game-spin 0.5s linear infinite;
+    }
+    .glitch {
+      animation: game-glitch 0.35s steps(2) infinite;
+    }
+    .led {
+      animation: game-led 0.5s steps(2) infinite;
+    }
+    .wisp {
+      animation: game-wisp 1s ease-in-out infinite alternate;
+    }
+    .flip {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: game-flip 1.1s ease-in-out infinite alternate;
+    }
+  }
+
+  .game-scene:not([data-phase='run'])
+    :is(.bob, .flame, .spin, .glitch, .led, .wisp, .flip, .spark) {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes game-tw {
+  to {
+    opacity: 0.35;
+  }
+}
+@keyframes game-led {
+  50% {
+    opacity: 0.15;
+  }
+}
+@keyframes game-wisp {
+  to {
+    transform: translate(1.5px, -2px);
+    opacity: 0.4;
+  }
+}
+@keyframes game-flip {
+  0%,
+  45% {
+    transform: none;
+  }
+  to {
+    transform: scaleX(0.35);
+  }
+}
+@keyframes game-bob {
+  from {
+    transform: translateY(-1.5px);
+  }
+  to {
+    transform: translateY(1.5px);
+  }
+}
+@keyframes game-flame {
+  to {
+    transform: scaleY(0.6);
+  }
+}
+@keyframes game-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes game-glitch {
+  50% {
+    transform: translate(1.5px, -1px);
+  }
+}
+@keyframes game-lit {
+  0% {
+    opacity: 0;
+  }
+  12%,
+  45% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes game-bit {
+  to {
+    opacity: 0;
+    transform: translate(-46px, var(--dy));
+  }
+}
+@keyframes game-ring {
+  0% {
+    transform: scale(0.2);
+  }
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}

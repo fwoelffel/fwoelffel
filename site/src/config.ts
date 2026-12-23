@@ -130,4 +130,12 @@ export const annexes: Annex[] = [
     summary: 'The FW mark and the link previews, to view, download or link to.',
     href: '/appendices/assets',
   },
+  {
+    letter: 'F',
+    title: 'Human in the loop',
+    kind: 'Browser game · one button',
+    summary:
+      'Merge enough PRs, save your tokens, and don’t let the AI replace you.',
+    href: '/appendices/human-in-the-loop',
+  },
 ];

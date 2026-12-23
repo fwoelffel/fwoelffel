@@ -38,6 +38,7 @@ export function initSheet() {
 
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || e.defaultPrevented || !up) return;
+    if (document.querySelector('dialog[open]')) return; // it closes that
     e.preventDefault(); // else the browser may stop the load a press started
     if (!e.repeat) goBack(up);
   });

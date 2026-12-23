@@ -11,6 +11,10 @@ test('each appendix gets its own preview, any other page the home one', () => {
   assert.equal(previewFor('/appendices/clock').id, 'clock');
   assert.equal(previewFor('/appendices/cards.html').id, 'cards');
   assert.equal(previewFor('/appendices/assets').id, 'assets');
+  assert.equal(
+    previewFor('/appendices/human-in-the-loop').id,
+    'human-in-the-loop',
+  );
   assert.equal(previewFor('/404').id, 'home');
   assert.equal(new Set(previews.map((p) => p.id)).size, previews.length);
 });
