@@ -1,0 +1,255 @@
+---
+/**
+ * Appendix F: Human in the loop, a one-button browser game, on the
+ * datasheet's graph paper. The page presents it, in plain HTML; Play loads
+ * the game and opens it over the whole window (src/components/Game.astro).
+ */
+import Base from '../../layouts/Base.astro';
+import AnnexSheet from '../../components/AnnexSheet.astro';
+import Game from '../../components/Game.astro';
+import GameCover from '../../components/GameCover.astro';
+import { annexes, identity } from '../../config';
+import { annexData } from '../../components/structured-data';
+import { sheetTheme } from '../../styles/theme-colors';
+import '../../styles/game.css';
+
+const href = '/appendices/human-in-the-loop';
+const annex = annexes.find((a) => a.href === href)!;
+const rules = [
+  ['Tap', 'Hop by hand. PRs merged this way push the AI back.'],
+  ['Hold', 'The AI jumps for you: higher, for tokens, and it gets closer.'],
+  ['Sprint', 'Merge enough PRs before the dotted line, or it ends there.'],
+  ['Course', 'A new one every day, the same for everyone.'],
+];
+---
+
+<Base
+  title={`${annex.title} · ${identity.fullName}`}
+  description={`A one-button browser game: ${annex.summary}`}
+  themeColor={sheetTheme}
+  sheet
+  jsonLd={annexData(href)}
+  preload={{ body: [300, 800] }}>
+  <AnnexSheet
+    label={`Appendix ${annex.letter}`}
+    back={{ href: '/appendices', label: 'Back to the appendices' }}
+    world='game-world'>
+    <article class='intro'>
+      <header>
+        <h1>{annex.title}</h1>
+        <p class='pitch'>{annex.summary}</p>
+        <p class='more'>
+          You are a developer, and an AI helps you. It clears what you can’t,
+          but every jump it takes brings it closer to your job.
+        </p>
+        <div class='start'>
+          <button type='button' data-play>
+            Play
+          </button>
+          <p class='keys'>One button: touch, mouse or space bar.</p>
+        </div>
+        <p class='failed' data-play-failed role='status'></p>
+        <p class='no-js'>The game needs JavaScript, which is off here.</p>
+      </header>
+      <div class='picture'>
+        <GameCover />
+      </div>
+      <dl>
+        {rules.map(([key, value]) => (
+          <div>
+            <dt>{key}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </article>
+    <Game />
+  </AnnexSheet>
+</Base>
+
+<script>
+  import { initPlay } from '../../scripts/play';
+  initPlay();
+</script>
+
+<style>
+  /* The datasheet's own paper (landing.css). */
+  :global(.game-world) {
+    background-color: var(--ground);
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: var(--datasheet-grid) var(--datasheet-grid);
+  }
+
+  .intro {
+    --rule: 1.5px solid var(--ink);
+    --pad: clamp(1rem, 1.8vw, 1.625rem);
+    display: grid;
+    width: 100%;
+    max-width: 68rem;
+    margin: 0 auto;
+    border: var(--rule);
+    background: var(--sheet);
+  }
+
+  header {
+    padding: var(--pad);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(2.25rem, 6vw, 4.5rem);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  .pitch {
+    margin-top: 0.75rem;
+    font-size: clamp(1.125rem, 1.8vw, 1.5rem);
+    font-weight: 300;
+    line-height: 1.25;
+    text-wrap: pretty;
+  }
+
+  .more {
+    margin-top: 0.625rem;
+    max-width: 48ch;
+    color: var(--mute);
+    text-wrap: pretty;
+  }
+
+  .start {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+    margin-top: 1.25rem;
+  }
+
+  .start button {
+    min-height: 3.25rem;
+    padding: 0.5rem 2.25rem;
+    border: 0;
+    background: var(--accent);
+    color: var(--sheet);
+    font: 800 1.375rem/1 var(--body);
+    cursor: pointer;
+  }
+
+  .start button:hover {
+    background: var(--ink);
+  }
+
+  .keys {
+    font-size: 0.9375rem;
+    color: var(--mute);
+  }
+
+  .failed:empty,
+  .no-js {
+    display: none;
+  }
+
+  .failed,
+  .no-js {
+    margin-top: 0.75rem;
+    font-weight: 800;
+  }
+
+  @media (scripting: none) {
+    .start {
+      display: none;
+    }
+
+    .no-js {
+      display: block;
+    }
+  }
+
+  .picture {
+    display: grid;
+    align-items: end;
+    overflow: hidden;
+    border-top: var(--rule);
+    background:
+      linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 1.25rem 1.25rem,
+      linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 1.25rem
+        1.25rem;
+  }
+
+  dl {
+    display: grid;
+    margin: 0;
+    border-top: var(--rule);
+  }
+
+  dl > div {
+    display: grid;
+    grid-template-columns: 5rem minmax(0, 1fr);
+    align-items: baseline;
+    padding: 0.625rem var(--pad);
+  }
+
+  dl > div + div {
+    border-top: 1px solid var(--grid);
+  }
+
+  dt {
+    font: 400 var(--datasheet-label-size) / 1.3 var(--mono);
+    letter-spacing: var(--datasheet-label-tracking);
+    text-transform: uppercase;
+    color: var(--mute);
+  }
+
+  dd {
+    margin: 0;
+    line-height: 1.35;
+    text-wrap: pretty;
+  }
+
+  /* Wide: the picture beside the pitch, the rules in one row under both. */
+  @media (min-width: 48rem) {
+    .intro {
+      grid-template-columns: 1fr 1.1fr;
+    }
+
+    .picture {
+      border-top: 0;
+      border-left: var(--rule);
+    }
+
+    dl {
+      grid-column: 1 / -1;
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    dl > div {
+      display: block;
+      padding-block: var(--pad);
+    }
+
+    dl > div + div {
+      border-top: 0;
+      border-left: var(--rule);
+    }
+
+    dd {
+      margin-top: 0.375rem;
+    }
+  }
+
+  /* Phones: a finer grid, as on the datasheet (landing.css). */
+  @media (max-width: 40rem) {
+    :global(.game-world) {
+      background-size: calc(var(--datasheet-grid) / 2)
+        calc(var(--datasheet-grid) / 2);
+    }
+  }
+</style>
