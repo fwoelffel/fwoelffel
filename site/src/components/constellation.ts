@@ -4,7 +4,7 @@
  * README, package.json, demo sky); never add one that isn't there.
  */
 const repo = 'https://github.com/fwoelffel/constellation';
-const demo = 'https://constellation.fwoelffel.me';
+const demo = 'https://constellation.fwoelffel.me/?sky=demo-sky.json';
 
 export const constellation = {
   repo,
