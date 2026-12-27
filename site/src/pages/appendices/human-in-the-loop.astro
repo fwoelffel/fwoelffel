@@ -1,20 +1,20 @@
 ---
 /**
  * Appendix F: Human in the loop, a one-button browser game, on the
- * datasheet's graph paper. The page presents it, in plain HTML; Play loads
- * the game and opens it over the whole window (src/components/Game.astro).
+ * datasheet's graph paper. The page presents it; the game has its own
+ * repository and site, where Play leads.
  */
 import Base from '../../layouts/Base.astro';
 import AnnexSheet from '../../components/AnnexSheet.astro';
-import Game from '../../components/Game.astro';
 import GameCover from '../../components/GameCover.astro';
 import { annexes, identity } from '../../config';
 import { annexData } from '../../components/structured-data';
 import { sheetTheme } from '../../styles/theme-colors';
-import '../../styles/game.css';
 
 const href = '/appendices/human-in-the-loop';
 const annex = annexes.find((a) => a.href === href)!;
+const play = 'https://human-in-the-loop.fwoelffel.me';
+const repo = 'https://github.com/fwoelffel/human-in-the-loop';
 const rules = [
   ['Tap', 'Hop by hand. PRs merged this way push the AI back.'],
   ['Hold', 'The AI jumps for you: higher, for tokens, and it gets closer.'],
@@ -43,13 +43,14 @@ const rules = [
           but every jump it takes brings it closer to your job.
         </p>
         <div class='start'>
-          <button type='button' data-play>
-            Play
-          </button>
-          <p class='keys'>One button: touch, mouse or space bar.</p>
+          <a class='play' href={play} target='_blank'>
+            Play<span class='sr-only'> (new tab)</span>
+          </a>
+          <a class='source' href={repo} target='_blank'>
+            Source on GitHub<span class='sr-only'> (new tab)</span>
+          </a>
         </div>
-        <p class='failed' data-play-failed role='status'></p>
-        <p class='no-js'>The game needs JavaScript, which is off here.</p>
+        <p class='keys'>One button: touch, mouse or space bar.</p>
       </header>
       <div class='picture'>
         <GameCover />
@@ -63,18 +64,17 @@ const rules = [
         ))}
       </dl>
     </article>
-    <Game />
   </AnnexSheet>
 </Base>
-
-<script>
-  import { initPlay } from '../../scripts/play';
-  initPlay();
-</script>
 
 <style>
   /* The datasheet's own paper (landing.css). */
   :global(.game-world) {
+    --panel: var(--sheet);
+    --line: light-dark(#dfe5de, #222c27);
+    --on: light-dark(#fff, #0f1412);
+    --ai: light-dark(#2563c9, #78adff);
+    --red: light-dark(#d93a24, #f0644e);
     background-color: var(--ground);
     background-image:
       linear-gradient(var(--grid) 1px, transparent 1px),
@@ -129,48 +129,41 @@ const rules = [
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.75rem 1rem;
+    gap: 0 1rem;
     margin-top: 1.25rem;
   }
 
-  .start button {
+  .start a {
+    display: inline-flex;
+    align-items: center;
     min-height: 3.25rem;
+  }
+
+  .play {
     padding: 0.5rem 2.25rem;
-    border: 0;
     background: var(--accent);
     color: var(--sheet);
     font: 800 1.375rem/1 var(--body);
-    cursor: pointer;
+    text-decoration: none;
   }
 
-  .start button:hover {
+  .play:hover {
     background: var(--ink);
   }
 
+  .source {
+    color: inherit;
+    text-underline-offset: 0.2em;
+  }
+
+  .source:hover {
+    color: var(--accent);
+  }
+
   .keys {
+    margin-top: 0.75rem;
     font-size: 0.9375rem;
     color: var(--mute);
-  }
-
-  .failed:empty,
-  .no-js {
-    display: none;
-  }
-
-  .failed,
-  .no-js {
-    margin-top: 0.75rem;
-    font-weight: 800;
-  }
-
-  @media (scripting: none) {
-    .start {
-      display: none;
-    }
-
-    .no-js {
-      display: block;
-    }
   }
 
   .picture {

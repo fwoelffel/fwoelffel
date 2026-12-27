@@ -1,63 +1,216 @@
 ---
 /**
- * Appendix F's picture: a still of the game, made at build time from its own
- * drawings (src/scripts/game/art.ts), so it needs no JavaScript.
+ * Appendix F's picture: a still of the game, taken from its own drawings
+ * (https://github.com/fwoelffel/human-in-the-loop: src/art.ts, src/style.css)
+ * and frozen here, so the site carries none of the game's code.
  */
-import { art, bend, bug, hero, prArt, robot, sign } from '../scripts/game/art';
-
-const rack = art.prod({ kind: 'prod', x: 238, w: 22, hits: [] }, 0);
-const flown = hero({
-  arm1: [bend(1, -23, 15, -19, 8.5, -1), 15, -19],
-  arm2: [bend(-1, -23, 17, -31, 8.5, -1), 17, -31],
-  leg1: [bend(1.5, -12, 7, -6, 7.2, 1), 7, -5.5, -10],
-  leg2: [bend(-1.5, -12, -9, -5, 7.2, 1), -9, -4.5, 35],
-  brows: 'M0 -40l4 1M7.500 -39l3.500 -1',
-  lips: 'M2.500 -29q4 2.500 7 -.5q-1.500 3.500 -4.500 3z',
-});
-const ai = robot({
-  m: 0.45,
-  eyes: 'M-7 -23L0 -20.750V-17H-7zM4 -20.750L11 -23V-17H4z',
-  mouth: 'M-3 -12.500a5 3.500 0 1 0 10 0a5 3.500 0 1 0 -10 0z',
-});
-const coin = (x: number, y: number, k: number) =>
-  `<g class="cent" transform="translate(${x} ${y}) scale(${k})"><circle class="o token" r="5.2"/><path class="bolt" d="M1 -3.600l-3.300 4.100h1.900l-.6 3.100l3.300 -4.100h-1.900z"/></g>`;
-const drawing = [
-  '<path class="edge" d="M0 0H480"/>',
-  '<path d="M150 -14C176 -70 200 -96 238 -104" fill="none" stroke="var(--ai)" stroke-width="3"/>',
-  rack,
-  `<g class="cast">${sign(366, 80, 92, 'Stand-up', 'up')}</g>`,
-  `<g transform="translate(396 0)">${bug(0)}</g>`,
-  prArt({ x: 292, y: 122, w: 44, h: 18, n: 3 }),
-  `<g transform="translate(76 -14) scale(1.35)">${ai}</g>`,
-  coin(106, -33, 0.7),
-  coin(132, -58, 0.85),
-  coin(163, -92, 1),
-  coin(196, -128, 1),
-  coin(226, -166, 1),
-  `<g transform="translate(248 -104) rotate(-8)">${flown}</g>`,
-].join('');
+const drawing = `<defs><pattern id="cover-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path stroke="var(--ink)" stroke-width="2" d="M0 0v7"/></pattern></defs><rect width="480" height="14" fill="url(#cover-hatch)"/><g><path class="edge" d="M0 0H480"/><path d="M150 -14C176 -70 200 -96 238 -104" fill="none" stroke="var(--ai)" stroke-width="3"/>
+<g class="cast" transform="translate(238 0)">
+<g transform="translate(0 -58) scale(1 -1)"><path class="o flame hot" d="M2 0q-2 7 3 12q0 -4 3 -5q0 6 4 10q1 -6 4 -9q2 3 1 5q5 -5 3 -13z"/><path class="flame core" style="fill:#ffe08a" d="M7 0q0 4 3 6q3 -3 4 -6z"/></g><rect class="o rack" x="0" y="-60" width="22" height="60" rx="2"/>
+<g transform="translate(0 -58)"><rect class="night" x="2.5" y="1" width="17" height="11.5" rx="1.5"/><circle class="red" cx="6" cy="4.5" r="1.8"/><circle class="red" cx="6" cy="9.2" r="1.3"/><path d="M10.5 4.5h6.5M10.5 9h6.5" stroke="#9aa3ad" stroke-width="1.5"/></g>
+<g transform="translate(0 -43.7)"><rect class="night" x="2.5" y="1" width="17" height="11.5" rx="1.5"/><circle class="red" cx="6" cy="4.5" r="1.8"/><circle class="red" cx="6" cy="9.2" r="1.3"/><path d="M10.5 4.5h6.5M10.5 9h6.5" stroke="#9aa3ad" stroke-width="1.5"/></g>
+<g transform="translate(0 -29.4)"><rect class="night" x="2.5" y="1" width="17" height="11.5" rx="1.5"/><circle class="red" cx="6" cy="4.5" r="1.8"/><circle class="red" cx="6" cy="9.2" r="1.3"/><path d="M10.5 4.5h6.5M10.5 9h6.5" stroke="#9aa3ad" stroke-width="1.5"/></g>
+<g transform="translate(0 -15.1)"><rect class="night" x="2.5" y="1" width="17" height="11.5" rx="1.5"/><circle class="red" cx="6" cy="4.5" r="1.8"/><circle class="red" cx="6" cy="9.2" r="1.3"/><path d="M10.5 4.5h6.5M10.5 9h6.5" stroke="#9aa3ad" stroke-width="1.5"/></g><path class="shade" d="M17 -59h4v58h-4z"/></g>
+<g class="cast"><rect class="o event up" x="366" y="-900" width="80" height="808" rx="7"/><path class="shade" d="M367 -900h6V-93q-6 0 -6 -6z"/><path class="fine" style="opacity:.25" d="M378 -158h62M378 -180h62M378 -202h62M378 -224h62M378 -246h62M378 -268h62"/>
+<g transform="translate(409 -92)">
+<g transform="translate(-15 -38)"><circle class="o skin" style="stroke-width:1.5" cy="-3" r="4"/><path class="o" style="stroke-width:1.5" fill="#4a6fa8" d="M-6 8q0 -7 6 -7t6 7z"/></g>
+<g transform="translate(0 -38)"><circle class="o skin" style="stroke-width:1.5" cy="-3" r="4"/><path class="o" style="stroke-width:1.5" fill="#9a6bff" d="M-6 8q0 -7 6 -7t6 7z"/></g>
+<g transform="translate(15 -38)"><circle class="o skin" style="stroke-width:1.5" cy="-3" r="4"/><path class="o" style="stroke-width:1.5" fill="#2a9470" d="M-6 8q0 -7 6 -7t6 7z"/></g><text class="s" y="-11">Stand-up</text></g></g>
+<g transform="translate(396 0)">
+<g class="bug"><path class="o red" d="M-1 -5Q-1 -17.5 8 -17.5T16 -5q-8 2 -17 0z"/><path class="shade" d="M-.5 -7.5q8 2.5 16 0l.5 2.5q-8 2 -16.8 0z"/><circle class="night" cx="4" cy="-9" r="2"/><circle class="night" cx="10.5" cy="-8.5" r="2.2"/><circle class="night" cx="8" cy="-14" r="1.7"/><path class="shine" d="M1.5 -11q1.5 -4 5 -4.8q-2.5 2 -3.3 5.2z"/><path class="o night" style="stroke-width:1.6" d="M13 -9.5q0 -5 4.5 -5t4.5 5t-4.5 5t-4.5 -5z"/><circle class="white" cx="18.5" cy="-10" r="2.5"/><circle class="red" cx="19.2" cy="-9.7" r="1.3"/><path d="M15 -13.5l6.5 2" stroke="#1b2420" stroke-width="2"/><path class="fine" style="stroke:#fff;stroke-width:1.2" d="M17 -6l1.5 1l1.5 -1l1.3 .8"/></g></g>
+<g transform="translate(314 -131)">
+<g class="bob"><g class="pr hi"><rect class="chip o" x="-25" y="-17" width="62" height="22" rx="6"/><rect class="chip o" x="-28" y="-14" width="62" height="22" rx="6"/><rect class="chip o" x="-31" y="-11" width="62" height="22" rx="6"/><path class="shade" d="M-30 5h60q0 5 -5 5h-50q-5 0 -5 -5z"/><path class="shine" d="M-25 -9h50q3 0 3.5 2.5h-57q.5 -2.5 3.5 -2.5z"/>
+<g transform="translate(-23 0)"><path class="git" d="M0 -2.5V3M7.5 3V0q0 -4.5 -5.5 -4.5"/><circle class="git" cy="-4.5" r="2"/><circle class="git" cy="5" r="2"/><circle class="git" cx="7.5" cy="5" r="2"/></g><text x="-11" y="5">PR ×3</text></g></g></g>
+<g transform="translate(76 -14) scale(1.35)"><g style="--m:0.45" class="robot"><path class="rail" style="stroke-width:2.5" d="M0 -30V-38"/><circle class="o glow" style="stroke-width:1.5" cy="-40" r="3.8"/><rect class="o steel" x="-20" y="-24" width="6" height="12" rx="2"/><rect class="o steel" x="14" y="-24" width="6" height="12" rx="2"/><rect class="bot" x="-16" y="-31" width="32" height="27" rx="7"/><rect class="face" x="-12" y="-27" width="25" height="19" rx="4"/><path class="glow" d="M-7 -23L0 -20.75V-17H-7zM4 -20.75L11 -23V-17H4z"/><path d="M-3 -12.5a5 3.5 0 1 0 10 0a5 3.5 0 1 0 -10 0z" class="mouth"/><path class="shade" d="M-15 -11h30v2q0 5 -6 5h-18q-6 0 -6 -5z"/><path class="shine" d="M-12 -29.5h14v1.5h-14z"/><circle class="shade" cx="-13" cy="-7" r="1.2"/><circle class="shade" cx="13" cy="-7" r="1.2"/><path class="o red" style="stroke-width:1.5" d="M-3 -4h6l-1.5 4l3 9l-4.5 5l-4.5 -5l3 -9z"/></g></g>
+<g class="cent" transform="translate(106 -33) scale(0.7)"><circle class="o token" r="5.2"/><path class="bolt" d="M1 -3.6l-3.3 4.1h1.9l-.6 3.1l3.3 -4.1h-1.9z"/></g>
+<g class="cent" transform="translate(132 -58) scale(0.85)"><circle class="o token" r="5.2"/><path class="bolt" d="M1 -3.6l-3.3 4.1h1.9l-.6 3.1l3.3 -4.1h-1.9z"/></g>
+<g class="cent" transform="translate(163 -92) scale(1)"><circle class="o token" r="5.2"/><path class="bolt" d="M1 -3.6l-3.3 4.1h1.9l-.6 3.1l3.3 -4.1h-1.9z"/></g>
+<g class="cent" transform="translate(196 -128) scale(1)"><circle class="o token" r="5.2"/><path class="bolt" d="M1 -3.6l-3.3 4.1h1.9l-.6 3.1l3.3 -4.1h-1.9z"/></g>
+<g class="cent" transform="translate(226 -166) scale(1)"><circle class="o token" r="5.2"/><path class="bolt" d="M1 -3.6l-3.3 4.1h1.9l-.6 3.1l3.3 -4.1h-1.9z"/></g>
+<g transform="translate(248 -104) rotate(-8)">
+<g class="hero"><g class="limb hood far"><path d="M1 -23L6.795 -16.781L15 -19"/><path d="M1 -23L6.795 -16.781L15 -19"/></g><g class="limb jean far"><path d="M1.5 -12L8.628 -13.013L7 -6"/><path d="M1.5 -12L8.628 -13.013L7 -6"/>
+<g transform="translate(7 -5.5) rotate(-10)"><path class="o white" style="stroke-width:1.8" d="M-3.5 -3h5.5q5 .5 5.5 5.5h-11z"/></g></g><g class="limb jean"><path d="M-1.5 -12L-1.803 -4.806L-9 -5"/><path d="M-1.5 -12L-1.803 -4.806L-9 -5"/>
+<g transform="translate(-9 -4.5) rotate(35)"><path class="o white" style="stroke-width:1.8" d="M-3.5 -3h5.5q5 .5 5.5 5.5h-11z"/></g></g><g><g><g class="jet"><path class="o flame" d="M-17 -13h8l-4 17z"/><path class="core" d="M-15 -12h4l-2 8z"/></g><rect class="o" x="-17" y="-28" width="9" height="16" rx="3" fill="var(--ai)"/><path class="shine" d="M-15 -25h2v9h-2z"/></g><path class="o hood" d="M-7.5 -23q0 -4 4 -4h6.5q4 0 4.5 4l1 10q0 2.5 -2.5 2.5h-11.5q-2.5 0 -2.5 -2.5z"/><path class="shade" d="M-7 -14h14.5l.5 1.5q0 1.5 -2 1.5h-11.5q-1.5 0 -1.5 -1.5zM-6.5 -23q0 -3 3 -3l-.5 12h-3z"/><path class="o hood" d="M-10 -27q-1 -4.5 4 -5h8l1 5q-3 3 -7 2.5q-5 0 -6 -2.5z"/><path class="fine" stroke="#fff" d="M3 -24v4M6 -24v3"/><g class="cool"><path class="o skin" d="M-9 -36q0 -8.5 9.5 -8.5t9.5 8.5v3q0 7 -8.5 7.5q-10.5 0 -10.5 -7.5z"/><path class="hair o" d="M-10 -30.5Q-13 -36 -10.5 -40L-13 -41.5L-8.5 -43L-8.5 -46.5L-3.5 -45L0 -48L2.5 -45.5L8 -46.5L8 -43.5Q12 -41.5 11 -37Q7 -41 1 -39.5Q-3.5 -38.5 -4.5 -34L-6.5 -34.5z"/><path class="shine" d="M-6 -43q4 -2 8 -1.2q-4 1 -7 3.2z" style="opacity:.22"/><circle class="o skin" style="stroke-width:1.5" cx="-5.5" cy="-32.5" r="2.6"/><circle class="blush" cx="1" cy="-29.5" r="1.8"/><path class="fine" d="M-3.5 -34.5h3"/><circle class="lens" cx="2.5" cy="-34" r="3.6"/><circle class="lens" cx="9" cy="-34" r="3.2"/><path class="fine" d="M0 -40l4 1M7.5 -39l3.5 -1"/><path class="fine" d="M2.5 -29q4 2.5 7 -.5q-1.5 3.5 -4.5 3z"/></g></g><g class="limb hood"><path d="M-1 -23L8 -27L17 -31"/><path d="M-1 -23L8 -27L17 -31"/><circle class="o skin" style="stroke-width:1.5" r="2.7" transform="translate(17 -31) rotate(0)"/></g></g></g></g>`;
 ---
 
-<svg class='game-art cover' viewBox='0 -196 480 216' aria-hidden='true'>
-  <defs>
-    <pattern
-      id='cover-hatch'
-      width='7'
-      height='7'
-      patternUnits='userSpaceOnUse'
-      patternTransform='rotate(45)'>
-      <path stroke='var(--ink)' stroke-width='2' d='M0 0v7'></path>
-    </pattern>
-  </defs>
-  <rect width='480' height='14' fill='url(#cover-hatch)'></rect>
-  <g set:html={drawing} />
-</svg>
+<svg
+  class='game-cover'
+  viewBox='0 -196 480 216'
+  aria-hidden='true'
+  set:html={drawing}
+/>
 
-<style>
-  .cover {
+<style is:global>
+  .game-cover {
     display: block;
     width: 100%;
     height: auto;
     overflow: visible; /* the calendar hangs from the frame's top */
+
+    .red {
+      fill: var(--red);
+    }
+    .edge {
+      stroke: var(--ink);
+      stroke-width: 2.5;
+      fill: none;
+    }
+    .s {
+      fill: #1b2420;
+      font: 800 13px var(--body);
+      text-anchor: middle;
+    }
+    .chip {
+      stroke: var(--ink);
+      stroke-width: 2;
+      fill: var(--accent);
+    }
+    .hi .chip {
+      fill: var(--ai);
+    }
+    .pr text {
+      fill: var(--on);
+      font: 800 14px var(--body);
+    }
+    .git {
+      fill: none;
+      stroke: var(--on);
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .o {
+      stroke: var(--ink);
+      stroke-width: 2;
+      stroke-linejoin: round;
+    }
+    .cast,
+    .robot,
+    .hero,
+    .bug,
+    .bob {
+      --ink: light-dark(#1b2420, #060a08);
+    }
+    .shade {
+      fill: #000000;
+      opacity: 0.17;
+    }
+    .shine {
+      fill: #ffffff;
+      opacity: 0.4;
+    }
+    .fine {
+      fill: none;
+      stroke: #1b2420;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .limb path {
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke: var(--ink);
+      stroke-width: 7.5;
+    }
+    .limb path + path {
+      stroke: var(--c);
+      stroke-width: 4;
+    }
+    .hood {
+      fill: light-dark(#2a9470, #3fae85);
+      --c: light-dark(#2a9470, #3fae85);
+    }
+    .hood.far {
+      --c: light-dark(#1d6b51, #2c7f60);
+    }
+    .jean {
+      --c: light-dark(#4a6fa8, #5f88c9);
+    }
+    .jean.far {
+      --c: light-dark(#35527f, #4769a0);
+    }
+    .white {
+      fill: #ffffff;
+    }
+    .skin {
+      fill: #f0bd95;
+    }
+    .hair {
+      fill: light-dark(#5b3a29, #8a5a3f);
+    }
+    .blush {
+      fill: #e5735c;
+      opacity: 0.45;
+    }
+    .lens {
+      fill: #ffffff;
+      stroke: #1b2420;
+      stroke-width: 1.5;
+    }
+    .cool .lens {
+      fill: var(--ai);
+    }
+    .night {
+      fill: light-dark(#1b2420, #3d4a45);
+    }
+    .steel {
+      fill: #9aa3ad;
+    }
+    .jet .o,
+    .flame {
+      fill: var(--ai);
+    }
+    .flame.hot {
+      fill: #ff9d2e;
+    }
+    .core {
+      fill: #ffffff;
+      opacity: 0.8;
+    }
+    .cent {
+      --ink: light-dark(#1b2420, #060a08);
+    }
+    .cent .o {
+      stroke-width: 1.2;
+    }
+    .event {
+      fill: light-dark(#f3d684, #cfa94e);
+    }
+    .event.up {
+      fill: light-dark(#f5b48a, #d98a5c);
+    }
+    .rack {
+      fill: light-dark(#46525c, #66747f);
+    }
+    .token {
+      fill: #ffc93c;
+    }
+    .bolt {
+      fill: #3d63c9;
+    }
+    .rail {
+      fill: none;
+      stroke: light-dark(#1b2420, #b9c4be);
+      stroke-width: 3.5;
+      stroke-linecap: round;
+    }
+    .bot {
+      fill: color-mix(in oklab, var(--ai), #7d1020 calc(var(--m) * 100%));
+      stroke: var(--ink);
+      stroke-width: 2;
+    }
+    .face {
+      fill: #0f1a2c;
+    }
+    .glow {
+      fill: color-mix(in oklab, #a9f0ff, #ff3b26 calc(var(--m) * 100%));
+    }
+    .mouth {
+      fill: none;
+      stroke: color-mix(in oklab, #a9f0ff, #ff3b26 calc(var(--m) * 100%));
+      stroke-width: 1.6;
+      stroke-linejoin: round;
+    }
   }
 </style>
