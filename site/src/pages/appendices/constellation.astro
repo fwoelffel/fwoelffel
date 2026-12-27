@@ -1,0 +1,170 @@
+---
+/**
+ * Appendix G: Constellation, a side project, as a short fact sheet under the
+ * app's own night sky (dark in both schemes, like the app), laid over the
+ * datasheet. Facts come from the project's repository only.
+ */
+import Base from '../../layouts/Base.astro';
+import AnnexSheet from '../../components/AnnexSheet.astro';
+import FactSheet from '../../components/FactSheet.astro';
+import { identity } from '../../config';
+import { constellationData } from '../../components/structured-data';
+import { sheetTheme } from '../../styles/theme-colors';
+import { constellation, sparkle, stars } from '../../components/constellation';
+
+const sky = Object.values(stars);
+const links = sky.flatMap((star) =>
+  star.serves.map((id) => ({
+    done: star.done,
+    d: `M${star.x} ${star.y}L${stars[id]!.x} ${stars[id]!.y}`,
+  })),
+);
+---
+
+<Base
+  title={`Constellation · ${identity.fullName}`}
+  description={`Constellation, a side project by ${identity.fullName}: ${constellation.pitch}`}
+  themeColor={sheetTheme}
+  sheet
+  jsonLd={constellationData}
+  preload={{ body: [300, 800] }}>
+  <AnnexSheet
+    label='Appendix G'
+    back={{ href: '/appendices', label: 'Back to the appendices' }}
+    world='sky-world'>
+    <FactSheet name='Constellation' facts={constellation}>
+      <svg
+        class='sky'
+        slot='drawing'
+        viewBox='0 0 360 296'
+        role='img'
+        aria-label='A sky of eight goals. Cooking at home serves two of them: running a marathon, and saving for a month in Japan. Two goals are done and shine.'>
+        {links.map(({ d, done }) => (
+          <path class:list={['link', { done }]} d={d} />
+        ))}
+        {sky.map((star) => (
+          <g class:list={{ main: !star.serves.length }}>
+            {star.done ? (
+              <>
+                <circle class='halo' cx={star.x} cy={star.y} r='22' />
+                <path
+                  class='spark'
+                  d={sparkle}
+                  transform={`translate(${star.x} ${star.y})`}
+                />
+              </>
+            ) : (
+              <circle
+                class='ring'
+                cx={star.x}
+                cy={star.y}
+                r={star.serves.length ? 5.5 : 8}
+              />
+            )}
+            <text y={star.label.y} text-anchor={star.label.anchor}>
+              {star.title.map((line, i) => (
+                <tspan x={star.label.x} dy={i && 15}>
+                  {line}
+                </tspan>
+              ))}
+            </text>
+          </g>
+        ))}
+        <defs>
+          <radialGradient id='halo'>
+            <stop offset='0' stop-color='#ffe9b8' stop-opacity='0.6'></stop>
+            <stop offset='1' stop-color='#ffd98a' stop-opacity='0'></stop>
+          </radialGradient>
+        </defs>
+      </svg>
+    </FactSheet>
+  </AnnexSheet>
+</Base>
+
+<style>
+  /* The app's palette, always dark. Its rule: warm light says "done", cold
+     light says "possible". */
+  :global(.sky-world) {
+    color-scheme: dark;
+    --name-size: clamp(2.5rem, 7vw, 5.5rem);
+    --panel: #0f1632;
+    --ink: #dfe5f7;
+    --mute: #a3afd2;
+    --accent: #a9c4ff;
+    --point: #9db0ea;
+    --hover: #202b56;
+    --focus: #8fd0ff;
+    --warm: #fff3d6;
+    background: linear-gradient(#04060f, #0b1231 55%, #222c5e);
+  }
+
+  :global(.sky-world ::selection) {
+    background: var(--accent);
+    color: var(--panel);
+  }
+
+  .sky {
+    display: block;
+    width: clamp(18rem, 30vw, 22rem);
+    overflow: visible;
+  }
+
+  .link {
+    fill: none;
+    stroke: var(--point);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-dasharray: 0 6;
+  }
+
+  .link.done {
+    stroke: var(--warm);
+    stroke-width: 1.75;
+    stroke-dasharray: none;
+  }
+
+  .ring {
+    fill: var(--panel);
+    stroke: #8495c4;
+    stroke-width: 1.75;
+  }
+
+  .halo {
+    fill: url('#halo');
+  }
+
+  .spark {
+    fill: #fffaea;
+  }
+
+  /* An edge in the panel's colour keeps the titles clear of the links. */
+  .sky text {
+    font: 400 14px/1 var(--body);
+    fill: var(--ink);
+    stroke: var(--panel);
+    stroke-width: 5px;
+    stroke-linejoin: round;
+    paint-order: stroke;
+  }
+
+  .main text {
+    font-weight: 800;
+  }
+
+  /* Too narrow for both side by side: the sky goes under the text. */
+  @media (max-width: 60rem) {
+    .sky {
+      grid-column: 1 / -1;
+      justify-self: center;
+      width: min(100%, 27rem);
+    }
+  }
+
+  /* Phones: edge to edge, so its labels stay at 11 px on 320 px. */
+  @media (max-width: 34rem) {
+    .sky {
+      width: calc(100% + 2 * var(--pad));
+      margin-inline: calc(-1 * var(--pad));
+    }
+  }
+</style>

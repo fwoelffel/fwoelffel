@@ -81,6 +81,9 @@
   --run-open: #ffe28c;
   --run-contour: rgb(176 98 40 / 0.55);
   --run-course: #bd1a82;
+  --sky-night: linear-gradient(#04060f, #0b1231 55%, #222c5e);
+  --sky-todo: #9db0ea;
+  --sky-done: #fff3d6;
 }
 
 body {

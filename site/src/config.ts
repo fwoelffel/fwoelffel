@@ -138,4 +138,12 @@ export const annexes: Annex[] = [
       'Merge enough PRs, save your tokens, and don’t let the AI replace you.',
     href: '/appendices/human-in-the-loop',
   },
+  {
+    letter: 'G',
+    title: 'Constellation',
+    kind: 'Web app · TypeScript · open source',
+    summary:
+      'Your goals as a night sky: link them, and watch constellations light up.',
+    href: '/appendices/constellation',
+  },
 ];

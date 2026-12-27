@@ -11,6 +11,7 @@ import { drawingVars, drawingViewBox, markBox, markPath } from './mark';
 import { mcCrescent, mcDisc } from './manyclaudes';
 import { clockMark } from './clock-mark';
 import { courseMark } from './course';
+import { constellationMark, sparkle } from './constellation';
 import { gameMark } from './game-mark';
 import config from '../config.ts?raw';
 import sky from '../scripts/sky.ts?raw';
@@ -359,6 +360,16 @@ const arc = (r: number) =>
     ))}
     <a class='cell annex' href='/appendices'>
       <span class='minis' aria-hidden='true'>
+        <span class='mini-g'>
+          <svg viewBox={constellationMark.viewBox}>
+            <path class='todo' d={constellationMark.todo} />
+            <path class='done' d={constellationMark.done} />
+            {constellationMark.rings.map((ring) => (
+              <circle class='ring' {...ring} />
+            ))}
+            <path class='star' d={sparkle} transform={constellationMark.star} />
+          </svg>
+        </span>
         <span class='mini-f'>
           <svg viewBox={gameMark.viewBox} set:html={gameMark.body} />
         </span>
@@ -1324,6 +1335,58 @@ const arc = (r: number) =>
     translate: 4% -52%;
   }
 
+  /* Constellation's sky, behind the others at the left. */
+  .mini-g {
+    display: grid;
+    align-self: center;
+    justify-self: start;
+    width: 46%;
+    aspect-ratio: 1;
+    border-radius: 0.25rem;
+    background: var(--sky-night);
+    box-shadow:
+      0 0 0 1.5px var(--inv),
+      var(--minis-shadow);
+    translate: -40% -4%;
+    rotate: -4deg;
+    transition:
+      rotate var(--annex-cell-hover-time),
+      translate var(--annex-cell-hover-time);
+  }
+
+  .mini-g svg {
+    width: 100%;
+  }
+
+  .mini-g .todo,
+  .mini-g .done {
+    fill: none;
+    stroke: var(--sky-todo);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-dasharray: 0 5.5;
+  }
+
+  .mini-g .done {
+    stroke: var(--sky-done);
+    stroke-dasharray: none;
+  }
+
+  .mini-g .ring {
+    fill: none;
+    stroke: var(--sky-todo);
+    stroke-width: 2.5;
+  }
+
+  .mini-g .star {
+    fill: var(--sky-done);
+  }
+
+  .annex:hover .mini-g {
+    rotate: -10deg;
+    translate: -50% -4%;
+  }
+
   .mini {
     position: relative;
     overflow: hidden;
@@ -1356,6 +1419,13 @@ const arc = (r: number) =>
     translate: 1.5rem 0;
   }
 
+  /* Phones: the appendices' lines closer, so seven of them fit. */
+  @media (max-width: 34rem) {
+    .index {
+      gap: 0.15rem;
+    }
+  }
+
   /* Short screens (small phones, landscape): tighter rhythm so the whole
      sheet fits without scrolling. */
   @media (max-height: 44rem) {
@@ -1381,6 +1451,10 @@ const arc = (r: number) =>
 
     .link {
       min-height: 4.25rem;
+    }
+
+    .index {
+      gap: 0.1rem;
     }
 
     .minis {
@@ -1437,7 +1511,7 @@ const arc = (r: number) =>
     }
 
     .cell {
-      padding-block: 0.75rem;
+      padding-block: 0.625rem;
     }
 
     .link {
@@ -1453,9 +1527,9 @@ const arc = (r: number) =>
       margin-bottom: 0;
     }
 
-    /* Six appendices: their lines tighter, the cell shallower. */
+    /* Seven appendices: their lines tighter, the cell shallower. */
     .annex {
-      padding-block: 0.375rem;
+      padding-block: 0.25rem;
     }
 
     .entry {
@@ -1536,6 +1610,7 @@ const arc = (r: number) =>
     .mini-d,
     .mini-e,
     .mini-f,
+    .mini-g,
     .go,
     .mini::after {
       transition: none;

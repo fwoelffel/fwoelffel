@@ -3,26 +3,32 @@
  * from the project's README (https://github.com/fwoelffel/ManyClaudes);
  * never add one that isn't there.
  */
+const repo = 'https://github.com/fwoelffel/ManyClaudes';
+const release = `${repo}/releases/latest`;
+
 export const manyclaudes = {
-  repo: 'https://github.com/fwoelffel/ManyClaudes',
-  release: 'https://github.com/fwoelffel/ManyClaudes/releases/latest',
+  repo,
+  release,
   pitch: 'Run several Claude Desktop accounts side by side on your Mac.',
   more: 'Work and personal, client A and client B: one click, separate sign-ins, no logging out.',
-  /** Key, value, and a second line dropped on small phones. */
   specs: [
     ['Platform', 'macOS 15+', 'Apple silicon and Intel'],
     ['Built with', 'Swift, SwiftUI', 'About 1,000 lines'],
     ['Dependencies', 'None', 'No third-party packages'],
     ['License', 'MIT', 'Open source'],
   ],
-  /** Lead, and the rest of the sentence (dropped on small phones). */
-  privacy: [
+  pointsTitle: 'Privacy',
+  points: [
     ['No network access.', 'No telemetry, no analytics, no update checks.'],
     ['Never touches your credentials', 'or your conversations.'],
     [
       "Doesn't modify Claude.",
       'It starts the Claude Desktop you already have.',
     ],
+  ],
+  links: [
+    { label: 'Source', name: 'GitHub', href: repo },
+    { label: 'Latest release', name: 'Download', href: release },
   ],
   notice:
     'An independent open-source project, not affiliated with Anthropic. Claude is a trademark of Anthropic.',

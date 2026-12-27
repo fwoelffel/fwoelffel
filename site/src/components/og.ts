@@ -30,7 +30,8 @@ export const datasheet: Palette = {
   accent: '#1f7a5a',
 };
 
-/** Each appendix's world, light values (the cards' night sky in dark). */
+/** Each appendix's world, light values (night skies in dark: the cards',
+ * Constellation's). */
 const worlds: Record<string, Palette> = {
   cards: {
     ground: '#06070f',
@@ -51,6 +52,14 @@ const worlds: Record<string, Palette> = {
   clock: datasheet,
   assets: datasheet,
   'human-in-the-loop': datasheet,
+  constellation: {
+    ground: '#0b1231',
+    grid: '#1a2350',
+    sheet: '#0f1632',
+    ink: '#dfe5f7',
+    mute: '#a3afd2',
+    accent: '#a9c4ff',
+  },
   mileage: {
     ground: '#e6e9e0',
     grid: '#d3d8cb',
