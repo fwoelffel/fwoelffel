@@ -1,8 +1,8 @@
 /**
  * Structured data (schema.org JSON-LD), rendered in the head by
  * src/layouts/Base.astro. Facts come from src/config.ts (and, for
- * ManyClaudes, from its README through ./manyclaudes): never add one that
- * isn't there.
+ * ManyClaudes and Constellation, from their repositories through
+ * ./manyclaudes and ./constellation): never add one that isn't there.
  */
 import {
   annexes,
@@ -11,6 +11,7 @@ import {
   links,
   previewImageSize,
 } from '../config';
+import { constellation } from './constellation';
 import { manyclaudes } from './manyclaudes';
 
 const at = (path: string) => new URL(path, identity.url).href;
@@ -122,6 +123,25 @@ export const manyclaudesData = {
       isAccessibleForFree: true,
       downloadUrl: manyclaudes.release,
       sameAs: manyclaudes.repo,
+      author: personRef,
+    },
+  ],
+};
+
+/** Appendix G: its breadcrumbs and the app itself. */
+export const constellationData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    breadcrumbs('/appendices/constellation'),
+    {
+      '@type': 'WebApplication',
+      name: 'Constellation',
+      description: constellation.pitch,
+      url: at('/appendices/constellation'),
+      applicationCategory: 'LifestyleApplication',
+      license: 'https://opensource.org/licenses/MIT',
+      isAccessibleForFree: true,
+      sameAs: constellation.repo,
       author: personRef,
     },
   ],

@@ -6,6 +6,7 @@
  */
 import Base from '../../layouts/Base.astro';
 import AnnexSheet from '../../components/AnnexSheet.astro';
+import FactSheet from '../../components/FactSheet.astro';
 import { identity } from '../../config';
 import { manyclaudesData } from '../../components/structured-data';
 import { sheetTheme } from '../../styles/theme-colors';
@@ -23,71 +24,25 @@ import { manyclaudes, mcCrescent, mcDisc } from '../../components/manyclaudes';
     label='Appendix B'
     back={{ href: '/appendices', label: 'Back to the appendices' }}
     world='mc-world'>
-    <article class='mc'>
-      <header class='title'>
-        <div class='intro'>
-          <h1>
-            <span class='many'>Many</span>
-            <span>Claudes</span>
-          </h1>
-          <p class='pitch'>{manyclaudes.pitch}</p>
-          <p class='more'>{manyclaudes.more}</p>
-        </div>
-        <div class='drawing' aria-hidden='true'>
-          <svg viewBox='24 24 208 208'>
-            <path class='axis' d='M128 32V224M32 128H224'></path>
-            <path class='crescent' d={mcCrescent}></path>
-            <path class='disc' d={mcDisc} fill-rule='evenodd'></path>
-          </svg>
-        </div>
-      </header>
-
-      <dl class='specs'>
-        {manyclaudes.specs.map(([key, value, note]) => (
-          <div>
-            <dt class='k'>{key}</dt>
-            <dd>
-              {value}
-              <span>{note}</span>
-            </dd>
-          </div>
-        ))}
-      </dl>
-
-      <div class='privacy'>
-        <h2 class='k'>Privacy</h2>
-        <ul>
-          {manyclaudes.privacy.map(([lead, rest]) => (
-            <li>
-              <strong>{lead}</strong> <span class='rest'>{rest}</span>
-            </li>
-          ))}
-        </ul>
+    <FactSheet name='ManyClaudes' facts={manyclaudes}>
+      <Fragment slot='name'>
+        <span class='many'>Many</span>
+        <span>Claudes</span>
+      </Fragment>
+      <div class='drawing' slot='drawing' aria-hidden='true'>
+        <svg viewBox='24 24 208 208'>
+          <path class='axis' d='M128 32V224M32 128H224'></path>
+          <path class='crescent' d={mcCrescent}></path>
+          <path class='disc' d={mcDisc} fill-rule='evenodd'></path>
+        </svg>
       </div>
-
-      <nav class='links' aria-label='ManyClaudes'>
-        <a class='link' href={manyclaudes.repo} target='_blank'>
-          <span class='k'>Source</span> <span class='name'>GitHub</span>
-          <span class='sr-only'> (new tab)</span>
-        </a>
-        <a class='link' href={manyclaudes.release} target='_blank'>
-          <span class='k'>Latest release</span>{' '}
-          <span class='name'>Download</span>
-          <span class='sr-only'> (new tab)</span>
-        </a>
-      </nav>
-    </article>
-    <p class='fine'>{manyclaudes.notice}</p>
+    </FactSheet>
   </AnnexSheet>
 </Base>
 
 <style>
   /* The app's palette: whiteprint (light), cyanotype (dark). */
   :global(.mc-world) {
-    /* The sheet's width, which the notice under it keeps. */
-    --mc-width: 68rem;
-    /* Body copy: the pitch's second paragraph and the privacy notes. */
-    --mc-copy-size: clamp(1rem, 1.3vw, 1.125rem);
     /* The symbol's strokes, the disc and the crescent. */
     --mc-symbol-stroke: 1.75px;
     --paper: light-dark(#e9ebfa, #171933);
@@ -97,6 +52,7 @@ import { manyclaudes, mcCrescent, mcDisc } from '../../components/manyclaudes';
     --mute: light-dark(#4d5180, #a2a6d8);
     --accent: light-dark(#4a51c9, #8c92ff);
     --teal: light-dark(#1d7a71, #35bcae);
+    --point: var(--teal);
     --hover: light-dark(#e6e8fb, #262a52);
     --focus: var(--accent);
     background-color: var(--paper);
@@ -111,67 +67,8 @@ import { manyclaudes, mcCrescent, mcDisc } from '../../components/manyclaudes';
     color: var(--panel);
   }
 
-  .mc {
-    --rule: 1.5px solid var(--ink);
-    --pad: clamp(1rem, 1.8vw, 1.625rem);
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    max-width: var(--mc-width);
-    margin: clamp(0.5rem, 3dvh, 2rem) auto 0;
-    border: var(--rule);
-    background: var(--panel);
-  }
-
-  .k {
-    display: block;
-    margin: 0;
-    font: 400 0.8125rem/1.2 var(--mono);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--mute);
-  }
-
-  /* Title: name and pitch, the symbol drawn beside them. */
-  .title {
-    grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: var(--pad);
-    align-items: center;
-    padding: clamp(1.25rem, 4dvh, 2.5rem) var(--pad);
-    border-bottom: var(--rule);
-  }
-
-  /* Flex drops the space between the two halves of the name. */
-  h1 {
-    display: flex;
-    flex-wrap: wrap;
-    margin: 0;
-    font-size: clamp(2.75rem, 8vw, 6rem);
-    font-weight: 800;
-    line-height: 0.9;
-    letter-spacing: -0.04em;
-  }
-
   .many {
     font-weight: 300;
-  }
-
-  /* Wide enough for two lines: a third pushes the notice off the screen. */
-  .pitch {
-    max-width: 34ch;
-    margin: clamp(0.75rem, 2.5dvh, 1.25rem) 0 0;
-    font-size: clamp(1.25rem, 2.4vw, 2rem);
-    line-height: 1.3;
-    text-wrap: balance;
-  }
-
-  .more {
-    max-width: 46ch;
-    margin: 0.75rem 0 0;
-    color: var(--mute);
-    font-size: var(--mc-copy-size);
-    line-height: 1.4;
   }
 
   .drawing svg {
@@ -202,201 +99,17 @@ import { manyclaudes, mcCrescent, mcDisc } from '../../components/manyclaudes';
     stroke-width: var(--mc-symbol-stroke);
   }
 
-  /* Specification table. */
-  .specs {
-    grid-column: 1 / 3;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    margin: 0;
-    border-right: var(--rule);
-  }
-
-  .specs > div {
-    padding: var(--pad);
-  }
-
-  .specs > div:nth-child(odd) {
-    border-right: var(--rule);
-  }
-
-  .specs > div:nth-child(-n + 2) {
-    border-bottom: var(--rule);
-  }
-
-  .specs dd {
-    margin: 0.35rem 0 0;
-    font-size: clamp(1.125rem, 1.6vw, 1.5rem);
-    line-height: 1.2;
-  }
-
-  .specs dd span {
-    display: block;
-    margin-top: 0.2rem;
-    font-size: 0.9375rem;
-    color: var(--mute);
-  }
-
-  .privacy {
-    grid-column: 3 / -1;
-    padding: var(--pad);
-  }
-
-  .privacy ul {
-    display: grid;
-    gap: 0.75rem;
-    margin: 0.75rem 0 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .privacy li {
-    max-width: 44ch;
-    padding-left: 1.25rem;
-    font-size: var(--mc-copy-size);
-    line-height: 1.35;
-    background: linear-gradient(var(--teal), var(--teal)) 0 0.55em / 0.5rem
-      1.5px no-repeat;
-  }
-
-  .privacy strong {
-    font-weight: 800;
-  }
-
-  /* Links: whole cells, like the datasheet's. */
-  .links {
-    grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    border-top: var(--rule);
-  }
-
-  .link {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 0.75rem;
-    min-height: 5.5rem;
-    padding: var(--pad);
-    color: inherit;
-    text-decoration: none;
-    transition: background-color 0.15s;
-  }
-
-  .link + .link {
-    border-left: var(--rule);
-  }
-
-  .link:hover {
-    background: var(--hover);
-  }
-
-  .link:focus-visible {
-    outline-offset: -5px;
-  }
-
-  .link .name {
-    font-size: clamp(1.375rem, 2.8vw, 2.5rem);
-    font-weight: 800;
-    line-height: 1;
-    letter-spacing: -0.02em;
-  }
-
-  .link .name::after {
-    content: ' ↗' / '';
-    font-weight: 400;
-    color: var(--accent);
-  }
-
-  .fine {
-    max-width: var(--mc-width);
-    margin: 0.875rem auto 0;
-    font-size: 0.8125rem;
-    color: var(--mute);
-  }
-
-  /* Narrow: the specs and the privacy notes stack. */
-  @media (max-width: 48rem) {
-    .specs,
-    .privacy {
-      grid-column: 1 / -1;
-    }
-
-    .specs {
-      border-right: 0;
-      border-bottom: var(--rule);
-    }
-  }
-
-  /* Phones: no symbol, one column. */
+  /* Phones: no symbol. */
   @media (max-width: 34rem) {
-    .title {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
     .drawing {
       display: none;
     }
-
-    .more {
-      display: none;
-    }
-
-    /* Small phones: the sheet keeps to one screen, so the specs and
-       promises drop their second line. */
-    .title {
-      padding-block: 1.25rem;
-    }
-
-    .pitch {
-      max-width: none;
-      font-size: 1.1875rem;
-    }
-
-    .specs dd span,
-    .privacy .rest {
-      display: none;
-    }
-
-    .specs > div,
-    .privacy {
-      padding-block: 0.875rem;
-    }
-
-    .privacy ul {
-      gap: 0.4rem;
-      margin-top: 0.5rem;
-    }
-
-    .link {
-      min-height: 4.5rem;
-    }
   }
 
-  /* Short phones (393 × 659): less air above and below, so the notice
-     under the sheet still fits the screen. */
+  /* Short phones (393 × 659): the notice under the sheet still fits. */
   @media (max-width: 34rem) and (max-height: 44rem) {
-    .mc {
-      margin-top: 0;
-    }
-
-    .title {
-      padding-block: 1rem;
-    }
-
-    .fine {
-      margin-top: 0.5rem;
-      font-size: 0.75rem;
-      line-height: 1.35;
-    }
-
     :global(.mc-world .annex-page) {
       padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .link {
-      transition: none;
     }
   }
 </style>
