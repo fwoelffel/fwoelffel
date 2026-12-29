@@ -49,13 +49,9 @@ jobs:
           STRAVA_CLIENT_ID: ${{ secrets.STRAVA_CLIENT_ID }}
           STRAVA_CLIENT_SECRET: ${{ secrets.STRAVA_CLIENT_SECRET }}
           STRAVA_REFRESH_TOKEN: ${{ secrets.STRAVA_REFRESH_TOKEN }}
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-pages-artifact@v5
         with:
-          name: site
           path: site/dist/
-          # Keep .nojekyll: without it Pages runs Jekyll and drops _astro/.
-          include-hidden-files: true
-          retention-days: 3
 
   deploy:
     name: Deploy to GitHub Pages
@@ -63,23 +59,15 @@ jobs:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v7
-        with:
-          # The deploy action pushes with its own token (see its README).
-          persist-credentials: false
-      - uses: actions/download-artifact@v8
-        with:
-          name: site
-          path: dist/
-      # Pages serves the gh-pages branch (repository setting); dist/ carries the CNAME.
-      - uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445 # v4.9.0
-        with:
-          branch: gh-pages
-          folder: dist
-          single-commit: true
-          commit-message: "chore: deploy ${{ github.sha }}"
+      # Needs the Pages source set to "GitHub Actions" (repository setting).
+      - id: deployment
+        uses: actions/deploy-pages@v5
 
   automerge:
     name: Auto-merge Dependabot
