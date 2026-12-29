@@ -77,4 +77,4 @@ Then run `npm test`, look at `/appendices/mileage` with `npm run dev`, and push 
 
 ## Deploy
 
-Every push and PR touching `site/` (or the workflow) builds the site. Pushes to `main` publish `dist/` to the `gh-pages` branch, which GitHub Pages serves at <https://fwoelffel.me> (`public/CNAME`).
+Every push and PR touching `site/` (or the workflow) builds the site. Pushes to `main` publish `dist/` to GitHub Pages, served at <https://fwoelffel.me> (custom domain set in the repository's Pages settings).
