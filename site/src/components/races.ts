@@ -38,8 +38,8 @@ export const races: Race[] = [
 ];
 
 const day = 86_400_000;
-// The day `now` falls on in Strasbourg, as YYYY-MM-DD.
-const today = (now: Date) =>
+/** The day `now` falls on in Strasbourg, as YYYY-MM-DD. */
+export const today = (now: Date) =>
   new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(now);
 
 /**

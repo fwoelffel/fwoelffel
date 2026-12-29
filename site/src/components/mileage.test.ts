@@ -3,7 +3,16 @@
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { periods, results, total, weekCount, weekly } from './mileage.ts';
+import {
+  periods,
+  progress,
+  results,
+  roll,
+  snapshot,
+  total,
+  weekCount,
+  weekly,
+} from './mileage.ts';
 
 const now = new Date('2026-12-13T12:00:00Z');
 const activity = (start_date: string, sport_type = 'Run') => ({
@@ -115,4 +124,53 @@ test('results keeps the runs marked as a race, oldest first', () => {
       },
     ],
   );
+});
+
+test('progress counts what an earlier build had not seen', () => {
+  const old = activity('2026-12-01T07:00:00Z');
+  const base = snapshot([old], '2026-06-15', '2026-12-12T03:00:00Z');
+  const next = [
+    // Before the days counted: never progress.
+    activity('2026-06-01T07:00:00Z'),
+    { ...old, kudos_count: 5 },
+    // Uploaded late: started before the earlier build.
+    activity('2026-12-11T07:00:00Z'),
+    activity('2026-12-12T07:00:00Z', 'WeightTraining'),
+  ];
+  assert.deepEqual(progress(next, base, 70), {
+    since: '2026-12-12T03:00:00Z',
+    distance: 20_000,
+    elevation: 200,
+    time: 7_200,
+    calories: 945,
+    kudos: 8,
+  });
+});
+
+test('neither a new weight nor a deleted activity is progress', () => {
+  const run = activity('2026-12-01T07:00:00Z');
+  const base = snapshot([run], '2026-06-15', '2026-12-12T03:00:00Z');
+  const none = { distance: 0, elevation: 0, time: 0, calories: 0, kudos: 0 };
+  const since = base.updated;
+  assert.deepEqual(progress([run], base, 75), { since, ...none });
+  assert.deepEqual(progress([], base, 70), { since, ...none });
+  // Nor does the deletion hide a run done since.
+  const later = { ...activity('2026-12-12T07:00:00Z'), distance: 8_000 };
+  assert.equal(progress([later], base, 70).distance, 8_000);
+});
+
+test('snapshots keep the first build of the day and of the day before', () => {
+  const at = (updated: string) => snapshot([], '2026-06-15', updated);
+  const monday = at('2026-12-14T03:00:00Z');
+  // 00:20 on Tuesday in Strasbourg, still Monday in UTC.
+  const nightly = at('2026-12-14T23:20:00Z');
+  assert.deepEqual(roll([], monday), [monday]);
+  assert.deepEqual(roll([monday], at('2026-12-14T18:00:00Z')), [monday]);
+  assert.deepEqual(roll([monday], nightly), [nightly, monday]);
+  assert.deepEqual(roll([nightly, monday], at('2026-12-15T21:00:00Z')), [
+    nightly,
+    monday,
+  ]);
+  const wednesday = at('2026-12-16T03:00:00Z');
+  assert.deepEqual(roll([nightly, monday], wednesday), [wednesday, nightly]);
 });

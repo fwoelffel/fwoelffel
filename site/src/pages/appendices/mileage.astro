@@ -79,6 +79,17 @@ const measure = {
   },
   kudos: (n: number) => `${number(n)} kudos`,
 };
+// What each total gained since the day before, printed after its measure.
+const progress = data?.progress;
+const since = progress && day.format(new Date(progress.since));
+const gain = {
+  ...measure,
+  distance: (m: number) => (m < 1000 ? `${m} m` : measure.distance(m)),
+  elevation: (m: number) => `${number(m)} m`,
+  calories: (kcal: number) => `${number(kcal)} kcal`,
+  time: (s: number) =>
+    s < 3600 ? `${Math.max(1, Math.round(s / 60))} min` : measure.time(s),
+};
 ---
 
 <Base
@@ -149,6 +160,17 @@ const measure = {
                 {day.format(new Date(p.total!.from))} – {day.format(now)}
               </span>
             ))}
+          </p>
+        )}
+        {progress && (
+          <p class='since'>
+            {units.some((u) => progress[u.key] > 0) ? (
+              <>
+                <span class='gain'>+</span> added since {since}
+              </>
+            ) : (
+              `Nothing added since ${since}`
+            )}
           </p>
         )}
       </header>
@@ -225,6 +247,12 @@ const measure = {
                   {choices.map((p) => (
                     <span data-p={p.id}>{measure[u.key](p.total![u.key])}</span>
                   ))}
+                  {progress && progress[u.key] > 0 && (
+                    <span class='gain'>
+                      +{gain[u.key](progress[u.key])}
+                      <span class='sr-only'>, added since {since}</span>
+                    </span>
+                  )}
                 </p>
               )}
             </li>
@@ -545,6 +573,19 @@ const measure = {
     color: var(--mute);
   }
 
+  /* The key to the plus signs, the same for every period. */
+  .since {
+    margin: -0.25rem 0 0;
+    font: 400 0.8125rem/1.2 var(--mono);
+    color: var(--mute);
+  }
+
+  .gain {
+    color: var(--course);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
   /* One period shows at a time: the checked key's. */
   [data-p] {
     display: none;
@@ -586,6 +627,27 @@ const measure = {
     margin: 0.35rem 0 0;
     font: 400 0.9375rem/1.2 var(--mono);
     color: var(--mute);
+  }
+
+  /* A gain that does not fit drops whole under its measure. */
+  .controls .measure {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1.25ch;
+  }
+
+  /* The calories line is the longest: where its gain would only fit for some
+     periods, it always drops. On the smallest phones, every gain does. */
+  @media (width < 32rem) or (70rem <= width < 88rem) {
+    .controls li:nth-child(3) .gain {
+      flex-basis: 100%;
+    }
+  }
+
+  @media (width < 22.5rem) {
+    .controls .gain {
+      flex-basis: 100%;
+    }
   }
 
   .finish p {
@@ -1031,6 +1093,11 @@ const measure = {
       top: calc((var(--y) + 4.5) / 90 * 100%);
       /* A third of the map, inside its right edge. */
       width: calc(min(46, 156 - var(--x)) / 160 * 100%);
+    }
+
+    /* Short of the trace, which bends in by control 3. */
+    .controls .measure {
+      max-width: calc((154 - var(--x)) / 160 * 100cqi);
     }
 
     .count {

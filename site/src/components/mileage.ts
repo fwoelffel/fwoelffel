@@ -3,7 +3,8 @@
  * (runs, walks, weight training…) and the kudos they received,
  * fetched from the Strava API once per build and kept as weekly totals,
  * plus the races run (the activities Strava marks as a race): no route,
- * no start time, no other single activity.
+ * no start time, no other single activity (but a day's progress is often
+ * one activity's).
  *
  * Credentials come from the environment (`.env` locally, repository
  * secrets in CI): STRAVA_CLIENT_ID, STRAVA_CLIENT_SECRET and
@@ -11,7 +12,11 @@
  * profile:read_all scopes. Without them the build goes on with no data
  * and the page says so; with them, any API error fails the build, so a
  * broken token never deploys an empty page.
+ *
+ * What was added since the day before is measured against the totals the
+ * live site published then (`snapshots`, in /appendices/mileage.json).
  */
+import { today } from './races.ts';
 
 const day = 86_400_000;
 const week = 7 * day;
@@ -56,6 +61,26 @@ export interface Result {
   trail: boolean;
 }
 
+/** A build's running totals, published for later builds to compare with. */
+interface Snapshot {
+  /** When the build fetched its data, ISO 8601. */
+  updated: string;
+  /** First day counted (UTC), YYYY-MM-DD. */
+  from: string;
+  distance: number;
+  elevation: number;
+  time: number;
+  /** Kilocalories per kilogram: a new body weight is not progress. */
+  effort: number;
+  kudos: number;
+}
+
+/** What the activities gained since an earlier build, in `Week`'s measures. */
+interface Progress extends Omit<Week, 'start'> {
+  /** When that build fetched its data, ISO 8601. */
+  since: string;
+}
+
 interface RunData {
   /** When the data was fetched, ISO 8601: the weeks end there. */
   updated: string;
@@ -65,6 +90,10 @@ interface RunData {
   weeks: Week[];
   /** The races run in those weeks, oldest first. */
   results: Result[];
+  /** The first build of the day, then that of the last day with one before. */
+  snapshots: Snapshot[];
+  /** Gained since the older snapshot; null until there is one. */
+  progress: Progress | null;
 }
 
 /** The fields read from Strava's SummaryActivity. */
@@ -81,6 +110,12 @@ interface Activity {
   moving_time: number;
   kudos_count: number;
 }
+
+/** An activity's estimated kilocalories per kilogram of body weight. */
+const effort = (a: Activity) =>
+  runTypes.has(a.sport_type)
+    ? a.distance / 1000
+    : ((mets[a.sport_type] ?? otherMet) * a.moving_time) / 3600;
 
 /**
  * Totals of `activities` for each of the `weekCount` weeks that end at
@@ -111,9 +146,7 @@ export function weekly(
     weeks[i].distance += a.distance;
     weeks[i].elevation += a.total_elevation_gain;
     weeks[i].time += a.moving_time;
-    weeks[i].calories += runTypes.has(a.sport_type)
-      ? (weight * a.distance) / 1000
-      : ((mets[a.sport_type] ?? otherMet) * weight * a.moving_time) / 3600;
+    weeks[i].calories += weight * effort(a);
     weeks[i].kudos += a.kudos_count;
   }
   return weeks.map((w) => ({
@@ -137,6 +170,61 @@ export const results = (activities: Activity[]): Result[] =>
       trail: a.sport_type === 'TrailRun',
     }))
     .sort((a, b) => a.date.localeCompare(b.date));
+
+/** Totals of the activities started since `from`, as of `updated`. */
+export function snapshot(
+  activities: Activity[],
+  from: string,
+  updated: string,
+): Snapshot {
+  const counted = activities.filter((a) => a.start_date >= from);
+  const sum = (of: (a: Activity) => number) =>
+    counted.reduce((s, a) => s + of(a), 0);
+  return {
+    updated,
+    from,
+    distance: Math.round(sum((a) => a.distance)),
+    elevation: Math.round(sum((a) => a.total_elevation_gain)),
+    time: sum((a) => a.moving_time),
+    effort: +sum(effort).toFixed(2),
+    kudos: sum((a) => a.kudos_count),
+  };
+}
+
+/**
+ * The snapshots to publish: `now` opens a new day (Strasbourg's), a later
+ * build of the same day keeps the day's first. So a push does not wipe the
+ * progress the nightly build showed.
+ */
+export const roll = (published: Snapshot[], now: Snapshot): Snapshot[] =>
+  published[0] &&
+  today(new Date(published[0].updated)) === today(new Date(now.updated))
+    ? published
+    : [now, ...published].slice(0, 2);
+
+/**
+ * Gained since `base`: new activities, and whatever older ones received
+ * since (kudos, late uploads). At least the activities started after it: a
+ * deleted one or a kudos taken back never hides them.
+ */
+export function progress(
+  activities: Activity[],
+  base: Snapshot,
+  weight: number,
+): Progress {
+  const now = snapshot(activities, base.from, '');
+  const fresh = snapshot(activities, base.updated, '');
+  const gain = (key: 'distance' | 'elevation' | 'time' | 'effort' | 'kudos') =>
+    Math.max(fresh[key], now[key] - base[key]);
+  return {
+    since: base.updated,
+    distance: gain('distance'),
+    elevation: gain('elevation'),
+    time: gain('time'),
+    calories: Math.round(weight * gain('effort')),
+    kudos: gain('kudos'),
+  };
+}
 
 /** The periods the page offers, each a number of weeks back from `now`. */
 export function periods(now: Date) {
@@ -227,6 +315,26 @@ const get = async <T>(url: string, init?: RequestInit): Promise<T> => {
   return res.json() as Promise<T>;
 };
 
+/**
+ * The snapshots the live site carries. Out of reach is no reason to fail a
+ * build, though this one then replaces them: progress resumes the next day.
+ */
+async function published(): Promise<Snapshot[]> {
+  try {
+    const live = await fetch(
+      new URL('/appendices/mileage.json', import.meta.env.SITE),
+      { signal: AbortSignal.timeout(10_000) },
+    );
+    if (!live.ok) throw new Error(`HTTP ${live.status}`);
+    return ((await live.json()) as RunData | null)?.snapshots ?? [];
+  } catch (error) {
+    console.warn(
+      `[mileage] No progress until tomorrow, the live snapshots are out of reach: ${error}`,
+    );
+    return [];
+  }
+}
+
 async function fetchRuns(): Promise<RunData | null> {
   const env = import.meta.env;
   const id = env.STRAVA_CLIENT_ID;
@@ -281,11 +389,23 @@ async function fetchRuns(): Promise<RunData | null> {
     activities.push(...batch);
     if (batch.length < perPage) break;
   }
+  const updated = now.toISOString();
+  const weeks = weekly(activities, now, athlete.weight);
+  // Counted from the last 26 weeks, so that the 52 a later build fetches
+  // still hold every one of them.
+  const snapshots = roll(
+    await published(),
+    snapshot(activities, weeks.at(-26)!.start, updated),
+  );
   return {
-    updated: now.toISOString(),
+    updated,
     athlete: athlete.id,
-    weeks: weekly(activities, now, athlete.weight),
+    weeks,
     results: results(activities),
+    snapshots,
+    progress: snapshots[1]
+      ? progress(activities, snapshots[1], athlete.weight)
+      : null,
   };
 }
 
