@@ -59,7 +59,7 @@ Every appendix page, and their index, is a sheet laid over the datasheet. Sheets
 - Every preview uses the same layout, `tree` in `og.ts`: a small datasheet. Graph paper (40 px squares) on the ground colour, a sheet inset 40 px with a 2 px ink border; top left, the label in tracked capitals in the accent colour (“Datasheet”, “Appendix C”), the title in Bricolage Grotesque 800, the subtitle in 300 in the muted colour, a 2 px ink rule, then either spec rows (label/value, the home page) or one paragraph (an appendix's summary); at the bottom, the FW mark in the accent colour, the name, and the host on the right. Change the layout in `tree` only, so every preview follows.
 - Colours: a `Palette` (`ground`, `grid`, `sheet`, `ink`, `mute`, `accent`) per appendix in `worlds`, the light values of its world class (the cards and Constellation use their night sky: their preview is their dark look). Without one, it takes the datasheet's. The ink must stay readable on the sheet (WCAG AA).
 - Text comes from `src/config.ts` only (`identity`, `annexes`), never written for the preview. It must fit the frame: a title on one line (about 20 characters), the kind on one line, the summary in two lines (about 110 characters). A longer one overflows the sheet: shorten the copy in `annexes`, don't shrink the type.
-- Fonts: the `@fontsource` `.woff` files (satori reads no woff2), weights 300 and 800 only. No image file, no photo: the mark and the graph paper are inline SVG.
+- Fonts: the `@fontsource` `.woff2` files, weights 300 and 800 only. No image file, no photo: the mark and the graph paper are inline SVG.
 - `og.test.ts` checks which preview each path gets: add the new appendix's path to it.
 
 ## Clock rules
