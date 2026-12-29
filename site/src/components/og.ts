@@ -260,7 +260,7 @@ const tree = (preview: Preview) => {
 // is site/ for every build and dev run.
 const font = (weight: number) =>
   readFile(
-    `node_modules/@fontsource/bricolage-grotesque/files/bricolage-grotesque-latin-${weight}-normal.woff`,
+    `node_modules/@fontsource/bricolage-grotesque/files/bricolage-grotesque-latin-${weight}-normal.woff2`,
   ).then((data) => ({
     name: 'Bricolage Grotesque',
     data,
