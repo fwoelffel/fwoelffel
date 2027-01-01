@@ -90,7 +90,7 @@ Every appendix page, and their index, is a sheet laid over the datasheet. Sheets
 ## Git
 
 - Never push to `main`: a ruleset refuses it, for everyone. Every change goes through a pull request from a short branch named `<type>/<topic>` (`feat/races`), squashed into `main` once it is up to date and the `Build` check has passed.
-- The pull request's title and description become the commit on `main`: the title is a Conventional Commits subject, and the message is cut to a few lines when merging if the description is longer.
+- The pull request's title, a Conventional Commits subject, becomes the commit on `main`. Its description stays on GitHub: when the commit needs a body, write it when merging.
 - Commit messages follow Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`, `ci:`, `refactor:`…), with a short body: a few lines at most.
 - Author: `Frédéric Woelffel <hello@fwoelffel.me>` (set in the repository's git config). No `Co-Authored-By` or other AI attribution, in commits or pull request descriptions.
 
