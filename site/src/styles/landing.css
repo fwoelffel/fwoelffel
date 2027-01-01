@@ -60,20 +60,7 @@
   --datasheet-origin-y: 14;
   --datasheet-axis-dash: 14 3 2 3;
   /* The appendices' previews (the landing's cell, the index's plates), in
-     their own worlds' colours: the same in light and dark. */
-  --holo: linear-gradient(
-    135deg,
-    #1d2b64,
-    #5b3fd1 35%,
-    #26c6da 60%,
-    #f6d365 85%,
-    #fda085
-  );
-  --holo-foil: repeating-linear-gradient(
-    115deg,
-    transparent 0 0.6rem,
-    rgb(255 255 255 / 0.28) 0.6rem 0.8rem
-  );
+     their own worlds' colours. */
   --mc-tile: linear-gradient(#33365a, #15162b);
   --mc-crescent: #2a9f94;
   --mc-disc: #7c83f7;
@@ -81,9 +68,21 @@
   --run-open: #ffe28c;
   --run-contour: rgb(176 98 40 / 0.55);
   --run-course: #bd1a82;
-  --sky-night: linear-gradient(#04060f, #0b1231 55%, #222c5e);
-  --sky-todo: #9db0ea;
-  --sky-done: #fff3d6;
+  /* The two dioramas: a dusk and a night over the game's street, a day and a
+     night over Constellation's valley. */
+  --street: linear-gradient(
+    light-dark(#8d7ccb, #140d2e),
+    light-dark(#f0a3c0, #3d2468) 60%,
+    light-dark(#ffd9c0, #7a3f86)
+  );
+  --valley: linear-gradient(
+    light-dark(#8fc2da, #0d1924),
+    light-dark(#bbdbe1, #183844) 55%,
+    light-dark(#eae6d7, #3f6d6e)
+  );
+  --valley-hill: light-dark(#7fae4a, #1f5136);
+  --valley-todo: light-dark(#38564a, #c3d8ce);
+  --valley-done: light-dark(#a8500c, #fff2d4);
 }
 
 body {

@@ -10,19 +10,9 @@ import { annexes, identity } from '../../config';
 import { annexData } from '../../components/structured-data';
 import { sheetTheme } from '../../styles/theme-colors';
 import { mcCrescent, mcDisc } from '../../components/manyclaudes';
-import { clockMark } from '../../components/clock-mark';
 import { courseMark } from '../../components/course';
 import { constellationMark, sparkle } from '../../components/constellation';
 import { gameMark } from '../../components/game-mark';
-import { markBox, markPath } from '../../components/mark';
-
-const markViewBox = `${markBox.x - 40} ${markBox.y - 38} ${markBox.width + 80} ${markBox.height + 76}`;
-
-const cardCount = Object.keys(
-  import.meta.glob('../../variants/*/index.ts'),
-).length;
-const kind = (letter: string, text: string) =>
-  letter === 'A' ? `${text} · ${cardCount} styles` : text;
 ---
 
 <Base
@@ -42,17 +32,17 @@ const kind = (letter: string, text: string) =>
               <span class='letter'>{annex.letter}</span>{' '}
               <span class='text'>
                 <span class='title'>{annex.title}</span>{' '}
-                <span class='kind'>{kind(annex.letter, annex.kind)}</span>{' '}
+                <span class='kind'>{annex.kind}</span>{' '}
                 <span class='summary'>{annex.summary}</span>
               </span>
               <span class={`plate plate-${annex.letter}`} aria-hidden='true'>
-                {annex.letter === 'B' && (
+                {annex.letter === 'A' && (
                   <svg viewBox='0 0 256 256'>
                     <path class='crescent' d={mcCrescent} />
                     <path class='disc' d={mcDisc} fill-rule='evenodd' />
                   </svg>
                 )}
-                {annex.letter === 'D' && (
+                {annex.letter === 'B' && (
                   <svg viewBox={courseMark.viewBox}>
                     <path class='open' d={courseMark.open} />
                     {courseMark.contours.map((d) => (
@@ -63,16 +53,12 @@ const kind = (letter: string, text: string) =>
                     <circle class='course' {...courseMark.control} />
                   </svg>
                 )}
-                {annex.letter === 'E' && (
-                  <svg viewBox={markViewBox}>
-                    <path class='mark' d={markPath} />
-                  </svg>
-                )}
-                {annex.letter === 'F' && (
+                {annex.letter === 'C' && (
                   <svg viewBox={gameMark.viewBox} set:html={gameMark.body} />
                 )}
-                {annex.letter === 'G' && (
+                {annex.letter === 'D' && (
                   <svg viewBox={constellationMark.viewBox}>
+                    <path class='hill' d={constellationMark.hill} />
                     <path class='todo' d={constellationMark.todo} />
                     <path class='done' d={constellationMark.done} />
                     {constellationMark.rings.map((ring) => (
@@ -83,13 +69,6 @@ const kind = (letter: string, text: string) =>
                       d={sparkle}
                       transform={constellationMark.star}
                     />
-                  </svg>
-                )}
-                {annex.letter === 'C' && (
-                  <svg viewBox={clockMark.viewBox}>
-                    <path class='night' d={clockMark.night} />
-                    <path class='hand' d={clockMark.hand} />
-                    <circle class='sun' {...clockMark.sun} />
                   </svg>
                 )}
               </span>
@@ -219,14 +198,6 @@ const kind = (letter: string, text: string) =>
   }
 
   .plate-A {
-    width: calc(var(--size) * 5 / 7);
-    border-radius: 0.5rem;
-    background: var(--holo-foil), var(--holo);
-    box-shadow: var(--index-plate-shadow);
-    rotate: -6deg;
-  }
-
-  .plate-B {
     display: grid;
     place-items: center;
     width: var(--size);
@@ -238,57 +209,22 @@ const kind = (letter: string, text: string) =>
 
   /* The symbol's whole 256-unit grid across the tile, as in the app icon:
      the disc behind reaches the grid's top right corner. */
-  .plate-B svg {
+  .plate-A svg {
     display: block;
     width: 100%;
     height: 100%;
   }
 
-  .plate-B .crescent {
+  .plate-A .crescent {
     fill: var(--mc-crescent);
   }
 
-  .plate-B .disc {
+  .plate-A .disc {
     fill: var(--mc-disc);
   }
 
-  /* The clock's dial, in the datasheet's inks. */
-  .plate-C {
-    display: grid;
-    place-items: center;
-    width: var(--size);
-    border-radius: 50%;
-    background: var(--sheet);
-    box-shadow:
-      0 0 0 1.5px var(--ink),
-      var(--index-plate-shadow);
-    rotate: -5deg;
-  }
-
-  .plate-C svg {
-    display: block;
-    width: 100%;
-    height: 100%;
-    overflow: visible;
-  }
-
-  .plate-C .hand {
-    fill: none;
-    stroke: var(--ink);
-    stroke-width: 1.5;
-    stroke-linecap: round;
-  }
-
-  .plate-C .night {
-    fill: var(--grid);
-  }
-
-  .plate-C .sun {
-    fill: var(--accent);
-  }
-
   /* A leg of the mileage course, on its map. */
-  .plate-D {
+  .plate-B {
     overflow: hidden;
     width: var(--size);
     border-radius: 0.375rem;
@@ -299,24 +235,24 @@ const kind = (letter: string, text: string) =>
     rotate: 4deg;
   }
 
-  .plate-D svg {
+  .plate-B svg {
     display: block;
     width: 100%;
     height: 100%;
   }
 
-  .plate-D .open {
+  .plate-B .open {
     fill: var(--run-open);
   }
 
-  .plate-D .contour {
+  .plate-B .contour {
     fill: none;
     stroke: var(--run-contour);
     stroke-width: 1px;
     vector-effect: non-scaling-stroke;
   }
 
-  .plate-D .course {
+  .plate-B .course {
     fill: none;
     stroke: var(--run-course);
     stroke-width: 2.5px;
@@ -325,81 +261,63 @@ const kind = (letter: string, text: string) =>
     vector-effect: non-scaling-stroke;
   }
 
-  /* The FW mark on a square of the datasheet's paper. */
-  .plate-E {
+  /* The game's robot, under its dusk or its night. */
+  .plate-C {
     width: var(--size);
     border-radius: 0.375rem;
-    background: var(--sheet);
-    box-shadow:
-      0 0 0 1.5px var(--ink),
-      var(--index-plate-shadow);
-    rotate: -4deg;
-  }
-
-  .plate-E svg {
-    display: block;
-    width: 100%;
-    height: 100%;
-  }
-
-  .plate-E .mark {
-    fill: var(--accent);
-  }
-
-  /* The game's robot, on the datasheet's paper. */
-  .plate-F {
-    width: var(--size);
-    border-radius: 0.375rem;
-    background: var(--sheet);
-    box-shadow:
-      0 0 0 1.5px var(--ink),
-      var(--index-plate-shadow);
+    background: var(--street);
+    box-shadow: var(--index-plate-shadow);
     rotate: 5deg;
   }
 
-  .plate-F svg {
+  .plate-C svg {
     display: block;
     width: 100%;
     height: 100%;
   }
 
-  /* A goal and its two sub-goals, in the app's night sky. */
-  .plate-G {
+  /* A goal and its two sub-goals, over the app's valley. */
+  .plate-D {
+    overflow: hidden;
     width: var(--size);
     border-radius: 0.375rem;
-    background: var(--sky-night);
+    background: var(--valley);
     box-shadow: var(--index-plate-shadow);
     rotate: -5deg;
   }
 
-  .plate-G svg {
+  .plate-D svg {
     display: block;
     width: 100%;
     height: 100%;
   }
 
-  .plate-G .todo,
-  .plate-G .done {
+  .plate-D .hill {
+    fill: var(--valley-hill);
+  }
+
+  .plate-D .todo,
+  .plate-D .done {
     fill: none;
-    stroke: var(--sky-todo);
+    stroke: var(--valley-todo);
     stroke-width: 2.5;
     stroke-linecap: round;
     stroke-dasharray: 0 5.5;
   }
 
-  .plate-G .done {
-    stroke: var(--sky-done);
+  .plate-D .done {
+    stroke: var(--valley-done);
     stroke-dasharray: none;
   }
 
-  .plate-G .ring {
+  .plate-D .ring {
     fill: none;
-    stroke: var(--sky-todo);
+    stroke: var(--valley-todo);
     stroke-width: 2.5;
   }
 
-  .plate-G .star {
-    fill: var(--sky-done);
+  .plate-D .star {
+    fill: var(--valley-done);
   }
 
   .row:hover .plate {

@@ -11,9 +11,7 @@ interface Props {
   /** Browser UI colour, matching the page's background in each scheme. */
   themeColor: { light: string; dark: string };
   /** Font weights to preload: only those the first screen shows big. */
-  preload?: { body?: number[]; display?: number[] };
-  /** The page shows the live GitHub avatar: open its connection early. */
-  avatar?: boolean;
+  preload?: { body?: number[] };
   /** An appendix sheet: tells the page transition which way it goes. */
   sheet?: boolean;
   /** `profile` on the home page, a page about a person; `website` elsewhere. */
@@ -28,7 +26,6 @@ const {
   noindex = false,
   themeColor,
   preload = {},
-  avatar = false,
   sheet = false,
   ogType = 'website',
   jsonLd,
@@ -81,16 +78,12 @@ const previewImage = new URL(`/og/${preview.id}.png`, Astro.site).href;
     </script>
     <title>{title}</title>
     <Font cssVariable='--font-body' preload={weights(preload.body)} />
-    <Font cssVariable='--font-display' preload={weights(preload.display)} />
     <meta name='description' content={description} />
     <meta name='author' content={identity.fullName} />
     {noindex ? (
       <meta name='robots' content='noindex' />
     ) : (
       <link rel='canonical' href={canonical} />
-    )}
-    {avatar && (
-      <link rel='preconnect' href='https://avatars.githubusercontent.com' />
     )}
     <link rel='icon' href='/favicon.svg' type='image/svg+xml' />
 

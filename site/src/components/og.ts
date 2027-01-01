@@ -30,17 +30,8 @@ export const datasheet: Palette = {
   accent: '#1f7a5a',
 };
 
-/** Each appendix's world, light values (night skies in dark: the cards',
- * Constellation's). */
+/** Each appendix's world, light values. */
 const worlds: Record<string, Palette> = {
-  cards: {
-    ground: '#06070f',
-    grid: '#1b2150',
-    sheet: '#10143a',
-    ink: '#c9d0ff',
-    mute: '#8c93c8',
-    accent: '#ffb300',
-  },
   manyclaudes: {
     ground: '#e9ebfa',
     grid: '#d4d7f3',
@@ -49,16 +40,21 @@ const worlds: Record<string, Palette> = {
     mute: '#4d5180',
     accent: '#4a51c9',
   },
-  clock: datasheet,
-  assets: datasheet,
-  'human-in-the-loop': datasheet,
+  'human-in-the-loop': {
+    ground: '#f3c3d4',
+    grid: '#e8b0c8',
+    sheet: '#fff3f6',
+    ink: '#2b1b4d',
+    mute: '#67527f',
+    accent: '#1b6f50',
+  },
   constellation: {
-    ground: '#0b1231',
-    grid: '#1a2350',
-    sheet: '#0f1632',
-    ink: '#dfe5f7',
-    mute: '#a3afd2',
-    accent: '#a9c4ff',
+    ground: '#bbdbe1',
+    grid: '#a3ccdd',
+    sheet: '#e6efe0',
+    ink: '#17332d',
+    mute: '#3a574b',
+    accent: '#a8500c',
   },
   mileage: {
     ground: '#e6e9e0',

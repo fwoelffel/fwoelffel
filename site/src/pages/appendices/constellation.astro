@@ -1,24 +1,19 @@
 ---
 /**
- * Appendix G: Constellation, a side project, as a short fact sheet under the
- * app's own night sky (dark in both schemes, like the app), laid over the
- * datasheet. Facts come from the project's repository only.
+ * Appendix D: Constellation, a side project, as a short fact sheet laid over
+ * the datasheet. Its picture is the app itself in its diorama style, the name
+ * and pitch standing on the hill where the app puts its words: by day in the
+ * light scheme, by night in the dark one. Facts come from the project's
+ * repository only.
  */
 import Base from '../../layouts/Base.astro';
 import AnnexSheet from '../../components/AnnexSheet.astro';
+import Diorama from '../../components/Diorama.astro';
 import FactSheet from '../../components/FactSheet.astro';
 import { identity } from '../../config';
 import { constellationData } from '../../components/structured-data';
 import { sheetTheme } from '../../styles/theme-colors';
-import { constellation, sparkle, stars } from '../../components/constellation';
-
-const sky = Object.values(stars);
-const links = sky.flatMap((star) =>
-  star.serves.map((id) => ({
-    done: star.done,
-    d: `M${star.x} ${star.y}L${stars[id]!.x} ${stars[id]!.y}`,
-  })),
-);
+import { constellation } from '../../components/constellation';
 ---
 
 <Base
@@ -29,142 +24,96 @@ const links = sky.flatMap((star) =>
   jsonLd={constellationData}
   preload={{ body: [300, 800] }}>
   <AnnexSheet
-    label='Appendix G'
+    label='Appendix D'
     back={{ href: '/appendices', label: 'Back to the appendices' }}
-    world='sky-world'>
+    world='valley-world'>
     <FactSheet name='Constellation' facts={constellation}>
-      <svg
-        class='sky'
-        slot='drawing'
-        viewBox='0 0 360 296'
-        role='img'
-        aria-label='A sky of eight goals. Cooking at home serves two of them: running a marathon, and saving for a month in Japan. Two goals are done and shine.'>
-        {links.map(({ d, done }) => (
-          <path class:list={['link', { done }]} d={d} />
-        ))}
-        {sky.map((star) => (
-          <g class:list={{ main: !star.serves.length }}>
-            {star.done ? (
-              <>
-                <circle class='halo' cx={star.x} cy={star.y} r='22' />
-                <path
-                  class='spark'
-                  d={sparkle}
-                  transform={`translate(${star.x} ${star.y})`}
-                />
-              </>
-            ) : (
-              <circle
-                class='ring'
-                cx={star.x}
-                cy={star.y}
-                r={star.serves.length ? 5.5 : 8}
-              />
-            )}
-            <text y={star.label.y} text-anchor={star.label.anchor}>
-              {star.title.map((line, i) => (
-                <tspan x={star.label.x} dy={i && 15}>
-                  {line}
-                </tspan>
-              ))}
-            </text>
-          </g>
-        ))}
-        <defs>
-          <radialGradient id='halo'>
-            <stop offset='0' stop-color='#ffe9b8' stop-opacity='0.6'></stop>
-            <stop offset='1' stop-color='#ffd98a' stop-opacity='0'></stop>
-          </radialGradient>
-        </defs>
-      </svg>
+      <div class='picture' slot='drawing'>
+        <Diorama
+          name='constellation'
+          alt='Constellations over a small model valley. Goals that are done shine and are joined by solid lines, the others wait on dotted ones. Below, a lake, a windmill and wooden houses, and a telescope on a grassy hill.'
+          sizes='(max-width: 34rem) 130vw, (max-width: 72rem) 94vw, 68rem'
+        />
+      </div>
     </FactSheet>
   </AnnexSheet>
 </Base>
 
-<style>
-  /* The app's palette, always dark. Its rule: warm light says "done", cold
-     light says "possible". */
-  :global(.sky-world) {
-    color-scheme: dark;
-    --name-size: clamp(2.5rem, 7vw, 5.5rem);
-    --panel: #0f1632;
-    --ink: #dfe5f7;
-    --mute: #a3afd2;
-    --accent: #a9c4ff;
-    --point: #9db0ea;
-    --hover: #202b56;
-    --focus: #8fd0ff;
-    --warm: #fff3d6;
-    background: linear-gradient(#04060f, #0b1231 55%, #222c5e);
+<style is:global>
+  /* The colours of the app's diorama style, by day and by night. */
+  .valley-world {
+    --name-size: clamp(2.25rem, 4.5vw, 3.5rem);
+    --panel: light-dark(#e6efe0, #10292c);
+    --ink: light-dark(#17332d, #f6f1de);
+    --mute: light-dark(#3a574b, #a9bfb5);
+    --accent: light-dark(#a8500c, #fff2d4);
+    --point: var(--accent);
+    --hover: light-dark(#f6f9f0, #163a3b);
+    --focus: light-dark(#17332d, #fff2d4);
+    background: var(--valley);
   }
 
-  :global(.sky-world ::selection) {
-    background: var(--accent);
-    color: var(--panel);
+  .valley-world .facts .title {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding: 0;
   }
 
-  .sky {
-    display: block;
-    width: clamp(18rem, 30vw, 22rem);
-    overflow: visible;
+  .valley-world .facts .intro {
+    padding: 1.125rem var(--pad) 1.25rem;
   }
 
-  .link {
-    fill: none;
-    stroke: var(--point);
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-dasharray: 0 6;
+  .valley-world .facts .pitch {
+    max-width: none;
+    margin-top: 0.625rem;
+    font-size: clamp(1.125rem, 1.9vw, 1.5rem);
   }
 
-  .link.done {
-    stroke: var(--warm);
-    stroke-width: 1.75;
-    stroke-dasharray: none;
+  .valley-world .facts .more {
+    max-width: none;
+    margin-top: 0.375rem;
   }
 
-  .ring {
-    fill: var(--panel);
-    stroke: #8495c4;
-    stroke-width: 1.75;
+  .valley-world .picture {
+    order: -1;
+    overflow: hidden;
   }
 
-  .halo {
-    fill: url('#halo');
+  .valley-world .diorama {
+    width: 100%;
+    vertical-align: top;
   }
 
-  .spark {
-    fill: #fffaea;
-  }
+  /* Wide: the words stand on the hill, at the bottom left. */
+  @media (min-width: 72rem) {
+    .valley-world .picture,
+    .valley-world .facts .intro {
+      grid-area: 1 / 1;
+    }
 
-  /* An edge in the panel's colour keeps the titles clear of the links. */
-  .sky text {
-    font: 400 14px/1 var(--body);
-    fill: var(--ink);
-    stroke: var(--panel);
-    stroke-width: 5px;
-    stroke-linejoin: round;
-    paint-order: stroke;
-  }
+    .valley-world .facts .intro {
+      position: relative;
+      align-self: end;
+      width: 66%;
+      padding-block: 0 0.875rem;
+    }
 
-  .main text {
-    font-weight: 800;
-  }
+    .valley-world .facts .pitch {
+      font-size: 1.25rem;
+      text-wrap: wrap;
+    }
 
-  /* Too narrow for both side by side: the sky goes under the text. */
-  @media (max-width: 60rem) {
-    .sky {
-      grid-column: 1 / -1;
-      justify-self: center;
-      width: min(100%, 27rem);
+    .valley-world .facts .more {
+      color: var(--ink);
     }
   }
 
-  /* Phones: edge to edge, so its labels stay at 11 px on 320 px. */
+  /* Phones: closer, on the village and the stars above it. */
   @media (max-width: 34rem) {
-    .sky {
-      width: calc(100% + 2 * var(--pad));
-      margin-inline: calc(-1 * var(--pad));
+    .valley-world .diorama {
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      object-position: 100% 50%;
     }
   }
 </style>

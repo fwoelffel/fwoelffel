@@ -1,5 +1,5 @@
 /**
- * Appendix D's weekly totals and periods, run with `npm test` (node --test).
+ * Appendix B's weekly totals and periods, run with `npm test` (node --test).
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';

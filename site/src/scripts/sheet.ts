@@ -42,7 +42,7 @@ export function initSheet() {
     if (!e.repeat) goBack(up);
   });
 
-  // Drag to close, from the top band only (never from the card).
+  // Drag to close, from the top band only.
   const band = sheet.querySelector<HTMLElement>('[data-grab]');
   let id: number | null = null;
   let y0 = 0;

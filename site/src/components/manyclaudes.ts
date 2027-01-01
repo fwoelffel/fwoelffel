@@ -1,5 +1,5 @@
 /**
- * Appendix B's content: ManyClaudes, a side project. Every fact here comes
+ * Appendix A's content: ManyClaudes, a side project. Every fact here comes
  * from the project's README (https://github.com/fwoelffel/ManyClaudes);
  * never add one that isn't there.
  */

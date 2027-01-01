@@ -1,10 +1,8 @@
 /**
- * Shared personal data, read by every card variant and the page metadata.
- * Variant-specific content (stats, edition…) lives in `src/variants/<id>/`.
+ * Shared personal data, read by the pages and their metadata.
  *
- * To add a link (blog, Mastodon…), append an entry to `links`: every card,
- * its accessible labels and the structured data pick it up. The cards have
- * room for three links before they get crowded.
+ * To add a link (blog, Mastodon…), append an entry to `links`: the datasheet
+ * and the structured data pick it up.
  */
 
 const firstName = 'Frédéric';
@@ -31,16 +29,13 @@ export const identity = {
   stack,
   focus,
   domains,
-  /** One line of facts, printed on the back of every card. */
-  tagline: [...stack, city].join(' · '),
   description:
     'Frédéric Woelffel, senior software engineer, Strasbourg or remote: backend architecture and agentic tooling in TypeScript and Node.js for health, finance and industry.',
   url,
   host: new URL(url).host,
   /**
    * GitHub account id (not the username, so a rename doesn't break it).
-   * The card shows this account's live avatar: updating the GitHub avatar
-   * updates the site within minutes, no deploy needed.
+   * The structured data points to this account's live avatar.
    */
   githubId: 5467696,
 } as const;
@@ -52,14 +47,11 @@ export const previewImageSize = 460;
 export const githubAvatar = (size: number) =>
   `https://avatars.githubusercontent.com/u/${identity.githubId}?s=${size}`;
 
-export type IconName = 'github' | 'linkedin';
-
 interface Link {
   label: string;
   /** Short line under the label. */
   caption: string;
   href: string;
-  icon: IconName;
 }
 
 export const links: Link[] = [
@@ -67,13 +59,11 @@ export const links: Link[] = [
     label: 'LinkedIn',
     caption: 'My career',
     href: 'https://www.linkedin.com/in/fwoelffel/',
-    icon: 'linkedin',
   },
   {
     label: 'GitHub',
     caption: 'My code',
     href: 'https://github.com/fwoelffel',
-    icon: 'github',
   },
 ];
 
@@ -94,29 +84,13 @@ interface Annex {
 export const annexes: Annex[] = [
   {
     letter: 'A',
-    title: 'Holo cards',
-    kind: 'Interactive cards',
-    summary:
-      'My profile as a holographic trading card: tilt it, flip it, switch styles.',
-    href: '/appendices/cards',
-  },
-  {
-    letter: 'B',
     title: 'ManyClaudes',
     kind: 'macOS app · Swift · open source',
     summary: 'Run several Claude Desktop accounts side by side on your Mac.',
     href: '/appendices/manyclaudes',
   },
   {
-    letter: 'C',
-    title: 'Sky clock',
-    kind: 'Astronomical clock · Strasbourg',
-    summary:
-      'The Sun and the Moon over Strasbourg, and the cathedral’s lost green ray.',
-    href: '/appendices/clock',
-  },
-  {
-    letter: 'D',
+    letter: 'B',
     title: 'Mileage',
     kind: 'Training stats · Strava',
     summary:
@@ -124,14 +98,7 @@ export const annexes: Annex[] = [
     href: '/appendices/mileage',
   },
   {
-    letter: 'E',
-    title: 'Assets',
-    kind: 'Logo · link previews · SVG, PNG',
-    summary: 'The FW mark and the link previews, to view, download or link to.',
-    href: '/appendices/assets',
-  },
-  {
-    letter: 'F',
+    letter: 'C',
     title: 'Human in the loop',
     kind: 'Browser game · one button',
     summary:
@@ -139,7 +106,7 @@ export const annexes: Annex[] = [
     href: '/appendices/human-in-the-loop',
   },
   {
-    letter: 'G',
+    letter: 'D',
     title: 'Constellation',
     kind: 'Web app · TypeScript · open source',
     summary:
