@@ -16,7 +16,7 @@
     "@phosphor-icons/core": "2.1.1",
     "@resvg/resvg-js": "2.6.2",
     "astro": "7.5.4",
-    "satori": "0.67.1"
+    "satori": "0.67.2"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
