@@ -1,6 +1,6 @@
 /* Shared by every page. Fonts: declared in astro.config.mjs, loaded by
-   src/layouts/Base.astro. Page-specific looks live in deck.css (the cards) and
-   landing.css (the home page). */
+   src/layouts/Base.astro. The datasheet's look lives in
+   landing.css. */
 
 :root {
   --body: var(--font-body);

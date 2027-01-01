@@ -10,7 +10,7 @@ on:
   # Lets the auto-merge job redeploy main: merges made with GITHUB_TOKEN
   # don't trigger push workflows, but a dispatch does.
   workflow_dispatch:
-  # Refreshes appendix D every night, just after midnight in Strasbourg
+  # Refreshes appendix B every night, just after midnight in Strasbourg
   # (00:15 in winter, 01:15 in summer) and still the same day in UTC: the
   # race countdown then counts from the day visitors read it, and the Strava
   # weeks stay whole. Off the hour GitHub delays.
@@ -44,7 +44,7 @@ jobs:
       - run: npx prettier --check .
       - run: npm run check
       - run: npm test
-      # Appendix D's Strava data, fetched at build time. Without the secrets
+      # Appendix B's Strava data, fetched at build time. Without the secrets
       # (Dependabot and fork PRs) the page builds with its empty state.
       - run: npm run build
         env:

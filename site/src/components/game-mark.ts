@@ -1,5 +1,5 @@
 /**
- * Appendix F's mark, for its previews (the landing's appendices cell and the
+ * Appendix D's mark, for its previews (the landing's appendices cell and the
  * appendices' index): the game's robot, about to swallow a token. The same
  * colours in light and dark, as inline SVG markup.
  */

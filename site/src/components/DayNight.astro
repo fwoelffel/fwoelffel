@@ -1,0 +1,65 @@
+---
+/**
+ * A picture of a side project, by day in the light scheme and by night in the
+ * dark one. Only the shown one is downloaded: both load lazily, and the other
+ * is not displayed.
+ */
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+
+interface Props {
+  name: 'game' | 'constellation';
+  alt: string;
+  /** How wide it shows, for the browser to pick a file. */
+  sizes: string;
+}
+
+const { name, alt, sizes } = Astro.props;
+const files = import.meta.glob<ImageMetadata>('../assets/pictures/*.webp', {
+  eager: true,
+  import: 'default',
+});
+---
+
+{(['day', 'night'] as const).map((light) => {
+  const src = files[`../assets/pictures/${name}-${light}.webp`]!;
+  return (
+    <Image
+      class={`day-night ${light}`}
+      src={src}
+      alt={alt}
+      widths={[720, 1200, src.width]}
+      sizes={sizes}
+      quality={82}
+      loading='lazy'
+    />
+  );
+})}
+
+<style>
+  .day-night {
+    width: 100%;
+    height: auto;
+  }
+
+  /* light-dark() only takes colours: a picture needs the scheme spelled out,
+     the system's unless the visitor picked one. */
+  .night,
+  :global(:root[data-theme='dark']) .day {
+    display: none;
+  }
+
+  :global(:root[data-theme='dark']) .night {
+    display: block;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .day {
+      display: none;
+    }
+
+    :global(:root:not([data-theme='light'])) .night {
+      display: block;
+    }
+  }
+</style>

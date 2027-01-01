@@ -1,5 +1,5 @@
 /**
- * Appendix D's next races, kept by hand: Garmin Connect has no API that
+ * Appendix B's next races, kept by hand: Garmin Connect has no API that
  * serves the race calendar (the Personal API answers 404 on it), so this
  * list mirrors its race page. Add a race here when you enter one; past
  * races drop out on their own at the next build. Steps and the meaning of
