@@ -1,5 +1,5 @@
 /**
- * Appendix D's data: the last twelve months of every Strava activity
+ * Appendix B's data: the last twelve months of every Strava activity
  * (runs, walks, weight training…) and the kudos they received,
  * fetched from the Strava API once per build and kept as weekly totals,
  * plus the races run (the activities Strava marks as a race): no route,
@@ -341,7 +341,7 @@ async function fetchRuns(): Promise<RunData | null> {
   const secret = env.STRAVA_CLIENT_SECRET;
   const refresh = env.STRAVA_REFRESH_TOKEN;
   if (!id || !secret || !refresh) {
-    console.warn('[mileage] No Strava credentials: appendix D has no data.');
+    console.warn('[mileage] No Strava credentials: appendix B has no data.');
     return null;
   }
   const token = await get<{ access_token: string; refresh_token: string }>(

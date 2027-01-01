@@ -10,7 +10,7 @@ export const markPath =
 /** Ink extent of the mark on its grid: x, y, width, height. */
 export const markBox = { x: 46, y: 44, width: 164, height: 168 } as const;
 /** The mark alone as a standalone SVG file, in one colour, on a square
- * canvas (served at /mark.svg, drawn in the link previews). */
+ * canvas (drawn in the link previews, served at /mark.svg). */
 export const markSvg = (color: string) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${markBox.x - (markBox.height - markBox.width) / 2} ${markBox.y} ${markBox.height} ${markBox.height}"><path fill="${color}" d="${markPath}"/></svg>`;
 /** Side of the square profile picture, /mark.png, in pixels. */

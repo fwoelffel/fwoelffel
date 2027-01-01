@@ -2,7 +2,7 @@
 
 > The repository root is my GitHub profile: its `README.md` shows on <https://github.com/fwoelffel>. The website lives here, in `site/`.
 
-My corner of the web: a one-screen datasheet that points to my GitHub and LinkedIn (`/`), and its appendices, which open in sheets over it (`/appendices`): a holographic trading card in several styles (`/appendices/cards`: swipe on a phone, or use the selector under the card), ManyClaudes, a side project (`/appendices/manyclaudes`), an astronomical clock of Strasbourg with the cathedral's green ray (`/appendices/clock`), my training over the last twelve months from Strava, in bananas and pints of Météor Pils (`/appendices/mileage`), Human in the loop, a side project, a one-button browser game (`/appendices/human-in-the-loop`), and Constellation, a side project that draws goals as a night sky (`/appendices/constellation`).
+My corner of the web: a one-screen datasheet that points to my GitHub and LinkedIn (`/`), and its appendices, which open in sheets over it (`/appendices`): ManyClaudes, a side project (`/appendices/manyclaudes`), my training over the last twelve months from Strava, in bananas and pints of Météor Pils (`/appendices/mileage`), the site's logo and link previews to download or link to (`/appendices/assets`), Human in the loop, a side project, a one-button browser game (`/appendices/human-in-the-loop`), and Constellation, a side project that draws goals as a night sky (`/appendices/constellation`).
 
 Built with [Astro](https://astro.build) as a fully static page: inlined CSS, a few kB of JavaScript, self-hosted fonts.
 
@@ -13,7 +13,7 @@ cd site
 npm install
 npm run dev       # http://localhost:4321
 npm run check     # type-check
-npm test          # clock math, mileage totals, race countdown (node --test)
+npm test          # mileage totals, race countdown (node --test)
 npm run build     # static site in dist/
 npm run preview   # serve dist/
 ```
@@ -22,13 +22,22 @@ Node version: see [`.nvmrc`](.nvmrc).
 
 ## Edit the content
 
-Shared personal data lives in [`src/config.ts`](src/config.ts): name, role, focus, stack, domains, city and links. Adding a link there adds it to the home page and every card. Its `annexes` list the appendices (see the repository's `CLAUDE.md` to add one). The photo is the live GitHub avatar.
+Shared personal data lives in [`src/config.ts`](src/config.ts): name, role, focus, stack, domains, city and links. Adding a link there adds it to the home page. Its `annexes` list the appendices (see the repository's `CLAUDE.md` to add one).
 
-Each card style is a folder in [`src/variants/`](src/variants/) (`index.ts` with its label, order and own content such as made-up stats, plus `Front.astro` and `Back.astro`). Adding a folder adds a style; the shared building blocks are in [`src/components/card/`](src/components/card/). See the repository's `CLAUDE.md` for the full contract.
+The favicon is `public/favicon.svg`. Link previews (Open Graph) are drawn at build time (`src/components/og.ts`).
 
-The favicon is `public/favicon.svg`. Link previews (Open Graph) use the GitHub avatar too.
+## Pictures (appendices D and E)
 
-## Strava data (appendix D)
+The pictures in `src/assets/pictures/` are screenshots taken by hand and kept in the repository, each in the light and in the dark scheme.
+
+- Human in the loop: the game's canvas, in a 1000 × 800 window at double density, at the same moment of the same run in both schemes (seed 20270607, near the end of sprint 2). Encoded with `cwebp -lossless`, which suits pixel art.
+- Constellation: with `cwebp` installed, run `npm install` in a checkout of [Constellation](https://github.com/fwoelffel/constellation), then:
+
+```bash
+node tools/constellation.mjs ../../constellation
+```
+
+## Strava data (appendix B)
 
 The mileage appendix reads Strava at build time. Without credentials the build still works and the page shows its empty state. To fill it:
 
@@ -53,7 +62,7 @@ Do it when a build says `Strava issued a new refresh token`, or fails on `Strava
 
 The live site keeps its last deployed version in the meantime.
 
-## Updating the races (appendix D)
+## Updating the races (appendix B)
 
 The next races under the map are kept by hand in [`src/components/races.ts`](src/components/races.ts): Garmin Connect has no API that serves its race calendar (its sign-in blocks scripts, and the Personal API answers 404 on it). Copy them from Garmin's race page, <https://connect.garmin.com/app/event-dashboard>.
 

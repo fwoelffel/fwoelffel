@@ -30,7 +30,7 @@ const revision = (process.env.GITHUB_SHA ?? head()).slice(0, 7);
 export default defineConfig({
   site: identity.url,
   scopedStyleStrategy: 'class',
-  // appendices/cards.html, which GitHub Pages serves at /appendices/cards
+  // appendices/mileage.html, which GitHub Pages serves at /appendices/mileage
   // without a redirect.
   build: { inlineStylesheets: 'always', format: 'file' },
   trailingSlash: 'never',
@@ -47,18 +47,6 @@ export default defineConfig({
           face('bricolage-grotesque', 300),
           face('bricolage-grotesque', 400),
           face('bricolage-grotesque', 800),
-        ],
-      },
-    },
-    {
-      provider: fontProviders.local(),
-      name: 'Barlow Condensed',
-      cssVariable: '--font-display',
-      fallbacks: ['sans-serif'],
-      options: {
-        variants: [
-          face('barlow-condensed', 600),
-          face('barlow-condensed', 700),
         ],
       },
     },

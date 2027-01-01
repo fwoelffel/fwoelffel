@@ -1,5 +1,5 @@
 /**
- * Appendix D's race countdown, run with `npm test` (node --test).
+ * Appendix B's race countdown, run with `npm test` (node --test).
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';

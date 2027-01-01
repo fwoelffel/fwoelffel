@@ -1,5 +1,5 @@
 /**
- * Appendix D's map, drawn at build time: a hand-made course (no GPS data)
+ * Appendix B's map, drawn at build time: a hand-made course (no GPS data)
  * on the 160 × 90 grid of the wide layout, and the terrain under it, a few
  * hills of contour lines and patches of open land on a 100-unit square.
  */

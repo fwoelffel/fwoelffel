@@ -107,7 +107,7 @@ export const annexData = (href?: string) => ({
 /** ManyClaudes' platform, as its fact sheet gives it (from the README). */
 const platform = manyclaudes.specs.find(([key]) => key === 'Platform')?.[1];
 
-/** Appendix B: its breadcrumbs and the app itself. */
+/** Appendix A: its breadcrumbs and the app itself. */
 export const manyclaudesData = {
   '@context': 'https://schema.org',
   '@graph': [
@@ -128,7 +128,7 @@ export const manyclaudesData = {
   ],
 };
 
-/** Appendix G: its breadcrumbs and the app itself. */
+/** Appendix E: its breadcrumbs and the app itself. */
 export const constellationData = {
   '@context': 'https://schema.org',
   '@graph': [

@@ -1,7 +1,7 @@
 ---
 /**
  * The home page's datasheet: name, role, focus, domains, city and profile
- * links on one screen, with the appendices (holo cards, side projects) one
+ * links on one screen, with the appendices (side projects, training) one
  * click away.
  * Rendered by `/` and, inert behind them, by the appendix sheets.
  */
@@ -9,18 +9,16 @@ import Sheet from './Sheet.astro';
 import { annexes, identity, links } from '../config';
 import { drawingVars, drawingViewBox, markBox, markPath } from './mark';
 import { mcCrescent, mcDisc } from './manyclaudes';
-import { clockMark } from './clock-mark';
 import { courseMark } from './course';
 import { constellationMark, sparkle } from './constellation';
 import { gameMark } from './game-mark';
 import config from '../config.ts?raw';
-import sky from '../scripts/sky.ts?raw';
-import dial from '../scripts/dial.ts?raw';
+import mileage from './mileage.ts?raw';
 import pauseIcon from '@phosphor-icons/core/assets/bold/pause-bold.svg?raw';
 import playIcon from '@phosphor-icons/core/assets/bold/play-bold.svg?raw';
 
 interface Props {
-  /** `main` on the home page; a plain `div` behind the cards' sheet. */
+  /** `main` on the home page; a plain `div` behind a sheet. */
   as?: 'main' | 'div';
 }
 
@@ -88,7 +86,7 @@ const sourceRules = [...new Set(sources.values())]
 const keywords =
   /\b(as|const|else|export|for|function|if|import|interface|let|new|of|return|type)\b/;
 const flat = (text: string) => text.replace(/\s+/g, ' ');
-const listing: Part[] = [config, sky, dial]
+const listing: Part[] = [config, mileage]
   .join('\n')
   .split(/(\/\*[\s\S]*?\*\/|\/\/[^\n]*|'[^'\n]*'|`[^`\n]*`)/)
   .flatMap((part, i): Part[] => {
@@ -360,26 +358,13 @@ const arc = (r: number) =>
     ))}
     <a class='cell annex' href='/appendices'>
       <span class='minis' aria-hidden='true'>
-        <span class='mini-g'>
-          <svg viewBox={constellationMark.viewBox}>
-            <path class='todo' d={constellationMark.todo} />
-            <path class='done' d={constellationMark.done} />
-            {constellationMark.rings.map((ring) => (
-              <circle class='ring' {...ring} />
-            ))}
-            <path class='star' d={sparkle} transform={constellationMark.star} />
+        <span class='mini-a'>
+          <svg viewBox='0 0 256 256'>
+            <path class='crescent' d={mcCrescent}></path>
+            <path class='disc' d={mcDisc} fill-rule='evenodd'></path>
           </svg>
         </span>
-        <span class='mini-f'>
-          <svg viewBox={gameMark.viewBox} set:html={gameMark.body} />
-        </span>
-        <span class='mini-e'>
-          <svg
-            viewBox={`${markBox.x - 40} ${markBox.y - 38} ${markBox.width + 80} ${markBox.height + 76}`}>
-            <path d={markPath}></path>
-          </svg>
-        </span>
-        <span class='mini-d'>
+        <span class='mini-b'>
           <svg viewBox={courseMark.viewBox}>
             <path class='open' d={courseMark.open}></path>
             {courseMark.contours.map((d) => (
@@ -391,19 +376,25 @@ const arc = (r: number) =>
           </svg>
         </span>
         <span class='mini-c'>
-          <svg viewBox={clockMark.viewBox}>
-            <path class='night' d={clockMark.night}></path>
-            <path class='hand' d={clockMark.hand}></path>
-            <circle class='sun' {...clockMark.sun}></circle>
+          <svg
+            viewBox={`${markBox.x - 40} ${markBox.y - 38} ${markBox.width + 80} ${markBox.height + 76}`}>
+            <path d={markPath}></path>
           </svg>
         </span>
-        <span class='mini-b'>
-          <svg viewBox='0 0 256 256'>
-            <path class='crescent' d={mcCrescent}></path>
-            <path class='disc' d={mcDisc} fill-rule='evenodd'></path>
+        <span class='mini-d'>
+          <svg viewBox={gameMark.viewBox} set:html={gameMark.body} />
+        </span>
+        <span class='mini-e'>
+          <svg viewBox={constellationMark.viewBox}>
+            <path class='hill' d={constellationMark.hill} />
+            <path class='todo' d={constellationMark.todo} />
+            <path class='done' d={constellationMark.done} />
+            {constellationMark.rings.map((ring) => (
+              <circle class='ring' {...ring} />
+            ))}
+            <path class='star' d={sparkle} transform={constellationMark.star} />
           </svg>
         </span>
-        <span class='mini'></span>
       </span>
       <span class='index'>
         <span class='k'>Appendices</span>{' '}
@@ -1067,7 +1058,7 @@ const arc = (r: number) =>
     outline-offset: var(--datasheet-focus-inset);
   }
 
-  /* Appendix A: the way to the cards. */
+  /* The way to the appendices. */
   .annex {
     /* Its hover: how long the previews and the arrow take to move, and
        how far. */
@@ -1127,141 +1118,73 @@ const arc = (r: number) =>
     translate: var(--annex-cell-nudge) 0;
   }
 
-  /* The appendices' previews, stacked: the card in front, the app and the
-     clock behind it. */
+  /* The appendices' previews, laid out like the five of a die. */
   .minis {
-    /* The stack's largest height. */
+    /* The pile's largest height. */
     --minis-max-h: 8.75rem;
-    /* The previews' shadow colour, and their drop shadow. */
-    --minis-shade: rgb(0 0 0 / 0.5);
-    --minis-shadow: 0 0.75rem 1.5rem -0.75rem var(--minis-shade);
     flex: none;
-    position: relative;
     display: grid;
+    grid-template: repeat(6, 1fr) / repeat(6, 1fr);
     height: clamp(4.5rem, min(15dvh, 8vw), var(--minis-max-h));
-    aspect-ratio: 0.86;
+    aspect-ratio: 1;
   }
 
   .minis > span {
-    grid-area: 1 / 1;
-  }
-
-  .mini-b {
     display: grid;
-    place-items: center;
-    align-self: start;
-    justify-self: end;
-    width: 70%;
+    overflow: hidden;
     aspect-ratio: 1;
-    border-radius: 22%;
-    background: var(--mc-tile);
+    border-radius: 0.25rem;
     box-shadow:
       0 0 0 1.5px var(--inv),
-      var(--minis-shadow);
-    rotate: 8deg;
-    transition:
-      rotate var(--annex-cell-hover-time),
-      translate var(--annex-cell-hover-time);
+      0 0.75rem 1.5rem -0.75rem rgb(0 0 0 / 0.5);
+    rotate: var(--lean);
+    transition: rotate var(--annex-cell-hover-time);
   }
 
-  /* The symbol's whole 256-unit grid across the tile, as in the app icon:
-     the disc behind reaches the grid's top right corner. */
-  .mini-b svg {
+  .annex:hover .minis > span {
+    rotate: calc(-1 * var(--lean));
+  }
+
+  .minis svg {
     width: 100%;
   }
 
-  .mini-b .crescent {
+  /* ManyClaudes: the app's icon, the symbol's whole 256-unit grid across
+     the tile (the disc behind reaches its top right corner). */
+  .minis > .mini-a {
+    --lean: -6deg;
+    grid-area: 1 / 1 / span 3 / span 3;
+    border-radius: 22%;
+    background: var(--mc-tile);
+  }
+
+  .mini-a .crescent {
     fill: var(--mc-crescent);
   }
 
-  .mini-b .disc {
+  .mini-a .disc {
     fill: var(--mc-disc);
   }
 
-  .annex:hover .mini-b {
-    rotate: 14deg;
-    translate: var(--annex-cell-nudge) calc(-1 * var(--annex-cell-nudge));
-  }
-
-  /* The clock's dial, behind the card at the bottom right. */
-  .mini-c {
-    display: grid;
-    align-self: end;
-    justify-self: end;
-    width: 50%;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background: var(--sheet);
-    box-shadow:
-      0 0 0 1.5px var(--inv),
-      var(--minis-shadow);
-    translate: 14% 6%;
-    rotate: -10deg;
-    transition:
-      rotate var(--annex-cell-hover-time),
-      translate var(--annex-cell-hover-time);
-  }
-
-  .mini-c svg {
-    width: 100%;
-    overflow: visible;
-  }
-
-  .mini-c .night {
-    fill: var(--grid);
-  }
-
-  .mini-c .hand {
-    stroke: var(--ink);
-    stroke-width: 2;
-    stroke-linecap: round;
-  }
-
-  .mini-c .sun {
-    fill: var(--accent);
-  }
-
-  .annex:hover .mini-c {
-    rotate: -30deg;
-    translate: 20% 6%;
-  }
-
-  /* The mileage map, behind the others at the top left. */
-  .mini-d {
-    display: grid;
-    overflow: hidden;
-    align-self: start;
-    justify-self: start;
-    width: 52%;
-    aspect-ratio: 1;
-    border-radius: 0.25rem;
+  /* The mileage map. */
+  .mini-b {
+    --lean: 5deg;
+    grid-area: 1 / 4 / span 3 / span 3;
     background: var(--run-map);
-    box-shadow:
-      0 0 0 1.5px var(--inv),
-      var(--minis-shadow);
-    translate: -34% -16%;
-    rotate: -14deg;
-    transition:
-      rotate var(--annex-cell-hover-time),
-      translate var(--annex-cell-hover-time);
   }
 
-  .mini-d svg {
-    width: 100%;
-  }
-
-  .mini-d .open {
+  .mini-b .open {
     fill: var(--run-open);
   }
 
-  .mini-d .contour {
+  .mini-b .contour {
     fill: none;
     stroke: var(--run-contour);
     stroke-width: 1px;
     vector-effect: non-scaling-stroke;
   }
 
-  .mini-d .course {
+  .mini-b .course {
     fill: none;
     stroke: var(--run-course);
     stroke-width: 2px;
@@ -1270,160 +1193,60 @@ const arc = (r: number) =>
     vector-effect: non-scaling-stroke;
   }
 
-  .annex:hover .mini-d {
-    rotate: -24deg;
-    translate: -42% -20%;
-  }
-
-  /* The assets' mark, behind the others at the bottom left. */
-  .mini-e {
-    display: grid;
-    align-self: end;
-    justify-self: start;
-    width: 46%;
-    aspect-ratio: 1;
-    border-radius: 0.25rem;
+  /* The assets' mark, on the datasheet's paper. */
+  .mini-c {
+    --lean: -8deg;
+    z-index: 1;
+    grid-area: 2 / 2 / span 4 / span 4;
+    place-self: center;
+    width: 62%;
     background: var(--sheet);
-    box-shadow:
-      0 0 0 1.5px var(--inv),
-      var(--minis-shadow);
-    translate: -40% 8%;
-    rotate: 10deg;
-    transition:
-      rotate var(--annex-cell-hover-time),
-      translate var(--annex-cell-hover-time);
   }
 
-  .mini-e svg {
-    width: 100%;
-  }
-
-  .mini-e path {
+  .mini-c path {
     fill: var(--accent);
   }
 
-  .annex:hover .mini-e {
-    rotate: 20deg;
-    translate: -48% 10%;
+  /* The game's robot, in its street's light. */
+  .mini-d {
+    --lean: 4deg;
+    grid-area: 4 / 1 / span 3 / span 3;
+    background: var(--street);
   }
 
-  /* The game's robot, peeping out from behind the card at the top. */
-  .mini-f {
-    display: grid;
-    align-self: start;
-    justify-self: center;
-    width: 46%;
-    aspect-ratio: 1;
-    border-radius: 0.25rem;
-    background: #f6f7f4;
-    box-shadow:
-      0 0 0 1.5px var(--inv),
-      var(--minis-shadow);
-    translate: 4% -38%;
-    rotate: 4deg;
-    transition:
-      rotate var(--annex-cell-hover-time),
-      translate var(--annex-cell-hover-time);
+  /* A goal and its two sub-goals, over Constellation's valley. */
+  .mini-e {
+    --lean: -5deg;
+    grid-area: 4 / 4 / span 3 / span 3;
+    background: var(--valley);
   }
 
-  .mini-f svg {
-    width: 100%;
+  .mini-e .hill {
+    fill: var(--valley-hill);
   }
 
-  .annex:hover .mini-f {
-    rotate: -4deg;
-    translate: 4% -52%;
-  }
-
-  /* Constellation's sky, behind the others at the left. */
-  .mini-g {
-    display: grid;
-    align-self: center;
-    justify-self: start;
-    width: 46%;
-    aspect-ratio: 1;
-    border-radius: 0.25rem;
-    background: var(--sky-night);
-    box-shadow:
-      0 0 0 1.5px var(--inv),
-      var(--minis-shadow);
-    translate: -40% -4%;
-    rotate: -4deg;
-    transition:
-      rotate var(--annex-cell-hover-time),
-      translate var(--annex-cell-hover-time);
-  }
-
-  .mini-g svg {
-    width: 100%;
-  }
-
-  .mini-g .todo,
-  .mini-g .done {
+  .mini-e .todo,
+  .mini-e .done {
     fill: none;
-    stroke: var(--sky-todo);
+    stroke: var(--valley-todo);
     stroke-width: 2.5;
     stroke-linecap: round;
     stroke-dasharray: 0 5.5;
   }
 
-  .mini-g .done {
-    stroke: var(--sky-done);
+  .mini-e .done {
+    stroke: var(--valley-done);
     stroke-dasharray: none;
   }
 
-  .mini-g .ring {
+  .mini-e .ring {
     fill: none;
-    stroke: var(--sky-todo);
+    stroke: var(--valley-todo);
     stroke-width: 2.5;
   }
 
-  .mini-g .star {
-    fill: var(--sky-done);
-  }
-
-  .annex:hover .mini-g {
-    rotate: -10deg;
-    translate: -50% -4%;
-  }
-
-  .mini {
-    position: relative;
-    overflow: hidden;
-    align-self: end;
-    height: 92%;
-    aspect-ratio: 5 / 7;
-    border-radius: 0.5rem;
-    background: var(--holo);
-    box-shadow: 0 1rem 1.75rem -0.75rem var(--minis-shade);
-    rotate: -6deg;
-    transition:
-      rotate var(--annex-cell-hover-time),
-      translate var(--annex-cell-hover-time);
-  }
-
-  .mini::after {
-    content: '';
-    position: absolute;
-    inset: -50%;
-    background: var(--holo-foil);
-    transition: translate 0.6s;
-  }
-
-  .annex:hover .mini {
-    rotate: 0deg;
-    translate: 0 calc(-1 * var(--annex-cell-nudge));
-  }
-
-  .annex:hover .mini::after {
-    translate: 1.5rem 0;
-  }
-
-  /* Phones: the appendices' lines closer, so seven of them fit. */
-  @media (max-width: 34rem) {
-    .index {
-      gap: 0.15rem;
-    }
+  .mini-e .star {
+    fill: var(--valley-done);
   }
 
   /* Short screens (small phones, landscape): tighter rhythm so the whole
@@ -1604,15 +1427,8 @@ const arc = (r: number) =>
   @media (prefers-reduced-motion: reduce) {
     .listing span[data-source],
     .link,
-    .mini,
-    .mini-b,
-    .mini-c,
-    .mini-d,
-    .mini-e,
-    .mini-f,
-    .mini-g,
-    .go,
-    .mini::after {
+    .minis > span,
+    .go {
       transition: none;
     }
 
