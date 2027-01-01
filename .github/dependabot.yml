@@ -1,7 +1,7 @@
 version: 2
 updates:
   - package-ecosystem: 'npm'
-    directory: '/site'
+    directory: '/'
     schedule:
       interval: 'daily'
     # Wait a few days after a release: a hijacked package would otherwise

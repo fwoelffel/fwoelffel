@@ -1,6 +1,6 @@
 # fwoelffel.me
 
-> The repository root is my GitHub profile: its `README.md` shows on <https://github.com/fwoelffel>. The website lives here, in `site/`.
+> This repository is also my GitHub profile: its `README.md` shows on <https://github.com/fwoelffel>, so the development docs live here.
 
 My corner of the web: a one-screen datasheet that points to my GitHub and LinkedIn (`/`), and its appendices, which open in sheets over it (`/appendices`): ManyClaudes, a side project (`/appendices/manyclaudes`), my training over the last twelve months from Strava, in bananas and pints of Météor Pils (`/appendices/mileage`), the site's logo and link previews to download or link to (`/appendices/assets`), Human in the loop, a side project, a one-button browser game (`/appendices/human-in-the-loop`), and Constellation, a side project that draws goals as a night sky (`/appendices/constellation`).
 
@@ -9,7 +9,6 @@ Built with [Astro](https://astro.build) as a fully static page: inlined CSS, a f
 ## Develop
 
 ```bash
-cd site
 npm install
 npm run dev       # http://localhost:4321
 npm run check     # type-check
@@ -22,7 +21,7 @@ Node version: see [`.nvmrc`](.nvmrc).
 
 ## Edit the content
 
-Shared personal data lives in [`src/config.ts`](src/config.ts): name, role, focus, stack, domains, city and links. Adding a link there adds it to the home page. Its `annexes` list the appendices (see the repository's `CLAUDE.md` to add one).
+Shared personal data lives in [`src/config.ts`](src/config.ts): name, role, focus, stack, domains, city and links. Adding a link there adds it to the home page. Its `annexes` list the appendices (see `CLAUDE.md` to add one).
 
 The favicon is `public/favicon.svg`. Link previews (Open Graph) are drawn at build time (`src/components/og.ts`).
 
@@ -34,7 +33,7 @@ The pictures in `src/assets/pictures/` are screenshots taken by hand and kept in
 - Constellation: with `cwebp` installed, run `npm install` in a checkout of [Constellation](https://github.com/fwoelffel/constellation), then:
 
 ```bash
-node tools/constellation.mjs ../../constellation
+node tools/constellation.mjs ../constellation
 ```
 
 ## Strava data (appendix B)
@@ -50,14 +49,14 @@ The mileage appendix reads Strava at build time. Without credentials the build s
    curl -X POST https://www.strava.com/oauth/token -d client_id=YOUR_ID -d client_secret=YOUR_SECRET -d code=THE_CODE -d grant_type=authorization_code
    ```
 
-4. Put `STRAVA_CLIENT_ID`, `STRAVA_CLIENT_SECRET` and `STRAVA_REFRESH_TOKEN` in `site/.env` (see `.env.example`) and in the repository's Actions secrets. Your Strava profile needs a weight: calories are estimated from it.
+4. Put `STRAVA_CLIENT_ID`, `STRAVA_CLIENT_SECRET` and `STRAVA_REFRESH_TOKEN` in `.env` (see `.env.example`) and in the repository's Actions secrets. Your Strava profile needs a weight: calories are estimated from it.
 
 ### Renewing the refresh token
 
 Do it when a build says `Strava issued a new refresh token`, or fails on `Strava /oauth/token`:
 
 1. Redo steps 2 and 3 above (the client id and secret don't change).
-2. Replace `STRAVA_REFRESH_TOKEN` in `site/.env`, and in the repository's secrets: `gh secret set STRAVA_REFRESH_TOKEN` (it asks for the value).
+2. Replace `STRAVA_REFRESH_TOKEN` in `.env`, and in the repository's secrets: `gh secret set STRAVA_REFRESH_TOKEN` (it asks for the value).
 3. Run the deploy workflow again (Actions → Build & deploy → Run workflow), or push.
 
 The live site keeps its last deployed version in the meantime.
@@ -86,4 +85,4 @@ Then run `npm test`, look at `/appendices/mileage` with `npm run dev`, and push 
 
 ## Deploy
 
-Every push and PR touching `site/` (or the workflow) builds the site. Pushes to `main` publish `dist/` to GitHub Pages, served at <https://fwoelffel.me> (custom domain set in the repository's Pages settings).
+Every PR builds the site. Pushes to `main` (except those that only touch the root Markdown files or `LICENSE`) build it and publish `dist/` to GitHub Pages, served at <https://fwoelffel.me> (custom domain set in the repository's Pages settings).

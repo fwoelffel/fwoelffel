@@ -3,7 +3,7 @@
  * serves the race calendar (the Personal API answers 404 on it), so this
  * list mirrors its race page. Add a race here when you enter one; past
  * races drop out on their own at the next build. Steps and the meaning of
- * each field: site/README.md, “Updating the races”.
+ * each field: DEVELOPMENT.md, “Updating the races”.
  */
 export type Race = {
   name: string;
