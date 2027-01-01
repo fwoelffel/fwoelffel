@@ -1,8 +1,8 @@
 ---
 /**
  * The home page's datasheet: name, role, focus, domains, city and profile
- * links on one screen, with the appendices (side projects, training) one
- * click away.
+ * links on one screen, with the appendices (side projects) one click
+ * away.
  * Rendered by `/` and, inert behind them, by the appendix sheets.
  */
 import Sheet from './Sheet.astro';
@@ -13,7 +13,9 @@ import { courseMark } from './course';
 import { constellationMark, sparkle } from './constellation';
 import { gameMark } from './game-mark';
 import config from '../config.ts?raw';
-import mileage from './mileage.ts?raw';
+import og from './og.ts?raw';
+import structuredData from './structured-data.ts?raw';
+import sheetScript from '../scripts/sheet.ts?raw';
 import pauseIcon from '@phosphor-icons/core/assets/bold/pause-bold.svg?raw';
 import playIcon from '@phosphor-icons/core/assets/bold/play-bold.svg?raw';
 
@@ -86,7 +88,7 @@ const sourceRules = [...new Set(sources.values())]
 const keywords =
   /\b(as|const|else|export|for|function|if|import|interface|let|new|of|return|type)\b/;
 const flat = (text: string) => text.replace(/\s+/g, ' ');
-const listing: Part[] = [config, mileage]
+const listing: Part[] = [config, og, structuredData, sheetScript]
   .join('\n')
   .split(/(\/\*[\s\S]*?\*\/|\/\/[^\n]*|'[^'\n]*'|`[^`\n]*`)/)
   .flatMap((part, i): Part[] => {

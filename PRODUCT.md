@@ -12,7 +12,7 @@ Recruiters and tech leads who land on fwoelffel.me (from a CV, a LinkedIn messag
 
 ## Product Purpose
 
-Own the domain and point visitors to Frédéric's profiles. Success: a recruiter identifies the role, focus and domains at a glance and clicks through to LinkedIn or GitHub. Side work hangs off the landing as appendices (`/appendices`), each one click further: A, ManyClaudes, a shipped open-source macOS app, proof of work outside the main stack; B, his running over the last twelve months from Strava, counted in absurd units, a playful extra built from real data at build time; C, the site's graphic assets (logo, link previews) to view, download or link to; D, Human in the loop, an open-source browser game about working with an AI, a playful extra hosted on its own; E, Constellation, an open-source web app that draws goals as a night sky, proof of work in TypeScript.
+Own the domain and point visitors to Frédéric's profiles. Success: a recruiter identifies the role, focus and domains at a glance and clicks through to LinkedIn or GitHub. Side work hangs off the landing as appendices (`/appendices`), each one click further: A, ManyClaudes, a shipped open-source macOS app, proof of work outside the main stack; B, Mileage, an open-source page that counts his training from Strava in absurd units, a playful extra hosted on its own; C, the site's graphic assets (logo, link previews) to view, download or link to; D, Human in the loop, an open-source browser game about working with an AI, a playful extra hosted on its own; E, Constellation, an open-source web app that draws goals as a night sky, proof of work in TypeScript.
 
 ## Positioning
 
@@ -31,7 +31,7 @@ A personal homepage that is sober and professional first, with hand-built append
 
 ## Evidence on Hand
 
-Live GitHub avatar (account id in `src/config.ts`), LinkedIn and GitHub URLs. ManyClaudes (https://github.com/fwoelffel/ManyClaudes): its README is the only source for what the site says about it. Constellation (https://github.com/fwoelffel/constellation): its repository is the only source, and it has no users or figures to quote. Human in the loop (https://github.com/fwoelffel/human-in-the-loop): the same. The focus (backend architecture) and domains (health, finance, industry) come from his LinkedIn profile (experience at IRCAD, IHU Strasbourg, Mansa, Mercateam), without naming employers on the site. No testimonials, other projects, bio or metrics: never invent them.
+Live GitHub avatar (account id in `src/config.ts`), LinkedIn and GitHub URLs. ManyClaudes (https://github.com/fwoelffel/ManyClaudes): its README is the only source for what the site says about it. Constellation (https://github.com/fwoelffel/constellation): its repository is the only source, and it has no users or figures to quote. Human in the loop (https://github.com/fwoelffel/human-in-the-loop) and Mileage (https://github.com/fwoelffel/mileage): the same. The focus (backend architecture) and domains (health, finance, industry) come from his LinkedIn profile (experience at IRCAD, IHU Strasbourg, Mansa, Mercateam), without naming employers on the site. No testimonials, other projects, bio or metrics: never invent them.
 
 ## Product Principles
 

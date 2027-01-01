@@ -8,7 +8,6 @@ node_modules/
 # environment
 .env
 .env.*
-!.env.example
 
 # OS / editors
 .DS_Store

@@ -11,12 +11,6 @@ on:
   # Lets the auto-merge job redeploy main: merges made with GITHUB_TOKEN
   # don't trigger push workflows, but a dispatch does.
   workflow_dispatch:
-  # Refreshes appendix B every night, just after midnight in Strasbourg
-  # (00:15 in winter, 01:15 in summer) and still the same day in UTC: the
-  # race countdown then counts from the day visitors read it, and the Strava
-  # weeks stay whole. Off the hour GitHub delays.
-  schedule:
-    - cron: '15 23 * * *'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -39,13 +33,7 @@ jobs:
       - run: npx prettier --check .
       - run: npm run check
       - run: npm test
-      # Appendix B's Strava data, fetched at build time. Without the secrets
-      # (Dependabot and fork PRs) the page builds with its empty state.
       - run: npm run build
-        env:
-          STRAVA_CLIENT_ID: ${{ secrets.STRAVA_CLIENT_ID }}
-          STRAVA_CLIENT_SECRET: ${{ secrets.STRAVA_CLIENT_SECRET }}
-          STRAVA_REFRESH_TOKEN: ${{ secrets.STRAVA_REFRESH_TOKEN }}
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist/
