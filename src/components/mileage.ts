@@ -302,7 +302,7 @@ export const units = [
 ] as const;
 
 const renew =
-  ' (renew STRAVA_REFRESH_TOKEN: site/README.md, “Renewing the refresh token”)';
+  ' (renew STRAVA_REFRESH_TOKEN: DEVELOPMENT.md, “Renewing the refresh token”)';
 
 const get = async <T>(url: string, init?: RequestInit): Promise<T> => {
   const res = await fetch(url, init);

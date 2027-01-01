@@ -254,7 +254,7 @@ const tree = (preview: Preview) => {
 };
 
 // shortcut: read from node_modules relative to the working directory, which
-// is site/ for every build and dev run.
+// is the repository root for every build and dev run.
 const font = (weight: number) =>
   readFile(
     `node_modules/@fontsource/bricolage-grotesque/files/bricolage-grotesque-latin-${weight}-normal.woff2`,

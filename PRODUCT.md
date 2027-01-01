@@ -21,7 +21,7 @@ A personal homepage that is sober and professional first, with hand-built append
 ## Capabilities and Constraints
 
 - Static Astro site, no UI framework, no client-side dependency, JavaScript of a few kB (see CLAUDE.md for the full rules).
-- Content is limited to what `site/src/config.ts` holds: name, role, focus (with the stack), domains, city, remote, LinkedIn and GitHub links. No bio, no email, no employer for now.
+- Content is limited to what `src/config.ts` holds: name, role, focus (with the stack), domains, city, remote, LinkedIn and GitHub links. No bio, no email, no employer for now.
 - Site copy in English only (international audience, no translation). Works without JavaScript. Phone and desktop equally.
 
 ## Brand Commitments
@@ -31,7 +31,7 @@ A personal homepage that is sober and professional first, with hand-built append
 
 ## Evidence on Hand
 
-Live GitHub avatar (account id in `site/src/config.ts`), LinkedIn and GitHub URLs. ManyClaudes (https://github.com/fwoelffel/ManyClaudes): its README is the only source for what the site says about it. Constellation (https://github.com/fwoelffel/constellation): its repository is the only source, and it has no users or figures to quote. Human in the loop (https://github.com/fwoelffel/human-in-the-loop): the same. The focus (backend architecture) and domains (health, finance, industry) come from his LinkedIn profile (experience at IRCAD, IHU Strasbourg, Mansa, Mercateam), without naming employers on the site. No testimonials, other projects, bio or metrics: never invent them.
+Live GitHub avatar (account id in `src/config.ts`), LinkedIn and GitHub URLs. ManyClaudes (https://github.com/fwoelffel/ManyClaudes): its README is the only source for what the site says about it. Constellation (https://github.com/fwoelffel/constellation): its repository is the only source, and it has no users or figures to quote. Human in the loop (https://github.com/fwoelffel/human-in-the-loop): the same. The focus (backend architecture) and domains (health, finance, industry) come from his LinkedIn profile (experience at IRCAD, IHU Strasbourg, Mansa, Mercateam), without naming employers on the site. No testimonials, other projects, bio or metrics: never invent them.
 
 ## Product Principles
 
