@@ -1,13 +1,13 @@
 ---
 /**
- * Appendix C: Human in the loop, a one-button browser game, as a small model
- * of its neon street, at dusk in the light scheme and by night in the dark
- * one. The page presents it; the game has its own
- * repository and site, where Play leads.
+ * Appendix D: Human in the loop, a one-button browser game, in a screenshot
+ * of a run, at dusk in the light scheme and by night in the dark one, as the
+ * game itself does. The page presents it; the game has its own repository and
+ * site, where Play leads.
  */
 import Base from '../../layouts/Base.astro';
 import AnnexSheet from '../../components/AnnexSheet.astro';
-import Diorama from '../../components/Diorama.astro';
+import DayNight from '../../components/DayNight.astro';
 import { annexes, identity } from '../../config';
 import { annexData } from '../../components/structured-data';
 import { sheetTheme } from '../../styles/theme-colors';
@@ -54,9 +54,9 @@ const rules = [
         <p class='keys'>One button: touch, mouse or space bar.</p>
       </header>
       <div class='picture'>
-        <Diorama
+        <DayNight
           name='game'
-          alt='A small model of a neon street. A developer in a visor leaps over a merge conflict towards a pile of three PRs, tokens flying off. Behind them floats a robot in a red tie; ahead wait a bug and a server on fire.'
+          alt='The game in pixel art, on a neon street. A developer in a visor leaps towards a pile of three PRs, tokens flying off, a robot in a red tie close behind. Ahead wait a server on fire, and an executive in a flying armchair who makes a meeting longer: “5 more minutes!”'
           sizes='(max-width: 48rem) 94vw, 40rem'
         />
       </div>
@@ -169,14 +169,15 @@ const rules = [
     color: var(--mute);
   }
 
-  /* The model stands on nothing: the sky behind it is the page's. */
   .picture {
     display: grid;
-    align-items: center;
-    overflow: hidden;
-    padding: 1rem 0.75rem;
     border-top: var(--rule);
-    background: var(--street);
+  }
+
+  /* Fills its cell, whatever the pitch's height beside it. */
+  .picture :global(.day-night) {
+    height: 100%;
+    object-fit: cover;
   }
 
   dl {

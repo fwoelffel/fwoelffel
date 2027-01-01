@@ -1,8 +1,7 @@
 ---
 /**
- * A picture of a small 3D model, by day in the light scheme and by night in
- * the dark one. The files are drawn by tools/diorama/make.mjs, never edited
- * by hand. Only the shown one is downloaded: both load lazily, and the other
+ * A picture of a side project, by day in the light scheme and by night in the
+ * dark one. Only the shown one is downloaded: both load lazily, and the other
  * is not displayed.
  */
 import type { ImageMetadata } from 'astro';
@@ -16,17 +15,17 @@ interface Props {
 }
 
 const { name, alt, sizes } = Astro.props;
-const files = import.meta.glob<ImageMetadata>('../assets/dioramas/*.webp', {
+const files = import.meta.glob<ImageMetadata>('../assets/pictures/*.webp', {
   eager: true,
   import: 'default',
 });
 ---
 
 {(['day', 'night'] as const).map((light) => {
-  const src = files[`../assets/dioramas/${name}-${light}.webp`]!;
+  const src = files[`../assets/pictures/${name}-${light}.webp`]!;
   return (
     <Image
-      class={`diorama ${light}`}
+      class={`day-night ${light}`}
       src={src}
       alt={alt}
       widths={[720, 1200, src.width]}
@@ -38,7 +37,7 @@ const files = import.meta.glob<ImageMetadata>('../assets/dioramas/*.webp', {
 })}
 
 <style>
-  .diorama {
+  .day-night {
     width: 100%;
     height: auto;
   }

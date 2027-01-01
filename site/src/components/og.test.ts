@@ -9,6 +9,7 @@ test('each appendix gets its own preview, any other page the home one', () => {
   assert.equal(previewFor('/').id, 'home');
   assert.equal(previewFor('/appendices').id, 'home');
   assert.equal(previewFor('/appendices/mileage.html').id, 'mileage');
+  assert.equal(previewFor('/appendices/assets').id, 'assets');
   assert.equal(previewFor('/appendices/manyclaudes').id, 'manyclaudes');
   assert.equal(
     previewFor('/appendices/human-in-the-loop').id,

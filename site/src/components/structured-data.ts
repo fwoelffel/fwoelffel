@@ -128,7 +128,7 @@ export const manyclaudesData = {
   ],
 };
 
-/** Appendix D: its breadcrumbs and the app itself. */
+/** Appendix E: its breadcrumbs and the app itself. */
 export const constellationData = {
   '@context': 'https://schema.org',
   '@graph': [

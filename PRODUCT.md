@@ -12,7 +12,7 @@ Recruiters and tech leads who land on fwoelffel.me (from a CV, a LinkedIn messag
 
 ## Product Purpose
 
-Own the domain and point visitors to Frédéric's profiles. Success: a recruiter identifies the role, focus and domains at a glance and clicks through to LinkedIn or GitHub. Side work hangs off the landing as appendices (`/appendices`), each one click further: A, ManyClaudes, a shipped open-source macOS app, proof of work outside the main stack; B, his running over the last twelve months from Strava, counted in absurd units, a playful extra built from real data at build time; C, Human in the loop, an open-source browser game about working with an AI, a playful extra hosted on its own; D, Constellation, an open-source web app that draws goals as a night sky, proof of work in TypeScript.
+Own the domain and point visitors to Frédéric's profiles. Success: a recruiter identifies the role, focus and domains at a glance and clicks through to LinkedIn or GitHub. Side work hangs off the landing as appendices (`/appendices`), each one click further: A, ManyClaudes, a shipped open-source macOS app, proof of work outside the main stack; B, his running over the last twelve months from Strava, counted in absurd units, a playful extra built from real data at build time; C, the site's graphic assets (logo, link previews) to view, download or link to; D, Human in the loop, an open-source browser game about working with an AI, a playful extra hosted on its own; E, Constellation, an open-source web app that draws goals as a night sky, proof of work in TypeScript.
 
 ## Positioning
 

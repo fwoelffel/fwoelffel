@@ -1,6 +1,6 @@
 ---
 /**
- * Appendix D: Constellation, a side project, as a short fact sheet laid over
+ * Appendix E: Constellation, a side project, as a short fact sheet laid over
  * the datasheet. Its picture is the app itself in its diorama style, the name
  * and pitch standing on the hill where the app puts its words: by day in the
  * light scheme, by night in the dark one. Facts come from the project's
@@ -8,7 +8,7 @@
  */
 import Base from '../../layouts/Base.astro';
 import AnnexSheet from '../../components/AnnexSheet.astro';
-import Diorama from '../../components/Diorama.astro';
+import DayNight from '../../components/DayNight.astro';
 import FactSheet from '../../components/FactSheet.astro';
 import { identity } from '../../config';
 import { constellationData } from '../../components/structured-data';
@@ -24,12 +24,12 @@ import { constellation } from '../../components/constellation';
   jsonLd={constellationData}
   preload={{ body: [300, 800] }}>
   <AnnexSheet
-    label='Appendix D'
+    label='Appendix E'
     back={{ href: '/appendices', label: 'Back to the appendices' }}
     world='valley-world'>
     <FactSheet name='Constellation' facts={constellation}>
       <div class='picture' slot='drawing'>
-        <Diorama
+        <DayNight
           name='constellation'
           alt='Constellations over a small model valley. Goals that are done shine and are joined by solid lines, the others wait on dotted ones. Below, a lake, a windmill and wooden houses, and a telescope on a grassy hill.'
           sizes='(max-width: 34rem) 130vw, (max-width: 72rem) 94vw, 68rem'
@@ -79,7 +79,7 @@ import { constellation } from '../../components/constellation';
     overflow: hidden;
   }
 
-  .valley-world .diorama {
+  .valley-world .day-night {
     width: 100%;
     vertical-align: top;
   }
@@ -110,7 +110,7 @@ import { constellation } from '../../components/constellation';
 
   /* Phones: closer, on the village and the stars above it. */
   @media (max-width: 34rem) {
-    .valley-world .diorama {
+    .valley-world .day-night {
       aspect-ratio: 4 / 3;
       object-fit: cover;
       object-position: 100% 50%;

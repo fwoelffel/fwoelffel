@@ -99,6 +99,13 @@ export const annexes: Annex[] = [
   },
   {
     letter: 'C',
+    title: 'Assets',
+    kind: 'Logo · link previews · SVG, PNG',
+    summary: 'The FW mark and the link previews, to view, download or link to.',
+    href: '/appendices/assets',
+  },
+  {
+    letter: 'D',
     title: 'Human in the loop',
     kind: 'Browser game · one button',
     summary:
@@ -106,7 +113,7 @@ export const annexes: Annex[] = [
     href: '/appendices/human-in-the-loop',
   },
   {
-    letter: 'D',
+    letter: 'E',
     title: 'Constellation',
     kind: 'Web app · TypeScript · open source',
     summary:

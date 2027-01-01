@@ -68,8 +68,8 @@
   --run-open: #ffe28c;
   --run-contour: rgb(176 98 40 / 0.55);
   --run-course: #bd1a82;
-  /* The two dioramas: a dusk and a night over the game's street, a day and a
-     night over Constellation's valley. */
+  /* Two appendices' skies: a dusk and a night over the game's street, a day
+     and a night over Constellation's valley. */
   --street: linear-gradient(
     light-dark(#8d7ccb, #140d2e),
     light-dark(#f0a3c0, #3d2468) 60%,

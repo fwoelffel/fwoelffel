@@ -48,6 +48,7 @@ const worlds: Record<string, Palette> = {
     mute: '#67527f',
     accent: '#1b6f50',
   },
+  assets: datasheet,
   constellation: {
     ground: '#bbdbe1',
     grid: '#a3ccdd',

@@ -1,5 +1,5 @@
 /**
- * Appendix D's content: Constellation, a side project. Every fact here comes
+ * Appendix E's content: Constellation, a side project. Every fact here comes
  * from the project's repository (https://github.com/fwoelffel/constellation:
  * README, package.json, demo sky); never add one that isn't there.
  */
@@ -40,7 +40,7 @@ export const sparkle =
   'M0-13C.8-4.5 1.6-3 3.6-3.6 3-1.6 4.5-.8 13 0 4.5.8 3 1.6 3.6 3.6 1.6 3 .8 4.5 0 13-.8 4.5-1.6 3-3.6 3.6-3 1.6-4.5.8-13 0-4.5-.8-3-1.6-3.6-3.6-1.6-3-.8-4.5 0-13Z';
 
 /**
- * Appendix D's mark, for its previews (the landing's appendices cell and the
+ * Appendix E's mark, for its previews (the landing's appendices cell and the
  * appendices' index): a goal, one sub-goal done and one to do, over a
  * hill, on a 64-unit grid.
  */

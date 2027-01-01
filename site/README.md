@@ -2,7 +2,7 @@
 
 > The repository root is my GitHub profile: its `README.md` shows on <https://github.com/fwoelffel>. The website lives here, in `site/`.
 
-My corner of the web: a one-screen datasheet that points to my GitHub and LinkedIn (`/`), and its appendices, which open in sheets over it (`/appendices`): ManyClaudes, a side project (`/appendices/manyclaudes`), my training over the last twelve months from Strava, in bananas and pints of Météor Pils (`/appendices/mileage`), Human in the loop, a side project, a one-button browser game (`/appendices/human-in-the-loop`), and Constellation, a side project that draws goals as a night sky (`/appendices/constellation`).
+My corner of the web: a one-screen datasheet that points to my GitHub and LinkedIn (`/`), and its appendices, which open in sheets over it (`/appendices`): ManyClaudes, a side project (`/appendices/manyclaudes`), my training over the last twelve months from Strava, in bananas and pints of Météor Pils (`/appendices/mileage`), the site's logo and link previews to download or link to (`/appendices/assets`), Human in the loop, a side project, a one-button browser game (`/appendices/human-in-the-loop`), and Constellation, a side project that draws goals as a night sky (`/appendices/constellation`).
 
 Built with [Astro](https://astro.build) as a fully static page: inlined CSS, a few kB of JavaScript, self-hosted fonts.
 
@@ -26,12 +26,15 @@ Shared personal data lives in [`src/config.ts`](src/config.ts): name, role, focu
 
 The favicon is `public/favicon.svg`. Link previews (Open Graph) are drawn at build time (`src/components/og.ts`).
 
-## Dioramas (appendices C and D)
+## Pictures (appendices D and E)
 
-The pictures in `src/assets/dioramas/` are rendered once, by hand, and kept in the repository. To draw them again, on a computer with a graphics card and `cwebp`, run `npm install` in a checkout of [Constellation](https://github.com/fwoelffel/constellation) and in its `tools/diorama`, then:
+The pictures in `src/assets/pictures/` are screenshots taken by hand and kept in the repository, each in the light and in the dark scheme.
+
+- Human in the loop: the game's canvas, in a 1000 × 800 window at double density, at the same moment of the same run in both schemes (seed 20270607, near the end of sprint 2). Encoded with `cwebp -lossless`, which suits pixel art.
+- Constellation: with `cwebp` installed, run `npm install` in a checkout of [Constellation](https://github.com/fwoelffel/constellation), then:
 
 ```bash
-node tools/diorama/make.mjs ../../constellation
+node tools/constellation.mjs ../../constellation
 ```
 
 ## Strava data (appendix B)

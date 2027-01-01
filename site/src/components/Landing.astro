@@ -7,7 +7,7 @@
  */
 import Sheet from './Sheet.astro';
 import { annexes, identity, links } from '../config';
-import { drawingVars, drawingViewBox, markPath } from './mark';
+import { drawingVars, drawingViewBox, markBox, markPath } from './mark';
 import { mcCrescent, mcDisc } from './manyclaudes';
 import { courseMark } from './course';
 import { constellationMark, sparkle } from './constellation';
@@ -376,9 +376,15 @@ const arc = (r: number) =>
           </svg>
         </span>
         <span class='mini-c'>
-          <svg viewBox={gameMark.viewBox} set:html={gameMark.body} />
+          <svg
+            viewBox={`${markBox.x - 40} ${markBox.y - 38} ${markBox.width + 80} ${markBox.height + 76}`}>
+            <path d={markPath}></path>
+          </svg>
         </span>
         <span class='mini-d'>
+          <svg viewBox={gameMark.viewBox} set:html={gameMark.body} />
+        </span>
+        <span class='mini-e'>
           <svg viewBox={constellationMark.viewBox}>
             <path class='hill' d={constellationMark.hill} />
             <path class='todo' d={constellationMark.todo} />
@@ -1112,15 +1118,13 @@ const arc = (r: number) =>
     translate: var(--annex-cell-nudge) 0;
   }
 
-  /* The appendices' previews, scattered two by two. */
+  /* The appendices' previews, laid out like the five of a die. */
   .minis {
     /* The pile's largest height. */
     --minis-max-h: 8.75rem;
     flex: none;
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    align-content: center;
-    gap: 4%;
+    grid-template: repeat(6, 1fr) / repeat(6, 1fr);
     height: clamp(4.5rem, min(15dvh, 8vw), var(--minis-max-h));
     aspect-ratio: 1;
   }
@@ -1149,6 +1153,7 @@ const arc = (r: number) =>
      the tile (the disc behind reaches its top right corner). */
   .minis > .mini-a {
     --lean: -6deg;
+    grid-area: 1 / 1 / span 3 / span 3;
     border-radius: 22%;
     background: var(--mc-tile);
   }
@@ -1164,6 +1169,7 @@ const arc = (r: number) =>
   /* The mileage map. */
   .mini-b {
     --lean: 5deg;
+    grid-area: 1 / 4 / span 3 / span 3;
     background: var(--run-map);
   }
 
@@ -1187,24 +1193,40 @@ const arc = (r: number) =>
     vector-effect: non-scaling-stroke;
   }
 
-  /* The game's robot, in its street's light. */
+  /* The assets' mark, on the datasheet's paper. */
   .mini-c {
+    --lean: -8deg;
+    z-index: 1;
+    grid-area: 2 / 2 / span 4 / span 4;
+    place-self: center;
+    width: 62%;
+    background: var(--sheet);
+  }
+
+  .mini-c path {
+    fill: var(--accent);
+  }
+
+  /* The game's robot, in its street's light. */
+  .mini-d {
     --lean: 4deg;
+    grid-area: 4 / 1 / span 3 / span 3;
     background: var(--street);
   }
 
   /* A goal and its two sub-goals, over Constellation's valley. */
-  .mini-d {
+  .mini-e {
     --lean: -5deg;
+    grid-area: 4 / 4 / span 3 / span 3;
     background: var(--valley);
   }
 
-  .mini-d .hill {
+  .mini-e .hill {
     fill: var(--valley-hill);
   }
 
-  .mini-d .todo,
-  .mini-d .done {
+  .mini-e .todo,
+  .mini-e .done {
     fill: none;
     stroke: var(--valley-todo);
     stroke-width: 2.5;
@@ -1212,18 +1234,18 @@ const arc = (r: number) =>
     stroke-dasharray: 0 5.5;
   }
 
-  .mini-d .done {
+  .mini-e .done {
     stroke: var(--valley-done);
     stroke-dasharray: none;
   }
 
-  .mini-d .ring {
+  .mini-e .ring {
     fill: none;
     stroke: var(--valley-todo);
     stroke-width: 2.5;
   }
 
-  .mini-d .star {
+  .mini-e .star {
     fill: var(--valley-done);
   }
 
