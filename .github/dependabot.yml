@@ -8,6 +8,11 @@ updates:
     # be auto-merged and deployed within a day.
     cooldown:
       default-days: 3
+    # One pull request for them all: main only takes up-to-date branches, so
+    # of two opened together, the second could not auto-merge.
+    groups:
+      npm:
+        update-types: ['minor', 'patch']
     ignore:
       # @astrojs/check only accepts TypeScript 5 or 6 (peer dependency).
       # Remove once it supports TypeScript 7.

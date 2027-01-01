@@ -2,9 +2,11 @@ name: Build & deploy
 
 on:
   push:
+    branches: [main]
     paths: ["site/**", ".github/workflows/deploy.yml"]
+  # No path filter: main requires the Build check, and a pull request that
+  # skips it could never be merged.
   pull_request:
-    paths: ["site/**", ".github/workflows/deploy.yml"]
   # Lets the auto-merge job redeploy main: merges made with GITHUB_TOKEN
   # don't trigger push workflows, but a dispatch does.
   workflow_dispatch:
@@ -95,5 +97,5 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_URL: ${{ github.event.pull_request.html_url }}
         run: |
-          gh pr merge "$PR_URL" --squash
+          gh pr merge "$PR_URL" --squash --body ""
           gh workflow run deploy.yml --repo "$GITHUB_REPOSITORY" --ref main
