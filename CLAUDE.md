@@ -134,14 +134,15 @@ Add a folder `src/variants/<id>/`; no other file changes. The registry (`src/var
 
 ## Git
 
-- Commit directly on `main`.
+- Never push to `main`: a ruleset refuses it, for everyone. Every change goes through a pull request from a short branch named `<type>/<topic>` (`feat/races`), squashed into `main` once it is up to date and the `Build` check has passed.
+- The pull request's title and description become the commit on `main`: the title is a Conventional Commits subject, and the message is cut to a few lines when merging if the description is longer.
 - Commit messages follow Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`, `ci:`, `refactor:`…), with a short body: a few lines at most.
-- Author: `Frédéric Woelffel <hello@fwoelffel.me>` (set in the repository's git config). No `Co-Authored-By` or other AI attribution trailer.
+- Author: `Frédéric Woelffel <hello@fwoelffel.me>` (set in the repository's git config). No `Co-Authored-By` or other AI attribution, in commits or pull request descriptions.
 
 ## Deployment
 
-`.github/workflows/deploy.yml` builds on every push and PR that touches `site/` or the workflow itself (profile README edits don't trigger it), and on `main` publishes `site/dist/` to GitHub Pages with GitHub's own actions (`actions/upload-pages-artifact`, then `actions/deploy-pages`; the Pages source is “GitHub Actions”). It also runs every night (`schedule`, 23:15 UTC: just after midnight in Strasbourg, still the same day in UTC) so appendix D's Strava data stays a day fresh at most and its race countdown counts from the day visitors read it, and can be run by hand (`workflow_dispatch`).
+`.github/workflows/deploy.yml` builds every PR (its `Build` check is required to merge, so it has no path filter) and every push to `main` that touches `site/` or the workflow itself (profile README edits don't deploy), and on `main` publishes `site/dist/` to GitHub Pages with GitHub's own actions (`actions/upload-pages-artifact`, then `actions/deploy-pages`; the Pages source is “GitHub Actions”). It also runs every night (`schedule`, 23:15 UTC: just after midnight in Strasbourg, still the same day in UTC) so appendix D's Strava data stays a day fresh at most and its race countdown counts from the day visitors read it, and can be run by hand (`workflow_dispatch`).
 
-Dependabot PRs auto-merge (squash) from the same workflow's `automerge` job once the build passes: npm patch and minor updates only; majors, GitHub Actions updates and updates of unknown type wait for review, and npm updates wait 3 days after a release (`cooldown`). The merge uses `GITHUB_TOKEN`, which doesn't trigger push workflows, so the job then dispatches the workflow on `main` to deploy. No PAT, no branch protection needed (direct pushes to `main` stay allowed).
+Dependabot PRs auto-merge (squash) from the same workflow's `automerge` job once the build passes: npm patch and minor updates only, grouped in one PR; majors, GitHub Actions updates and updates of unknown type wait for review, and npm updates wait 3 days after a release (`cooldown`). The merge uses `GITHUB_TOKEN`, which doesn't trigger push workflows, so the job then dispatches the workflow on `main` to deploy. No PAT. Renaming the `Build` job means changing the required check in the `main` ruleset too.
 
 The custom domain (`fwoelffel.me`) lives in the repository's Pages settings: this kind of deployment reads no `CNAME` file and runs no Jekyll, so neither `CNAME` nor `.nojekyll` is needed.
