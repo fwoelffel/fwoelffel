@@ -83,6 +83,8 @@
   --valley-hill: light-dark(#7fae4a, #1f5136);
   --valley-todo: light-dark(#38564a, #c3d8ce);
   --valley-done: light-dark(#a8500c, #fff2d4);
+  /* Memento Mori's sky, the same by day and by night, like the app. */
+  --brick-sky: #8ed0f2;
 }
 
 body {

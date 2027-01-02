@@ -57,6 +57,14 @@ const worlds: Record<string, Palette> = {
     mute: '#3a574b',
     accent: '#a8500c',
   },
+  'memento-mori': {
+    ground: '#8ed0f2',
+    grid: '#7cc2e6',
+    sheet: '#f3f9fc',
+    ink: '#16242e',
+    mute: '#3f5868',
+    accent: '#c92c22',
+  },
   mileage: {
     ground: '#e6e9e0',
     grid: '#d3d8cb',

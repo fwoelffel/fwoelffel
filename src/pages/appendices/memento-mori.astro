@@ -1,0 +1,115 @@
+---
+/**
+ * Appendix F: Memento Mori, a side project, as a short fact sheet laid over
+ * the datasheet. Its picture is the app itself, a whole invented life on its
+ * plate, the name and pitch standing in its sky. The app has no dark scheme,
+ * on purpose: its picture and that sky are the same in both. Facts come from
+ * the project's repository only.
+ */
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import AnnexSheet from '../../components/AnnexSheet.astro';
+import FactSheet from '../../components/FactSheet.astro';
+import { identity } from '../../config';
+import { annexData } from '../../components/structured-data';
+import { sheetTheme } from '../../styles/theme-colors';
+import { mementoMori } from '../../components/memento-mori';
+import plate from '../../assets/pictures/memento-mori.webp';
+---
+
+<Base
+  title={`Memento Mori · ${identity.fullName}`}
+  description={`Memento Mori, a side project by ${identity.fullName}: ${mementoMori.pitch}`}
+  themeColor={sheetTheme}
+  sheet
+  jsonLd={annexData('/appendices/memento-mori')}
+  preload={{ body: [300, 800] }}>
+  <AnnexSheet
+    label='Appendix F'
+    back={{ href: '/appendices', label: 'Back to the appendices' }}
+    world='brick-world'>
+    <FactSheet name='Memento Mori' facts={mementoMori}>
+      <Image
+        class='picture'
+        slot='drawing'
+        src={plate}
+        alt='A whole life on one plate of 3D bricks, seen from above at an angle. White bricks cover the weeks lived, bricks of six colours pile up over the last years, and a few see-through ones wait on the empty studs of the years to come.'
+        widths={[720, 1200, plate.width]}
+        sizes='(max-width: 72rem) 94vw, 68rem'
+        quality={82}
+        loading='lazy'
+      />
+    </FactSheet>
+  </AnnexSheet>
+</Base>
+
+<style is:global>
+  /* The app's colours, and a dark sheet made from its ink. */
+  .brick-world {
+    --name-size: clamp(2.25rem, 4.5vw, 3.5rem);
+    --panel: light-dark(#f3f9fc, #16242e);
+    --ink: light-dark(#16242e, #f3f9fc);
+    --mute: light-dark(#3f5868, #a3c6dc);
+    --accent: light-dark(#c92c22, #f2594a);
+    --point: var(--accent);
+    --hover: light-dark(#cbecfa, #2b4352);
+    --focus: var(--ink);
+    background: light-dark(var(--brick-sky), #0e1820);
+  }
+
+  /* The app's sky goes on around its picture, in both schemes. */
+  .brick-world .facts .title {
+    --mute: #2b4352;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding: 0;
+    background: var(--brick-sky);
+    color: #16242e;
+  }
+
+  .brick-world .facts .intro {
+    padding: 1.125rem var(--pad) 0.5rem;
+  }
+
+  .brick-world .facts .pitch {
+    max-width: none;
+    margin-top: 0.625rem;
+    font-size: clamp(1.125rem, 1.9vw, 1.5rem);
+  }
+
+  .brick-world .facts .more {
+    max-width: none;
+    margin-top: 0.375rem;
+  }
+
+  .brick-world .picture {
+    width: 100%;
+    height: auto;
+    vertical-align: top;
+  }
+
+  /* Wide: the words stand in the sky, each narrower than the one above so
+     that they stay clear of the plate, which rises to the right. */
+  @media (min-width: 72rem) {
+    .brick-world .picture,
+    .brick-world .facts .intro {
+      grid-area: 1 / 1;
+    }
+
+    .brick-world .facts .intro {
+      position: relative;
+      align-self: start;
+      padding-top: var(--pad);
+    }
+
+    .brick-world .facts .pitch {
+      max-width: 21rem;
+      font-size: 1.25rem;
+    }
+
+    .brick-world .facts .more {
+      max-width: 15rem;
+      font-size: 1rem;
+    }
+  }
+</style>
