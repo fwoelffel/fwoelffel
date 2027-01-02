@@ -38,12 +38,12 @@ export const mementoMori = {
 } as const;
 
 /** The app's colours: a brick's front, top and side. */
-const white = ['#f3f9fc', '#fff', '#dcebf3'];
+const white = ['#f3f9fc', '#fff', '#e9f3f8'];
 const red = ['#e2382c', '#f2594a', '#c92c22'];
 const yellow = ['#ffd02e', '#ffdf66', '#fbbd14'];
 const blue = ['#3d6fd6', '#5d8cea', '#2f5cbd'];
 const green = ['#1b9a59', '#35b874', '#128049'];
-const empty = ['#bfe6f8', '#cbecfa', '#a3c6dc'];
+const empty = ['#bfe6f8', '#cbecfa', '#bfe6f8'];
 
 /** A point of the plate on the drawing: x runs down to the right, y down to
  * the left, z up. */

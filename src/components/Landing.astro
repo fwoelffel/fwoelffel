@@ -1263,9 +1263,10 @@ const arc = (r: number) =>
     }
   }
 
-  /* Short screens (small phones, landscape): tighter rhythm so the whole
-     sheet fits without scrolling. */
-  @media (max-height: 44rem) {
+  /* Short screens (phones, landscape): tighter rhythm so the whole sheet
+     fits without scrolling. A narrow window stacks its table, so it needs it
+     sooner: up to 808 px, just under the phones with room to spare (812). */
+  @media (max-height: 44rem), (width < 56rem) and (max-height: 50.5rem) {
     .title {
       padding-block: var(--datasheet-title-pad-short);
     }
@@ -1292,6 +1293,10 @@ const arc = (r: number) =>
 
     .index {
       gap: 0.1rem;
+    }
+
+    .entry {
+      line-height: 1.05;
     }
 
     .minis {
