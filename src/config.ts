@@ -120,4 +120,12 @@ export const annexes: Annex[] = [
       'Your goals as a night sky: link them, and watch constellations light up.',
     href: '/appendices/constellation',
   },
+  {
+    letter: 'F',
+    title: 'Memento Mori',
+    kind: 'Web app · WebGL · open source',
+    summary:
+      'Your life as a plate of 3D bricks: one stud per week, one brick per moment worth keeping.',
+    href: '/appendices/memento-mori',
+  },
 ];

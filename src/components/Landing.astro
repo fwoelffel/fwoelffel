@@ -12,6 +12,7 @@ import { mcCrescent, mcDisc } from './manyclaudes';
 import { courseMark } from './course';
 import { constellationMark, sparkle } from './constellation';
 import { gameMark } from './game-mark';
+import { plateMark } from './memento-mori';
 import config from '../config.ts?raw';
 import og from './og.ts?raw';
 import structuredData from './structured-data.ts?raw';
@@ -396,6 +397,9 @@ const arc = (r: number) =>
             ))}
             <path class='star' d={sparkle} transform={constellationMark.star} />
           </svg>
+        </span>
+        <span class='mini-f'>
+          <svg viewBox={plateMark.viewBox} set:html={plateMark.body} />
         </span>
       </span>
       <span class='index'>
@@ -1093,7 +1097,7 @@ const arc = (r: number) =>
     display: flex;
     align-items: baseline;
     gap: 0.6rem;
-    font-size: clamp(1.0625rem, 1.35vw, 1.375rem);
+    font-size: clamp(1.0625rem, min(1.35vw, 2.4dvh), 1.375rem);
     font-weight: 800;
     line-height: 1.15;
     white-space: nowrap;
@@ -1120,15 +1124,14 @@ const arc = (r: number) =>
     translate: var(--annex-cell-nudge) 0;
   }
 
-  /* The appendices' previews, laid out like the five of a die. */
+  /* The appendices' previews, laid out like the six of a die. */
   .minis {
-    /* The pile's largest height. */
-    --minis-max-h: 8.75rem;
+    /* The pile's largest width. */
+    --minis-max-w: 8.75rem;
     flex: none;
     display: grid;
-    grid-template: repeat(6, 1fr) / repeat(6, 1fr);
-    height: clamp(4.5rem, min(15dvh, 8vw), var(--minis-max-h));
-    aspect-ratio: 1;
+    grid-template-columns: 1fr 1fr;
+    width: clamp(4.5rem, min(15dvh, 8vw), var(--minis-max-w));
   }
 
   .minis > span {
@@ -1155,7 +1158,6 @@ const arc = (r: number) =>
      the tile (the disc behind reaches its top right corner). */
   .minis > .mini-a {
     --lean: -6deg;
-    grid-area: 1 / 1 / span 3 / span 3;
     border-radius: 22%;
     background: var(--mc-tile);
   }
@@ -1171,7 +1173,6 @@ const arc = (r: number) =>
   /* The mileage map. */
   .mini-b {
     --lean: 5deg;
-    grid-area: 1 / 4 / span 3 / span 3;
     background: var(--run-map);
   }
 
@@ -1197,11 +1198,7 @@ const arc = (r: number) =>
 
   /* The assets' mark, on the datasheet's paper. */
   .mini-c {
-    --lean: -8deg;
-    z-index: 1;
-    grid-area: 2 / 2 / span 4 / span 4;
-    place-self: center;
-    width: 62%;
+    --lean: 4deg;
     background: var(--sheet);
   }
 
@@ -1211,15 +1208,13 @@ const arc = (r: number) =>
 
   /* The game's robot, in its street's light. */
   .mini-d {
-    --lean: 4deg;
-    grid-area: 4 / 1 / span 3 / span 3;
+    --lean: -6deg;
     background: var(--street);
   }
 
   /* A goal and its two sub-goals, over Constellation's valley. */
   .mini-e {
     --lean: -5deg;
-    grid-area: 4 / 4 / span 3 / span 3;
     background: var(--valley);
   }
 
@@ -1249,6 +1244,23 @@ const arc = (r: number) =>
 
   .mini-e .star {
     fill: var(--valley-done);
+  }
+
+  /* Memento Mori's bricks on a plate. */
+  .mini-f {
+    --lean: 5deg;
+    background: var(--brick-sky);
+  }
+
+  /* Laptops: less air around the name, so that the whole sheet fits. */
+  @media (min-width: 56rem) and (max-height: 50rem) {
+    .title {
+      padding-block: var(--datasheet-title-pad-short);
+    }
+
+    .dim {
+      margin-top: var(--datasheet-dim-space-short);
+    }
   }
 
   /* Short screens (small phones, landscape): tighter rhythm so the whole
@@ -1283,7 +1295,7 @@ const arc = (r: number) =>
     }
 
     .minis {
-      height: clamp(4rem, 13dvh, var(--minis-max-h));
+      width: clamp(4rem, 13dvh, var(--minis-max-w));
     }
   }
 
@@ -1303,7 +1315,7 @@ const arc = (r: number) =>
     }
 
     .minis {
-      height: 3.75rem;
+      width: 3.75rem;
     }
 
     .title {
@@ -1352,7 +1364,7 @@ const arc = (r: number) =>
       margin-bottom: 0;
     }
 
-    /* Seven appendices: their lines tighter, the cell shallower. */
+    /* Six appendices: their lines tighter, the cell shallower. */
     .annex {
       padding-block: 0.25rem;
     }
